@@ -1,0 +1,17 @@
+{
+ "origen": "Medido en 508 instalaciones de 18 mapas (analysis/composicion.py) y en sus láminas; ver docs/INSTALACIONES.md. Solo estadística: ninguna composición ajena.",
+ "bandos": {"templado": {"URSS": 0.5, "US": 0.35, "FIA": 0.15}, "arido": {"US": 0.75, "URSS": 0.15, "FIA": 0.1}, "montana": {"US": 0.45, "FIA": 0.35, "URSS": 0.2}, "sabana": {"FIA": 0.5, "URSS": 0.3, "US": 0.2}, "tropical": {"US": 0.7, "FIA": 0.3}, "mediterraneo": {"FIA": 0.35, "US": 0.35, "URSS": 0.3}, "artico": {"URSS": 0.6, "US": 0.4}, "costero": {"US": 0.5, "URSS": 0.5}, "urbano": {"URSS": 0.5, "US": 0.4, "FIA": 0.1}},
+ "densidad": {"fob": 0.85, "cop": 1.9, "control": 2.7, "op": 5.2, "campamento": 1.8},
+ "disputa": 0.3,
+ "cuartel": {"URSS": 0.45, "US": 0.2, "FIA": 0.1},
+ "muros": {
+  "US": {"cop": {"hesco": 0.72, "sacos": 0.28}, "fob": {"hesco": 0.85, "sacos": 0.15}, "cuartel": {"hormigón pintado": 0.5, "alambrada": 0.5}},
+  "URSS": {"cop": {"sacos": 0.62, "hormigón": 0.2, "hesco": 0.18}, "fob": {"hormigón": 0.45, "sacos": 0.3, "hormigón pintado": 0.25}, "cuartel": {"hormigón": 0.6, "hormigón pintado": 0.4}},
+  "FIA": {"cop": {"sacos": 0.75, "hesco": 0.25}, "fob": {"sacos": 0.55, "alambrada": 0.25, "hesco": 0.2}, "cuartel": {"alambrada": 0.6, "hormigón": 0.4}}
+ },
+ "area": {"cop": [2730, 5100], "fob": [9000, 14500], "cuartel": [12500, 16500]},
+ "sitio": {
+  "cop": {"alto": 0.75, "pueblo": [85, 190, 900], "aparte": 1150, "desmonte": 1.5, "via": [27, 60], "asfalto": 500, "vista": 1.3, "firme": 0},
+  "fob": {"alto": 0.25, "pueblo": [130, 300, 1300], "aparte": 1500, "desmonte": 2.1, "via": [40, 120], "asfalto": 160, "vista": 0.6, "firme": 0.65}
+ }
+}

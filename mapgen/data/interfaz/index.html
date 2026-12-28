@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="llave" content="%LLAVE%"><title>Generador de mapas</title>
+<link rel="stylesheet" href="/estilo.css"><script type="module" src="/app.js"></script></head>
+<body>
+<header>
+  <h1>Generador de mapas</h1>
+  <nav aria-label="Secciones"><button type="button" id="ir_nuevo" aria-pressed="true">Nuevo mapa</button><button type="button" id="ir_mios" aria-pressed="false">Mis mapas <span id="cuantos"></span></button></nav>
+  <button type="button" id="marcha" hidden aria-haspopup="true" aria-expanded="false" aria-controls="cola"></button>
+  <section id="cola" hidden aria-label="Mapas en marcha"></section>
+</header>
+<main>
+  <form id="taller" autocomplete="off" novalidate>
+    <nav id="temas" aria-label="Apartados de los ajustes"></nav>
+    <div id="panel"></div>
+    <div id="pedir">
+      <div class="semilla"><label for="semilla">Semilla</label><input id="semilla" type="number" min="0" max="2147483647" step="1" required><button type="button" id="dado">Otra</button></div>
+      <fieldset class="fichas"><legend>Kilómetros de lado</legend><div id="tamanos"></div></fieldset>
+      <label class="si_no"><input type="checkbox" id="malla"><span id="de_malla"></span></label>
+      <button id="hacer" class="ya">Generar mapa</button>
+      <p id="tarda"></p>
+    </div>
+  </form>
+  <section id="archivo" hidden>
+    <div class="busca"><label for="buscar">Buscar</label><input id="buscar" type="search" placeholder="valle, otoño, castillo…"><label for="filtro">Carpeta</label><select id="filtro"></select></div>
+    <div id="rejilla"></div>
+  </section>
+  <section id="mesa" aria-label="Vista del mapa">
+    <canvas id="maqueta" tabindex="0" aria-label="Maqueta del mapa. Arrastra para girarla, rueda para acercarte, Mayúsculas y arrastrar para moverla."></canvas>
+    <div id="rotulos" aria-hidden="true"></div>
+    <div id="plano" hidden><img id="hoja" alt="" draggable="false"></div>
+    <div id="compara" hidden></div>
+    <div id="titulo" aria-live="polite"><h2 id="que"></h2><p id="estado"></p></div>
+    <div id="vistas"><div class="fichas"><label><input type="radio" name="vista" value="maqueta" checked><span>Maqueta</span></label><label><input type="radio" name="vista" value="plano"><span>Plano</span></label></div><button type="button" id="girar" aria-pressed="true">Girar</button><button type="button" id="norte" aria-label="Volver a encuadrar con el norte arriba"><i id="aguja" aria-hidden="true"></i>N</button></div>
+    <section id="este" aria-live="polite"></section>
+    <section id="obra" hidden></section>
+    <aside id="ficha" hidden></aside>
+    <p id="aviso" role="alert"></p>
+  </section>
+</main>
+</body></html>

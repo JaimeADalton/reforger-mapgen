@@ -1,0 +1,3554 @@
+{
+ "reglas": [
+  {
+   "id": "roca_en_pendiente|altitud",
+   "área": "Superficies",
+   "patrón": "La roca y el canchal afloran donde hay pendiente, incluso a igual altitud.",
+   "generador": "Probabilidad de roca según la pendiente, con ruido.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.0584,
+   "peso": 1,
+   "observado": 0.666,
+   "azar": 0.5,
+   "rango_p10_p90": [
+    0.058,
+    0.334
+   ],
+   "apoyan": 12,
+   "evaluables": 17,
+   "excepciones": [],
+   "indecisos": [
+    "chernarus",
+    "serhiivka",
+    "goldengate",
+    "fallujah",
+    "kunar"
+   ],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "cultivo_en_llano",
+   "área": "Superficies",
+   "patrón": "Los cultivos ocupan lo más llano.",
+   "generador": "Cultivo por idoneidad de pendiente.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "-",
+   "umbral": -0.0293,
+   "peso": 2,
+   "observado": 0.339,
+   "azar": 0.5,
+   "rango_p10_p90": [
+    -0.227,
+    -0.029
+   ],
+   "apoyan": 11,
+   "evaluables": 12,
+   "excepciones": [],
+   "indecisos": [
+    "normandy"
+   ],
+   "q": 0.0011,
+   "placebo": null
+  },
+  {
+   "id": "suelo_forestal_bajo_arbol(<5m_vs_>25m)",
+   "área": "Superficies",
+   "patrón": "El suelo cambia bajo los árboles y ese cambio acaba con ellos.",
+   "generador": "Pintar suelo forestal según la distancia al tronco: mitad del efecto a 7 m, nada a 16 m.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.0832,
+   "peso": 2,
+   "observado": 0.587,
+   "azar": 0.007,
+   "rango_p10_p90": [
+    0.083,
+    0.762
+   ],
+   "apoyan": 11,
+   "evaluables": 12,
+   "excepciones": [],
+   "indecisos": [
+    "normandy"
+   ],
+   "q": 0.0011,
+   "placebo": {
+    "mediana": -0.017,
+    "sd": 0.032,
+    "falsos_positivos": 0.37
+   }
+  },
+  {
+   "id": "árboles_pegados_<1.5m[generador]",
+   "área": "Vegetación",
+   "patrón": "Lo mismo ocurre en el bosque generado.",
+   "generador": "Igual que a mano.",
+   "procedencia": "valor de fábrica",
+   "clase": "CONSTANTE",
+   "confianza": "media",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.8134,
+   "peso": 2,
+   "observado": 0.062,
+   "azar": 0.127,
+   "rango_p10_p90": [
+    0.226,
+    0.812
+   ],
+   "apoyan": 11,
+   "evaluables": 12,
+   "excepciones": [],
+   "indecisos": [
+    "fallujah"
+   ],
+   "q": 0.0011,
+   "placebo": null
+  },
+  {
+   "id": "árboles_pegados_<1.5m[a_mano]",
+   "área": "Vegetación",
+   "patrón": "Casi nadie planta troncos a menos de 1,5 m, tampoco a mano.",
+   "generador": "Distancia mínima dura; más allá, posiciones irregulares.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.8883,
+   "peso": 1,
+   "observado": 0.035,
+   "azar": 0.103,
+   "rango_p10_p90": [
+    0.128,
+    0.862
+   ],
+   "apoyan": 11,
+   "evaluables": 13,
+   "excepciones": [],
+   "indecisos": [
+    "zimnitrita",
+    "texas"
+   ],
+   "q": 0.0062,
+   "placebo": null
+  },
+  {
+   "id": "especie_agrupada_pie_a_pie(vs_64m)",
+   "área": "Vegetación",
+   "patrón": "Dentro del rodal todavía hay grupitos de la misma especie.",
+   "generador": "Segunda escala de agrupación, de 10 a 20 m.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.0036,
+   "peso": 2,
+   "observado": 0.673,
+   "azar": 0.6,
+   "rango_p10_p90": [
+    0.004,
+    0.122
+   ],
+   "apoyan": 16,
+   "evaluables": 18,
+   "excepciones": [
+    "congo"
+   ],
+   "indecisos": [
+    "goldengate"
+   ],
+   "q": 0.0004,
+   "placebo": null
+  },
+  {
+   "id": "especie_agrupada_por_rodal(64m_vs_mapa)",
+   "área": "Vegetación",
+   "patrón": "Las especies forman rodales: cada 64 m domina una o dos (1,9 efectivas de mediana).",
+   "generador": "Repartir especies por rodales, no árbol a árbol.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.0201,
+   "peso": 2,
+   "observado": 0.6,
+   "azar": 0.458,
+   "rango_p10_p90": [
+    0.02,
+    0.336
+   ],
+   "apoyan": 18,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "árbol_grande_más_separado",
+   "área": "Vegetación",
+   "patrón": "Un árbol grande deja 1,5 veces más hueco a su alrededor que uno joven.",
+   "generador": "Radio de exclusión según la talla.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "razón",
+   "sentido": "+",
+   "umbral": 1.129,
+   "peso": 2,
+   "observado": 4.977,
+   "azar": 3.34,
+   "rango_p10_p90": [
+    1.129,
+    1.797
+   ],
+   "apoyan": 15,
+   "evaluables": 16,
+   "excepciones": [],
+   "indecisos": [
+    "goldengate"
+   ],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "escala_árbol_variada(sd)",
+   "área": "Vegetación",
+   "patrón": "Los árboles nunca tienen todos el mismo tamaño.",
+   "generador": "Escala media 0,97 y central 0,84–1,04.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.0578,
+   "peso": 2,
+   "observado": 0.124,
+   "azar": 0.0,
+   "rango_p10_p90": [
+    0.058,
+    0.146
+   ],
+   "apoyan": 18,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "arbusto_evita_tronco(<1m)",
+   "área": "Vegetación",
+   "patrón": "Los arbustos no nacen dentro de los troncos.",
+   "generador": "Exclusión de 1 m.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.6501,
+   "peso": 2,
+   "observado": 0.022,
+   "azar": 0.063,
+   "rango_p10_p90": [
+    0.193,
+    0.648
+   ],
+   "apoyan": 17,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [
+    "goldengate"
+   ],
+   "q": 0.0004,
+   "placebo": null
+  },
+  {
+   "id": "arbusto_en_borde(máscara)[generador]",
+   "área": "Vegetación",
+   "patrón": "La orla de arbustos también se ve midiendo la masa real.",
+   "generador": "Igual que la anterior.",
+   "procedencia": "valor de fábrica",
+   "clase": "CONSTANTE",
+   "confianza": "media",
+   "tipo": "razón",
+   "sentido": "+",
+   "umbral": 1.4245,
+   "peso": 2,
+   "observado": 0.96,
+   "azar": 0.195,
+   "rango_p10_p90": [
+    1.423,
+    9.285
+   ],
+   "apoyan": 9,
+   "evaluables": 10,
+   "excepciones": [],
+   "indecisos": [
+    "worthy"
+   ],
+   "q": 0.0036,
+   "placebo": null
+  },
+  {
+   "id": "madera_muerta_en_bosque",
+   "área": "Vegetación",
+   "patrón": "Troncos y tocones están dentro del bosque, no en el prado.",
+   "generador": "Solo bajo arbolado, creciente hacia el interior.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.1239,
+   "peso": 2,
+   "observado": 0.645,
+   "azar": 0.301,
+   "rango_p10_p90": [
+    0.124,
+    0.517
+   ],
+   "apoyan": 14,
+   "evaluables": 15,
+   "excepciones": [
+    "texas"
+   ],
+   "indecisos": [],
+   "q": 0.0021,
+   "placebo": null
+  },
+  {
+   "id": "borde_vs_interior[grande]",
+   "área": "Vegetación",
+   "patrón": "Los árboles grandes empiezan unos metros más adentro.",
+   "generador": "Primeros 4 m sin árboles grandes; máximo a 6–8 m.",
+   "procedencia": "valor de fábrica",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.8559,
+   "peso": 1,
+   "observado": 82.734,
+   "azar": 123.635,
+   "rango_p10_p90": [
+    0.514,
+    0.856
+   ],
+   "apoyan": 7,
+   "evaluables": 9,
+   "excepciones": [],
+   "indecisos": [
+    "serhiivka",
+    "zagoria"
+   ],
+   "q": 0.0068,
+   "placebo": {
+    "mediana": 1.02,
+    "sd": 0.081,
+    "falsos_positivos": 0.07
+   }
+  },
+  {
+   "id": "borde_vs_interior[arbusto]",
+   "área": "Vegetación",
+   "patrón": "El borde del bosque es un manto denso de arbustos, 9 veces más que dentro.",
+   "generador": "Orla de arbusto de 0 a 8 m.",
+   "procedencia": "valor de fábrica",
+   "clase": "CONSTANTE",
+   "confianza": "media",
+   "tipo": "razón",
+   "sentido": "+",
+   "umbral": 1.6225,
+   "peso": 2,
+   "observado": 211.98,
+   "azar": 34.544,
+   "rango_p10_p90": [
+    1.614,
+    23.005
+   ],
+   "apoyan": 9,
+   "evaluables": 9,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0068,
+   "placebo": {
+    "mediana": 0.992,
+    "sd": 0.124,
+    "falsos_positivos": 0.07
+   }
+  },
+  {
+   "id": "vía_sigue_curvas_de_nivel[asfalto]",
+   "área": "Vías",
+   "patrón": "El asfalto sube menos de la mitad de lo que subiría un trazado al azar por la misma ladera.",
+   "generador": "Coste de ruta que castiga la pendiente con fuerza en asfalto, menos en tierra y poco en senderos.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.5725,
+   "peso": 2,
+   "observado": 0.038,
+   "azar": 0.094,
+   "rango_p10_p90": [
+    0.236,
+    0.572
+   ],
+   "apoyan": 16,
+   "evaluables": 16,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "vía_explanada_transversal[asfalto]",
+   "área": "Vías",
+   "patrón": "La calzada está explanada: conserva solo el 4 % de la inclinación lateral de la ladera.",
+   "generador": "Excavar y rellenar una plataforma plana y enlazarla con taludes.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.1706,
+   "peso": 2,
+   "observado": 0.004,
+   "azar": 0.122,
+   "rango_p10_p90": [
+    0.012,
+    0.171
+   ],
+   "apoyan": 16,
+   "evaluables": 16,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "vía_sigue_curvas_de_nivel[tierra]",
+   "área": "Vías",
+   "patrón": "Los caminos de tierra también buscan la curva de nivel, pero toleran más rampa.",
+   "generador": "Mismo coste con menor peso.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.7523,
+   "peso": 2,
+   "observado": 0.05,
+   "azar": 0.081,
+   "rango_p10_p90": [
+    0.344,
+    0.751
+   ],
+   "apoyan": 16,
+   "evaluables": 17,
+   "excepciones": [],
+   "indecisos": [
+    "bergamo"
+   ],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "vía_explanada_transversal[tierra]",
+   "área": "Vías",
+   "patrón": "El camino de tierra conserva cerca del 19 % de la inclinación lateral: plataforma estrecha e imperfecta.",
+   "generador": "Plataforma de unos 2 m a cada lado, más irregular.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.4277,
+   "peso": 2,
+   "observado": 0.02,
+   "azar": 0.1,
+   "rango_p10_p90": [
+    0.117,
+    0.425
+   ],
+   "apoyan": 17,
+   "evaluables": 17,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "vía_sigue_curvas_de_nivel[sendero]",
+   "área": "Vías",
+   "patrón": "Hasta el sendero evita la línea de máxima pendiente, aunque admite rampas fuertes.",
+   "generador": "Coste de pendiente bajo.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.9682,
+   "peso": 1,
+   "observado": 0.082,
+   "azar": 0.142,
+   "rango_p10_p90": [
+    0.337,
+    0.967
+   ],
+   "apoyan": 11,
+   "evaluables": 14,
+   "excepciones": [],
+   "indecisos": [
+    "serhiivka",
+    "congo",
+    "rushmore"
+   ],
+   "q": 0.0198,
+   "placebo": null
+  },
+  {
+   "id": "vía_explanada_transversal[sendero]",
+   "área": "Vías",
+   "patrón": "El sendero apenas se explana: conserva la mitad de la inclinación.",
+   "generador": "Rebaje mínimo de menos de 2 m.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.8455,
+   "peso": 1,
+   "observado": 0.116,
+   "azar": 0.185,
+   "rango_p10_p90": [
+    0.276,
+    0.843
+   ],
+   "apoyan": 11,
+   "evaluables": 14,
+   "excepciones": [],
+   "indecisos": [
+    "belleau",
+    "congo",
+    "rushmore"
+   ],
+   "q": 0.0004,
+   "placebo": null
+  },
+  {
+   "id": "vía_en_relieve_local(250m)",
+   "área": "Vías",
+   "patrón": "Ligera preferencia por el terreno bajo.",
+   "generador": "Coste pequeño por circular sobre crestas.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "dif",
+   "sentido": "-",
+   "umbral": 0.0,
+   "peso": 1,
+   "observado": 0.451,
+   "azar": 0.5,
+   "rango_p10_p90": [
+    -0.181,
+    0.01
+   ],
+   "apoyan": 12,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [
+    "gogland",
+    "belleau",
+    "serhiivka",
+    "normandy",
+    "zagoria",
+    "worthy"
+   ],
+   "q": 0.044,
+   "placebo": null
+  },
+  {
+   "id": "vía_en_pendiente_media(100m)",
+   "área": "Vías",
+   "patrón": "Las vías ocupan las zonas suaves del relieve.",
+   "generador": "Resultado del coste de pendiente; se comprueba, no se fuerza.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "dif",
+   "sentido": "-",
+   "umbral": 0.0,
+   "peso": 1,
+   "observado": 0.394,
+   "azar": 0.5,
+   "rango_p10_p90": [
+    -0.204,
+    0.018
+   ],
+   "apoyan": 14,
+   "evaluables": 18,
+   "excepciones": [
+    "serhiivka"
+   ],
+   "indecisos": [
+    "normandy",
+    "zagoria",
+    "worthy"
+   ],
+   "q": 0.0124,
+   "placebo": null
+  },
+  {
+   "id": "cruce_en_T(>60º)",
+   "área": "Vías",
+   "patrón": "Los cruces tienden al ángulo recto: 70 % por encima de 60°, frente a 46 % por azar.",
+   "generador": "Girar los últimos 20 m de la vía secundaria hacia la perpendicular.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.1105,
+   "peso": 1,
+   "observado": 0.703,
+   "azar": 0.462,
+   "rango_p10_p90": [
+    0.11,
+    0.362
+   ],
+   "apoyan": 15,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [
+    "rushmore",
+    "worthy",
+    "novka"
+   ],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "final_de_vía_lleva_a_algo(<40m)",
+   "área": "Vías",
+   "patrón": "Una vía sin salida termina en algo: el 73 % acaba a menos de 40 m de una construcción, frente al 27 % de un punto cualquiera de la red.",
+   "generador": "Ningún final de vía sin destino: granja, mirador, puesto, cantera o embarcadero.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.34,
+   "peso": 2,
+   "observado": 0.734,
+   "azar": 0.27,
+   "rango_p10_p90": [
+    0.34,
+    0.535
+   ],
+   "apoyan": 17,
+   "evaluables": 17,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": {
+    "mediana": -0.011,
+    "sd": 0.024,
+    "falsos_positivos": 0.15
+   }
+  },
+  {
+   "id": "edificio_elige_entorno_llano|dist_vía",
+   "área": "Edificios",
+   "patrón": "El autor elige sitios llanos, incluso comparando con otros puntos a igual distancia de la vía.",
+   "generador": "Idoneidad por pendiente media en 45 m.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "dif",
+   "sentido": "-",
+   "umbral": -0.0621,
+   "peso": 1,
+   "observado": 0.253,
+   "azar": 0.5,
+   "rango_p10_p90": [
+    -0.346,
+    -0.062
+   ],
+   "apoyan": 15,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [
+    "belleau",
+    "serhiivka",
+    "novka"
+   ],
+   "q": 0.0004,
+   "placebo": {
+    "mediana": 0.033,
+    "sd": 0.073,
+    "falsos_positivos": 0.34
+   }
+  },
+  {
+   "id": "edificio_aplana_su_solar(vs_45m)",
+   "área": "Edificios",
+   "patrón": "Además el solar se aplana: su pendiente es el 40 % de la del entorno. Son dos efectos distintos.",
+   "generador": "Explanada bajo el edificio con transición suave hasta unos 25 m.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.6916,
+   "peso": 2,
+   "observado": 2.047,
+   "azar": 5.011,
+   "rango_p10_p90": [
+    0.182,
+    0.69
+   ],
+   "apoyan": 17,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [
+    "mogadishu"
+   ],
+   "q": 0.0001,
+   "placebo": {
+    "mediana": 1.003,
+    "sd": 0.023,
+    "falsos_positivos": 0.07
+   }
+  },
+  {
+   "id": "fachada_paralela_a_vía(<10º)",
+   "área": "Edificios",
+   "patrón": "El 80 % de los edificios junto a una vía está alineado con ella; por azar sería el 26 %.",
+   "generador": "Orientar por la tangente de la vía con error típico de pocos grados y un 15–20 % libre.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.3681,
+   "peso": 2,
+   "observado": 0.8,
+   "azar": 0.258,
+   "rango_p10_p90": [
+    0.368,
+    0.619
+   ],
+   "apoyan": 18,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": {
+    "mediana": -0.002,
+    "sd": 0.039,
+    "falsos_positivos": 0.12
+   }
+  },
+  {
+   "id": "retranqueo_constante_en_calle",
+   "área": "Edificios",
+   "patrón": "La distancia a la calle se parece entre vecinos, aunque el efecto es moderado.",
+   "generador": "Un retranqueo por tramo más una variación individual de unos 3 m.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.8962,
+   "peso": 1,
+   "observado": 6.525,
+   "azar": 8.651,
+   "rango_p10_p90": [
+    0.525,
+    0.896
+   ],
+   "apoyan": 11,
+   "evaluables": 17,
+   "excepciones": [],
+   "indecisos": [
+    "serhiivka",
+    "anizay",
+    "rushmore",
+    "fallujah",
+    "kunar",
+    "novka"
+   ],
+   "q": 0.0007,
+   "placebo": {
+    "mediana": 0.918,
+    "sd": 0.065,
+    "falsos_positivos": 0.38
+   }
+  },
+  {
+   "id": "vecinos_misma_orientación(<5º)",
+   "área": "Edificios",
+   "patrón": "Los vecinos de una misma calle comparten orientación (76 % frente a 16 %).",
+   "generador": "La orientación se decide por tramo de calle, no por edificio.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.4135,
+   "peso": 2,
+   "observado": 0.764,
+   "azar": 0.159,
+   "rango_p10_p90": [
+    0.414,
+    0.689
+   ],
+   "apoyan": 17,
+   "evaluables": 17,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "edificio_cerca_de_cruce",
+   "área": "Edificios",
+   "patrón": "Los edificios se acercan a los cruces.",
+   "generador": "Sembrar los núcleos en cruces y crecer desde ahí.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "dif",
+   "sentido": "-",
+   "umbral": -0.0148,
+   "peso": 1,
+   "observado": 0.398,
+   "azar": 0.5,
+   "rango_p10_p90": [
+    -0.2,
+    -0.015
+   ],
+   "apoyan": 11,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [
+    "belleau",
+    "serhiivka",
+    "goldengate",
+    "zagoria",
+    "fallujah",
+    "worthy",
+    "novka"
+   ],
+   "q": 0.0004,
+   "placebo": {
+    "mediana": 0.083,
+    "sd": 0.09,
+    "falsos_positivos": 0.51
+   }
+  },
+  {
+   "id": "mismo_modelo_de_vecino",
+   "área": "Edificios",
+   "patrón": "El vecino repite modelo el doble de lo que daría el azar dentro del núcleo.",
+   "generador": "Tramos cortos de casas iguales en vez de sorteo casa a casa.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.0143,
+   "peso": 1,
+   "observado": 0.164,
+   "azar": 0.073,
+   "rango_p10_p90": [
+    0.014,
+    0.158
+   ],
+   "apoyan": 12,
+   "evaluables": 17,
+   "excepciones": [
+    "novka"
+   ],
+   "indecisos": [
+    "serhiivka",
+    "anizay",
+    "mogadishu",
+    "kunar"
+   ],
+   "q": 0.0007,
+   "placebo": null
+  },
+  {
+   "id": "vía_sigue_curvas_de_nivel[pavimentada]",
+   "área": "Vías",
+   "patrón": "Las vías de hormigón y adoquín suben la mitad que un trazado al azar.",
+   "generador": "Mismo trato que el asfalto.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.785,
+   "peso": 1,
+   "observado": 0.029,
+   "azar": 0.053,
+   "rango_p10_p90": [
+    0.116,
+    0.785
+   ],
+   "apoyan": 8,
+   "evaluables": 10,
+   "excepciones": [],
+   "indecisos": [
+    "normandy",
+    "fallujah"
+   ],
+   "q": 0.0036,
+   "placebo": null
+  },
+  {
+   "id": "vía_explanada_transversal[pavimentada]",
+   "área": "Vías",
+   "patrón": "También está explanada, con más variación entre mapas.",
+   "generador": "Plataforma como la del asfalto.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.6519,
+   "peso": 2,
+   "observado": 0.019,
+   "azar": 0.074,
+   "rango_p10_p90": [
+    0.024,
+    0.651
+   ],
+   "apoyan": 10,
+   "evaluables": 10,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0036,
+   "placebo": null
+  },
+  {
+   "id": "vía_sigue_curvas_de_nivel[pista forestal]",
+   "área": "Vías",
+   "patrón": "La pista forestal sube dos tercios de lo que subiría al azar.",
+   "generador": "Coste de pendiente intermedio.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.8953,
+   "peso": 1,
+   "observado": 0.035,
+   "azar": 0.04,
+   "rango_p10_p90": [
+    0.412,
+    0.895
+   ],
+   "apoyan": 6,
+   "evaluables": 8,
+   "excepciones": [],
+   "indecisos": [
+    "normandy",
+    "novka"
+   ],
+   "q": 0.0124,
+   "placebo": null
+  },
+  {
+   "id": "vía_explanada_transversal[pista forestal]",
+   "área": "Vías",
+   "patrón": "La pista forestal conserva el 30 % de la inclinación lateral.",
+   "generador": "Plataforma estrecha.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "media",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.498,
+   "peso": 2,
+   "observado": 0.021,
+   "azar": 0.045,
+   "rango_p10_p90": [
+    0.16,
+    0.495
+   ],
+   "apoyan": 8,
+   "evaluables": 8,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0124,
+   "placebo": null
+  },
+  {
+   "id": "detalle_junto_a_vía_o_edificio",
+   "área": "Detalle",
+   "patrón": "El 70 % del detalle está junto a vías o edificios, que ocupan el 21 % del terreno.",
+   "generador": "Presupuesto de detalle por cercanía a donde pasa el jugador.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.1416,
+   "peso": 2,
+   "observado": 0.7,
+   "azar": 0.214,
+   "rango_p10_p90": [
+    0.142,
+    0.722
+   ],
+   "apoyan": 17,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [
+    "gogland"
+   ],
+   "q": 0.0004,
+   "placebo": null
+  },
+  {
+   "id": "objeto_girado_como_edificio(<5º)",
+   "área": "Detalle",
+   "patrón": "Los objetos junto a una casa heredan su orientación (42 % frente a 11 %).",
+   "generador": "Cuatro de cada diez objetos alineados; el resto con giro libre.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.2247,
+   "peso": 2,
+   "observado": 0.419,
+   "azar": 0.111,
+   "rango_p10_p90": [
+    0.225,
+    0.508
+   ],
+   "apoyan": 17,
+   "evaluables": 17,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "objetos_en_corrillos(<2m)",
+   "área": "Detalle",
+   "patrón": "Los objetos van en grupos: 1,8 veces más parejas a menos de 2 m que el azar.",
+   "generador": "Colocar por conjuntos de 2 a 6 piezas, nunca sueltos y uniformes.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "razón",
+   "sentido": "+",
+   "umbral": 1.352,
+   "peso": 2,
+   "observado": 0.557,
+   "azar": 0.292,
+   "rango_p10_p90": [
+    1.35,
+    2.228
+   ],
+   "apoyan": 17,
+   "evaluables": 17,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "composición_repetida_por_modelo",
+   "área": "Edificios",
+   "patrón": "El mismo mueble reaparece en la misma posición respecto al mismo modelo de casa.",
+   "generador": "Conjuntos de patio reutilizables por tipo de edificio, con variación.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.0241,
+   "peso": 2,
+   "observado": 0.07,
+   "azar": 0.012,
+   "rango_p10_p90": [
+    0.024,
+    0.185
+   ],
+   "apoyan": 15,
+   "evaluables": 17,
+   "excepciones": [],
+   "indecisos": [
+    "serhiivka",
+    "zagoria"
+   ],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "señal_encarada_a_la_vía(<20º)",
+   "área": "Detalle",
+   "patrón": "Las señales miran al tráfico.",
+   "generador": "Señal a 4–6 m del eje, perpendicular a la marcha.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.1343,
+   "peso": 2,
+   "observado": 0.595,
+   "azar": 0.222,
+   "rango_p10_p90": [
+    0.134,
+    0.623
+   ],
+   "apoyan": 12,
+   "evaluables": 14,
+   "excepciones": [],
+   "indecisos": [
+    "belleau",
+    "serhiivka"
+   ],
+   "q": 0.0004,
+   "placebo": {
+    "mediana": 0.011,
+    "sd": 0.048,
+    "falsos_positivos": 0.05
+   }
+  },
+  {
+   "id": "señal_cerca_de_cruce",
+   "área": "Detalle",
+   "patrón": "Las señales se concentran cerca de los cruces.",
+   "generador": "Señal por cruce, curva cerrada y entrada de pueblo.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "dif",
+   "sentido": "-",
+   "umbral": -0.0194,
+   "peso": 1,
+   "observado": 0.272,
+   "azar": 0.5,
+   "rango_p10_p90": [
+    -0.352,
+    -0.019
+   ],
+   "apoyan": 10,
+   "evaluables": 14,
+   "excepciones": [],
+   "indecisos": [
+    "mogadishu",
+    "fallujah",
+    "worthy",
+    "novka"
+   ],
+   "q": 0.0004,
+   "placebo": {
+    "mediana": 0.06,
+    "sd": 0.074,
+    "falsos_positivos": 0.32
+   }
+  },
+  {
+   "id": "farola_junto_a_vía(<12m)",
+   "área": "Detalle",
+   "patrón": "Las farolas acompañan a las calles.",
+   "generador": "Farolas a 4–7 m del eje solo dentro de los núcleos.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.1037,
+   "peso": 1,
+   "observado": 0.646,
+   "azar": 0.097,
+   "rango_p10_p90": [
+    0.104,
+    0.793
+   ],
+   "apoyan": 13,
+   "evaluables": 16,
+   "excepciones": [
+    "gogland"
+   ],
+   "indecisos": [
+    "bergamo",
+    "worthy"
+   ],
+   "q": 0.0011,
+   "placebo": {
+    "mediana": -0.011,
+    "sd": 0.033,
+    "falsos_positivos": 0.24
+   }
+  },
+  {
+   "id": "roca_objeto_en_pendiente",
+   "área": "Rocas",
+   "patrón": "Las rocas prefieren la pendiente, con un efecto suave.",
+   "generador": "Densidad creciente con la pendiente, sin vaciar el llano.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.0043,
+   "peso": 1,
+   "observado": 0.611,
+   "azar": 0.5,
+   "rango_p10_p90": [
+    0.004,
+    0.201
+   ],
+   "apoyan": 13,
+   "evaluables": 18,
+   "excepciones": [
+    "novka"
+   ],
+   "indecisos": [
+    "congo",
+    "zimnitrita",
+    "bergamo",
+    "kunar"
+   ],
+   "q": 0.0026,
+   "placebo": {
+    "mediana": -0.007,
+    "sd": 0.026,
+    "falsos_positivos": 0.24
+   }
+  },
+  {
+   "id": "rocas_en_grupos(<4m)",
+   "área": "Rocas",
+   "patrón": "Las rocas aparecen en grupos.",
+   "generador": "Grupos de 3 a 8 con reparto de tamaños.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.0687,
+   "peso": 2,
+   "observado": 0.715,
+   "azar": 0.343,
+   "rango_p10_p90": [
+    0.069,
+    0.391
+   ],
+   "apoyan": 17,
+   "evaluables": 18,
+   "excepciones": [
+    "congo"
+   ],
+   "indecisos": [],
+   "q": 0.0004,
+   "placebo": null
+  },
+  {
+   "id": "roca_grande_en_más_pendiente",
+   "área": "Rocas",
+   "patrón": "Las rocas grandes son las que de verdad marcan la pendiente.",
+   "generador": "Tamaño de roca ligado a la pendiente.",
+   "procedencia": "",
+   "clase": "FRECUENTE",
+   "confianza": "media",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.0642,
+   "peso": 1,
+   "observado": 0.745,
+   "azar": 0.5,
+   "rango_p10_p90": [
+    0.064,
+    0.351
+   ],
+   "apoyan": 11,
+   "evaluables": 14,
+   "excepciones": [],
+   "indecisos": [
+    "bergamo",
+    "texas",
+    "kunar"
+   ],
+   "q": 0.0004,
+   "placebo": {
+    "mediana": 0.009,
+    "sd": 0.053,
+    "falsos_positivos": 0.29
+   }
+  },
+  {
+   "id": "roca_invade_vía(<2m)",
+   "área": "Rocas",
+   "patrón": "Ninguna roca invade una vía.",
+   "generador": "Exclusión dura en calzada.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "razón",
+   "sentido": "-",
+   "umbral": 0.1971,
+   "peso": 2,
+   "observado": 0.001,
+   "azar": 0.011,
+   "rango_p10_p90": [
+    0.002,
+    0.197
+   ],
+   "apoyan": 18,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": {
+    "mediana": 0.968,
+    "sd": 0.248,
+    "falsos_positivos": 0.29
+   }
+  },
+  {
+   "id": "muro_junto_a_edificio(<25m)",
+   "área": "Cercados",
+   "patrón": "La mitad de los muros está a menos de 25 m de un edificio, cuando esa franja es el 4 % del terreno.",
+   "generador": "Cercar parcelas; el máximo de muro está a 3–8 m de la pared.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.297,
+   "peso": 2,
+   "observado": 0.499,
+   "azar": 0.036,
+   "rango_p10_p90": [
+    0.297,
+    0.626
+   ],
+   "apoyan": 18,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": null
+  },
+  {
+   "id": "muro_paralelo_a_edificio(<5º)",
+   "área": "Cercados",
+   "patrón": "El 63 % de los muros es paralelo o perpendicular al edificio (azar: 11 %).",
+   "generador": "El cercado hereda la orientación de la casa.",
+   "procedencia": "",
+   "clase": "CONSTANTE",
+   "confianza": "alta",
+   "tipo": "dif",
+   "sentido": "+",
+   "umbral": 0.3415,
+   "peso": 2,
+   "observado": 0.63,
+   "azar": 0.111,
+   "rango_p10_p90": [
+    0.341,
+    0.715
+   ],
+   "apoyan": 18,
+   "evaluables": 18,
+   "excepciones": [],
+   "indecisos": [],
+   "q": 0.0001,
+   "placebo": null
+  }
+ ],
+ "parámetros": {
+  "borde_real_bosque_ha[0,2,4,6,8,12,16,24,32,48-80m]": {
+   "mapas": 11,
+   "p20_p50_p80": {
+    "arbusto": [
+     [
+      163.0,
+      196.1,
+      251.9
+     ],
+     [
+      223.8,
+      265.2,
+      310.2
+     ],
+     [
+      198.1,
+      261.7,
+      302.6
+     ],
+     [
+      143.8,
+      206.7,
+      257.5
+     ],
+     [
+      38.4,
+      97.0,
+      146.7
+     ],
+     [
+      6.9,
+      44.8,
+      91.4
+     ],
+     [
+      10.6,
+      48.7,
+      79.9
+     ],
+     [
+      16.0,
+      52.2,
+      124.7
+     ],
+     [
+      13.6,
+      40.7,
+      159.6
+     ],
+     [
+      10.6,
+      23.8,
+      143.5
+     ]
+    ],
+    "grande": [
+     [
+      24.8,
+      44.7,
+      50.9
+     ],
+     [
+      31.3,
+      60.8,
+      77.5
+     ],
+     [
+      64.7,
+      103.2,
+      126.9
+     ],
+     [
+      115.5,
+      158.5,
+      197.1
+     ],
+     [
+      106.0,
+      168.3,
+      190.5
+     ],
+     [
+      82.1,
+      131.0,
+      152.4
+     ],
+     [
+      102.6,
+      135.3,
+      151.4
+     ],
+     [
+      96.0,
+      130.7,
+      143.7
+     ],
+     [
+      84.4,
+      120.7,
+      140.7
+     ],
+     [
+      86.2,
+      105.3,
+      158.9
+     ]
+    ],
+    "joven": [
+     [
+      60.7,
+      160.1,
+      173.5
+     ],
+     [
+      79.2,
+      208.4,
+      236.3
+     ],
+     [
+      75.9,
+      187.2,
+      234.2
+     ],
+     [
+      65.0,
+      154.7,
+      272.7
+     ],
+     [
+      44.7,
+      73.4,
+      192.5
+     ],
+     [
+      43.4,
+      60.6,
+      117.9
+     ],
+     [
+      46.7,
+      74.4,
+      106.1
+     ],
+     [
+      41.0,
+      96.3,
+      172.9
+     ],
+     [
+      44.2,
+      76.4,
+      175.8
+     ],
+     [
+      45.9,
+      58.6,
+      139.9
+     ]
+    ],
+    "resto": [
+     [
+      3.2,
+      7.5,
+      18.0
+     ],
+     [
+      4.1,
+      9.4,
+      26.5
+     ],
+     [
+      4.4,
+      10.6,
+      25.6
+     ],
+     [
+      4.8,
+      10.8,
+      26.4
+     ],
+     [
+      6.0,
+      10.3,
+      29.7
+     ],
+     [
+      14.0,
+      16.1,
+      34.5
+     ],
+     [
+      16.8,
+      28.5,
+      37.9
+     ],
+     [
+      16.7,
+      35.2,
+      42.2
+     ],
+     [
+      18.1,
+      33.7,
+      51.0
+     ],
+     [
+      13.4,
+      33.4,
+      46.5
+     ]
+    ]
+   }
+  },
+  "vecino_árbol_m[a_mano]": {
+   "mapas": 13,
+   "p20_p50_p80": [
+    [
+     1.336,
+     1.78,
+     2.018
+    ],
+    [
+     2.562,
+     2.76,
+     3.17
+    ],
+    [
+     3.7,
+     3.99,
+     4.232
+    ],
+    [
+     4.964,
+     5.28,
+     5.652
+    ],
+    [
+     7.038,
+     7.49,
+     8.036
+    ]
+   ]
+  },
+  "vecino_árbol_m[generador]": {
+   "mapas": 12,
+   "p20_p50_p80": [
+    [
+     1.278,
+     1.4,
+     1.734
+    ],
+    [
+     2.336,
+     2.595,
+     3.312
+    ],
+    [
+     3.338,
+     3.875,
+     4.586
+    ],
+    [
+     4.488,
+     5.195,
+     5.754
+    ],
+    [
+     6.508,
+     6.935,
+     7.592
+    ]
+   ]
+  },
+  "especies_efectivas_por_64m": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     1.0,
+     1.0,
+     1.606
+    ],
+    [
+     1.084,
+     1.58,
+     1.976
+    ],
+    [
+     1.49,
+     1.885,
+     2.36
+    ],
+    [
+     1.9,
+     2.26,
+     2.706
+    ],
+    [
+     2.292,
+     2.89,
+     3.704
+    ]
+   ]
+  },
+  "escala_árbol": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     0.65,
+     0.705,
+     0.766
+    ],
+    [
+     0.81,
+     0.84,
+     0.946
+    ],
+    [
+     0.898,
+     0.965,
+     1.0
+    ],
+    [
+     1.0,
+     1.04,
+     1.076
+    ],
+    [
+     1.16,
+     1.18,
+     1.19
+    ]
+   ]
+  },
+  "suelo_forestal_por_dist_árbol[0,2,4,6,8,12,16,24,40]": {
+   "mapas": 17,
+   "p20_p50_p80": [
+    [
+     0.0,
+     0.3061,
+     0.6342
+    ],
+    [
+     0.0,
+     0.2686,
+     0.6511
+    ],
+    [
+     0.0,
+     0.1995,
+     0.6314
+    ],
+    [
+     0.0001,
+     0.1017,
+     0.4656
+    ],
+    [
+     0.0001,
+     0.0534,
+     0.1707
+    ],
+    [
+     0.0004,
+     0.0143,
+     0.0694
+    ],
+    [
+     0.0002,
+     0.0074,
+     0.044
+    ],
+    [
+     0.0,
+     0.0037,
+     0.0247
+    ]
+   ]
+  },
+  "p_roca_por_pendiente[<10,10,20,25,30,35,40,>45]": {
+   "mapas": 17,
+   "p20_p50_p80": [
+    [
+     0.0012,
+     0.01,
+     0.0758
+    ],
+    [
+     0.003,
+     0.018,
+     0.0986
+    ],
+    [
+     0.0044,
+     0.043,
+     0.0954
+    ],
+    [
+     0.007,
+     0.06,
+     0.1186
+    ],
+    [
+     0.0114,
+     0.109,
+     0.2556
+    ],
+    [
+     0.0316,
+     0.139,
+     0.449
+    ],
+    [
+     0.0108,
+     0.163,
+     0.4472
+    ],
+    [
+     0.0182,
+     0.257,
+     0.476
+    ]
+   ]
+  },
+  "parcela_ha": {
+   "mapas": 8,
+   "p20_p50_p80": [
+    [
+     0.144,
+     0.16,
+     0.196
+    ],
+    [
+     0.26,
+     0.49,
+     0.828
+    ],
+    [
+     0.584,
+     1.06,
+     2.166
+    ],
+    [
+     1.204,
+     2.64,
+     11.022
+    ],
+    [
+     2.954,
+     7.05,
+     23.632
+    ]
+   ]
+  },
+  "rampa_%[asfalto]": {
+   "mapas": 16,
+   "p20_p50_p80": [
+    [
+     0.2,
+     1.685,
+     4.5
+    ],
+    [
+     4.03,
+     11.17,
+     13.78
+    ],
+    [
+     14.07,
+     21.92,
+     27.88
+    ]
+   ]
+  },
+  "rampa_%[tierra]": {
+   "mapas": 17,
+   "p20_p50_p80": [
+    [
+     0.974,
+     3.06,
+     6.486
+    ],
+    [
+     6.938,
+     11.86,
+     20.022
+    ],
+    [
+     16.074,
+     24.94,
+     30.898
+    ]
+   ]
+  },
+  "rampa_%[pista forestal]": {
+   "mapas": 8,
+   "p20_p50_p80": [
+    [
+     0.862,
+     2.07,
+     3.268
+    ],
+    [
+     4.248,
+     7.7,
+     15.406
+    ],
+    [
+     11.336,
+     15.79,
+     25.646
+    ]
+   ]
+  },
+  "rampa_%[sendero]": {
+   "mapas": 15,
+   "p20_p50_p80": [
+    [
+     2.518,
+     4.13,
+     11.096
+    ],
+    [
+     10.342,
+     16.84,
+     34.666
+    ],
+    [
+     18.23,
+     41.33,
+     58.172
+    ]
+   ]
+  },
+  "pendiente_transversal_relativa[asfalto][0,2,4,6,8,10,14,20,30,45m]": {
+   "mapas": 16,
+   "p20_p50_p80": [
+    [
+     0.014,
+     0.0445,
+     0.097
+    ],
+    [
+     0.036,
+     0.0675,
+     0.105
+    ],
+    [
+     0.112,
+     0.2305,
+     0.354
+    ],
+    [
+     0.37,
+     0.5175,
+     1.015
+    ],
+    [
+     0.771,
+     1.1165,
+     1.791
+    ],
+    [
+     0.845,
+     1.212,
+     1.83
+    ],
+    [
+     0.591,
+     0.959,
+     1.207
+    ],
+    [
+     0.775,
+     0.943,
+     1.067
+    ],
+    [
+     0.867,
+     0.934,
+     1.03
+    ],
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  "pendiente_transversal_relativa[tierra][0,2,4,6,8,10,14,20,30,45m]": {
+   "mapas": 17,
+   "p20_p50_p80": [
+    [
+     0.0798,
+     0.111,
+     0.2238
+    ],
+    [
+     0.2678,
+     0.306,
+     0.434
+    ],
+    [
+     0.6338,
+     0.747,
+     0.9806
+    ],
+    [
+     0.9476,
+     1.085,
+     1.3258
+    ],
+    [
+     1.0118,
+     1.123,
+     1.1834
+    ],
+    [
+     0.8838,
+     1.007,
+     1.1474
+    ],
+    [
+     0.8352,
+     0.992,
+     1.085
+    ],
+    [
+     0.888,
+     1.016,
+     1.0644
+    ],
+    [
+     0.8278,
+     0.999,
+     1.0414
+    ],
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  "radio_p10_por_pendiente[asfalto][<5,5-10,10-20,>20]": {
+   "mapas": 16,
+   "p20_p50_p80": [
+    [
+     59.0,
+     73.0,
+     180.0
+    ],
+    [
+     51.4,
+     76.0,
+     94.4
+    ],
+    [
+     50.8,
+     72.0,
+     103.0
+    ],
+    [
+     40.0,
+     62.0,
+     74.0
+    ]
+   ]
+  },
+  "radio_p10_por_pendiente[tierra][<5,5-10,10-20,>20]": {
+   "mapas": 17,
+   "p20_p50_p80": [
+    [
+     27.0,
+     40.0,
+     74.0
+    ],
+    [
+     37.0,
+     45.5,
+     61.0
+    ],
+    [
+     25.6,
+     39.0,
+     65.4
+    ],
+    [
+     28.0,
+     41.0,
+     54.0
+    ]
+   ]
+  },
+  "radio_p10_por_pendiente[sendero][<5,5-10,10-20,>20]": {
+   "mapas": 12,
+   "p20_p50_p80": [
+    [
+     26.4,
+     29.0,
+     70.8
+    ],
+    [
+     26.8,
+     35.0,
+     72.0
+    ],
+    [
+     21.6,
+     25.0,
+     42.4
+    ],
+    [
+     16.6,
+     21.0,
+     26.4
+    ]
+   ]
+  },
+  "ángulo_cruce": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     31.244,
+     33.525,
+     38.114
+    ],
+    [
+     46.598,
+     56.58,
+     65.418
+    ],
+    [
+     69.536,
+     75.85,
+     78.684
+    ],
+    [
+     83.612,
+     85.835,
+     86.792
+    ]
+   ]
+  },
+  "pendiente_solar": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     0.0,
+     0.36,
+     1.58
+    ],
+    [
+     1.192,
+     2.28,
+     3.444
+    ],
+    [
+     3.284,
+     4.43,
+     5.66
+    ],
+    [
+     4.502,
+     6.735,
+     8.408
+    ],
+    [
+     9.62,
+     11.075,
+     29.0
+    ]
+   ]
+  },
+  "pendiente_entorno_45m": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     1.742,
+     4.275,
+     7.646
+    ],
+    [
+     3.468,
+     6.92,
+     12.888
+    ],
+    [
+     5.07,
+     10.73,
+     18.808
+    ],
+    [
+     7.338,
+     13.165,
+     21.79
+    ],
+    [
+     11.696,
+     21.44,
+     28.332
+    ]
+   ]
+  },
+  "pendiente_por_dist_pared[dentro,0,1.5,3,5,8,12,18,25,40-60]": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     1.2251,
+     1.7216,
+     2.4786
+    ],
+    [
+     1.4985,
+     2.0842,
+     3.0744
+    ],
+    [
+     1.6468,
+     2.6191,
+     4.1596
+    ],
+    [
+     1.8694,
+     2.838,
+     4.6354
+    ],
+    [
+     1.914,
+     3.225,
+     5.9424
+    ],
+    [
+     2.361,
+     3.9815,
+     8.214
+    ],
+    [
+     2.9163,
+     5.0791,
+     10.5066
+    ],
+    [
+     3.3131,
+     6.0928,
+     11.8726
+    ],
+    [
+     3.8597,
+     7.1027,
+     13.8804
+    ],
+    [
+     4.2581,
+     8.0079,
+     15.2298
+    ]
+   ]
+  },
+  "retranqueo_eje_a_centro": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     7.018,
+     7.675,
+     9.88
+    ],
+    [
+     11.718,
+     13.18,
+     15.26
+    ],
+    [
+     14.664,
+     17.48,
+     19.1
+    ],
+    [
+     21.706,
+     23.995,
+     25.236
+    ],
+    [
+     32.83,
+     34.745,
+     35.7
+    ]
+   ]
+  },
+  "retranqueo_eje_a_fachada": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     0.492,
+     1.56,
+     3.438
+    ],
+    [
+     4.636,
+     5.88,
+     6.994
+    ],
+    [
+     6.978,
+     8.36,
+     9.77
+    ],
+    [
+     9.256,
+     12.205,
+     14.012
+    ],
+    [
+     17.024,
+     20.87,
+     22.828
+    ]
+   ]
+  },
+  "paso_entre_fachadas_m": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     5.0,
+     7.5,
+     10.0
+    ],
+    [
+     10.0,
+     16.25,
+     20.0
+    ],
+    [
+     20.0,
+     27.5,
+     33.0
+    ],
+    [
+     30.0,
+     47.5,
+     53.0
+    ],
+    [
+     75.0,
+     85.0,
+     90.0
+    ]
+   ]
+  },
+  "hueco_lateral_m": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     4.698
+    ],
+    [
+     4.22,
+     10.03,
+     14.836
+    ],
+    [
+     16.198,
+     26.73,
+     33.672
+    ],
+    [
+     60.544,
+     63.045,
+     73.132
+    ]
+   ]
+  },
+  "vecino_edificio_m": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     4.702,
+     5.33,
+     8.106
+    ],
+    [
+     8.538,
+     10.875,
+     14.358
+    ],
+    [
+     13.284,
+     16.685,
+     20.09
+    ],
+    [
+     20.108,
+     26.715,
+     31.818
+    ],
+    [
+     42.894,
+     61.83,
+     74.426
+    ]
+   ]
+  },
+  "edificios_km2": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    16.98,
+    33.85,
+    58.44
+   ]
+  },
+  "mezcla": {
+   "mapas": 18,
+   "p20_p50_p80": {
+    "agrícola": [
+     0.0042,
+     0.0415,
+     0.13
+    ],
+    "anexo": [
+     0.084,
+     0.2755,
+     0.4116
+    ],
+    "industrial": [
+     0.022,
+     0.0855,
+     0.166
+    ],
+    "servicios": [
+     0.018,
+     0.0365,
+     0.0768
+    ],
+    "vivienda": [
+     0.3188,
+     0.419,
+     0.6806
+    ]
+   }
+  },
+  "tamaño_núcleo": {
+   "mapas": 12,
+   "p20_p50_p80": [
+    [
+     10.0,
+     10.5,
+     11.8
+    ],
+    [
+     14.2,
+     16.0,
+     19.2
+    ],
+    [
+     19.8,
+     27.125,
+     43.05
+    ],
+    [
+     46.32,
+     75.15,
+     109.45
+    ]
+   ]
+  },
+  "rango_tamaño_exp": {
+   "mapas": 16,
+   "p20_p50_p80": [
+    0.68,
+    0.83,
+    1.0
+   ]
+  },
+  "modelos_efectivos_por_núcleo": {
+   "mapas": 6,
+   "p20_p50_p80": [
+    [
+     6.56,
+     8.24,
+     10.73
+    ],
+    [
+     8.64,
+     10.465,
+     14.19
+    ],
+    [
+     12.76,
+     13.405,
+     18.64
+    ],
+    [
+     22.13,
+     23.32,
+     31.45
+    ]
+   ]
+  },
+  "muros_por_edificio": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    12.64,
+    19.85,
+    31.58
+   ]
+  },
+  "árbol_grande_por_ha_y_dist_pared": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     0.24,
+     0.35,
+     1.62
+    ],
+    [
+     0.66,
+     2.0,
+     4.02
+    ],
+    [
+     2.34,
+     5.3,
+     11.76
+    ],
+    [
+     5.66,
+     9.55,
+     16.32
+    ],
+    [
+     6.42,
+     16.35,
+     27.9
+    ],
+    [
+     6.64,
+     19.5,
+     29.4
+    ],
+    [
+     8.4,
+     25.1,
+     39.7
+    ],
+    [
+     12.18,
+     29.35,
+     43.14
+    ],
+    [
+     16.48,
+     32.35,
+     47.82
+    ],
+    [
+     22.16,
+     34.5,
+     54.66
+    ]
+   ]
+  },
+  "arbusto_por_ha_y_dist_pared": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     1.04,
+     3.5,
+     6.62
+    ],
+    [
+     3.66,
+     10.2,
+     18.98
+    ],
+    [
+     7.84,
+     16.6,
+     30.54
+    ],
+    [
+     12.68,
+     28.45,
+     40.62
+    ],
+    [
+     17.78,
+     42.75,
+     57.42
+    ],
+    [
+     17.64,
+     48.3,
+     79.28
+    ],
+    [
+     23.3,
+     54.45,
+     95.86
+    ],
+    [
+     27.88,
+     57.7,
+     90.94
+    ],
+    [
+     34.26,
+     52.0,
+     103.68
+    ],
+    [
+     31.72,
+     55.85,
+     123.64
+    ]
+   ]
+  },
+  "objeto_por_ha_y_dist_pared": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     8.62,
+     21.3,
+     50.42
+    ],
+    [
+     14.44,
+     29.0,
+     93.72
+    ],
+    [
+     10.56,
+     18.65,
+     41.56
+    ],
+    [
+     10.08,
+     16.6,
+     39.28
+    ],
+    [
+     7.24,
+     15.8,
+     33.2
+    ],
+    [
+     5.94,
+     10.3,
+     22.66
+    ],
+    [
+     5.3,
+     7.65,
+     17.62
+    ],
+    [
+     3.88,
+     7.2,
+     10.52
+    ],
+    [
+     2.78,
+     4.0,
+     7.26
+    ],
+    [
+     0.88,
+     1.85,
+     5.3
+    ]
+   ]
+  },
+  "muro_por_ha_y_dist_pared": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     15.32,
+     22.95,
+     29.74
+    ],
+    [
+     63.38,
+     83.95,
+     124.66
+    ],
+    [
+     66.9,
+     102.65,
+     130.9
+    ],
+    [
+     72.3,
+     112.05,
+     178.9
+    ],
+    [
+     66.18,
+     101.4,
+     159.4
+    ],
+    [
+     55.18,
+     71.45,
+     138.06
+    ],
+    [
+     31.38,
+     58.6,
+     82.94
+    ],
+    [
+     21.24,
+     39.85,
+     55.06
+    ],
+    [
+     14.3,
+     22.85,
+     37.94
+    ],
+    [
+     8.36,
+     13.45,
+     21.18
+    ]
+   ]
+  },
+  "árbol_por_ha_borde_cultivo[-60,-30,-16,-8,-4,0,4,8,16,30,60]": {
+   "mapas": 11,
+   "p20_p50_p80": [
+    [
+     51.3,
+     68.4,
+     87.4
+    ],
+    [
+     44.8,
+     71.4,
+     92.3
+    ],
+    [
+     37.1,
+     74.1,
+     100.4
+    ],
+    [
+     28.8,
+     62.7,
+     78.3
+    ],
+    [
+     18.0,
+     29.0,
+     45.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     2.0,
+     6.7,
+     11.9
+    ],
+    [
+     0.0,
+     0.3,
+     2.9
+    ],
+    [
+     0.0,
+     0.0,
+     1.4
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "arbusto_por_ha_borde_cultivo[-60,-30,-16,-8,-4,0,4,8,16,30,60]": {
+   "mapas": 11,
+   "p20_p50_p80": [
+    [
+     35.4,
+     78.2,
+     174.1
+    ],
+    [
+     46.6,
+     71.5,
+     157.1
+    ],
+    [
+     43.3,
+     86.6,
+     153.1
+    ],
+    [
+     71.1,
+     104.8,
+     132.4
+    ],
+    [
+     36.3,
+     54.7,
+     67.4
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     5.1,
+     7.8,
+     27.0
+    ],
+    [
+     0.2,
+     2.8,
+     7.7
+    ],
+    [
+     0.0,
+     0.1,
+     2.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.3
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "muro_por_ha_borde_cultivo[-60,-30,-16,-8,-4,0,4,8,16,30,60]": {
+   "mapas": 11,
+   "p20_p50_p80": [
+    [
+     7.2,
+     10.3,
+     21.0
+    ],
+    [
+     5.0,
+     12.3,
+     27.3
+    ],
+    [
+     9.2,
+     16.0,
+     42.4
+    ],
+    [
+     6.3,
+     33.6,
+     83.6
+    ],
+    [
+     10.9,
+     60.9,
+     156.2
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     3.5,
+     14.2,
+     104.4
+    ],
+    [
+     0.2,
+     0.7,
+     4.9
+    ],
+    [
+     0.0,
+     0.2,
+     3.9
+    ],
+    [
+     0.0,
+     0.0,
+     0.3
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "perfil_cauce_m[0,2,4,6,8,12,16,24,40]": {
+   "mapas": 14,
+   "p20_p50_p80": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.052,
+     0.095,
+     0.16
+    ],
+    [
+     0.246,
+     0.47,
+     0.658
+    ],
+    [
+     0.56,
+     0.905,
+     1.284
+    ],
+    [
+     0.876,
+     1.425,
+     1.91
+    ],
+    [
+     1.666,
+     2.12,
+     2.964
+    ],
+    [
+     1.97,
+     2.895,
+     4.088
+    ],
+    [
+     2.394,
+     3.695,
+     6.946
+    ],
+    [
+     3.01,
+     6.98,
+     11.766
+    ]
+   ]
+  },
+  "árbol_por_ha_y_dist_cauce[0,4,8,12,20,35,60-100]": {
+   "mapas": 14,
+   "p20_p50_p80": [
+    [
+     3.34,
+     8.45,
+     14.88
+    ],
+    [
+     8.96,
+     25.4,
+     40.38
+    ],
+    [
+     20.74,
+     76.15,
+     95.22
+    ],
+    [
+     36.72,
+     87.8,
+     109.96
+    ],
+    [
+     57.42,
+     79.05,
+     100.36
+    ],
+    [
+     51.04,
+     69.05,
+     92.14
+    ],
+    [
+     48.66,
+     68.75,
+     99.8
+    ]
+   ]
+  },
+  "arbusto_por_ha_y_dist_cauce[0,4,8,12,20,35,60-100]": {
+   "mapas": 14,
+   "p20_p50_p80": [
+    [
+     9.9,
+     55.15,
+     351.84
+    ],
+    [
+     32.68,
+     86.0,
+     176.9
+    ],
+    [
+     43.9,
+     89.7,
+     195.76
+    ],
+    [
+     31.9,
+     87.9,
+     186.42
+    ],
+    [
+     29.16,
+     72.7,
+     132.02
+    ],
+    [
+     22.92,
+     75.8,
+     135.46
+    ],
+    [
+     21.94,
+     53.65,
+     144.64
+    ]
+   ]
+  },
+  "roca_por_ha_y_dist_cauce[0,4,8,12,20,35,60-100]": {
+   "mapas": 14,
+   "p20_p50_p80": [
+    [
+     12.86,
+     64.7,
+     257.9
+    ],
+    [
+     11.02,
+     53.55,
+     102.52
+    ],
+    [
+     7.6,
+     24.7,
+     41.88
+    ],
+    [
+     7.26,
+     15.9,
+     22.92
+    ],
+    [
+     5.8,
+     14.15,
+     24.22
+    ],
+    [
+     4.84,
+     14.5,
+     25.22
+    ],
+    [
+     4.04,
+     14.85,
+     26.72
+    ]
+   ]
+  },
+  "detalle_por_ha[<25m,25-100,>100 de vía/edificio]": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     11.98,
+     26.95,
+     33.56
+    ],
+    [
+     1.86,
+     3.75,
+     16.32
+    ],
+    [
+     0.1,
+     0.6,
+     1.56
+    ]
+   ]
+  },
+  "señal_a_eje_m": {
+   "mapas": 14,
+   "p20_p50_p80": [
+    [
+     2.678,
+     3.17,
+     3.812
+    ],
+    [
+     3.85,
+     4.21,
+     4.826
+    ],
+    [
+     4.46,
+     5.305,
+     5.654
+    ],
+    [
+     5.678,
+     6.355,
+     7.468
+    ],
+    [
+     7.534,
+     11.065,
+     12.802
+    ]
+   ]
+  },
+  "farola_separación_m": {
+   "mapas": 16,
+   "p20_p50_p80": [
+    [
+     4.78,
+     8.305,
+     12.2
+    ],
+    [
+     10.69,
+     15.785,
+     31.69
+    ],
+    [
+     16.95,
+     23.18,
+     45.98
+    ],
+    [
+     23.46,
+     33.2,
+     67.68
+    ],
+    [
+     32.43,
+     63.73,
+     147.62
+    ]
+   ]
+  },
+  "farola_a_eje_m": {
+   "mapas": 16,
+   "p20_p50_p80": [
+    [
+     3.51,
+     4.04,
+     5.29
+    ],
+    [
+     5.16,
+     5.41,
+     8.65
+    ],
+    [
+     6.05,
+     6.855,
+     20.29
+    ],
+    [
+     8.15,
+     22.24,
+     35.28
+    ],
+    [
+     37.12,
+     68.345,
+     100.7
+    ]
+   ]
+  },
+  "poste_separación_m": {
+   "mapas": 2,
+   "p20_p50_p80": [
+    [
+     13.712,
+     14.285,
+     14.858
+    ],
+    [
+     31.764,
+     32.175,
+     32.586
+    ],
+    [
+     37.776,
+     41.94,
+     46.104
+    ],
+    [
+     39.0,
+     45.0,
+     51.0
+    ],
+    [
+     47.984,
+     67.46,
+     86.936
+    ]
+   ]
+  },
+  "altura_roca_m": {
+   "mapas": 17,
+   "p20_p50_p80": [
+    [
+     0.366,
+     0.47,
+     0.634
+    ],
+    [
+     0.636,
+     0.86,
+     0.932
+    ],
+    [
+     0.904,
+     1.11,
+     1.446
+    ],
+    [
+     1.462,
+     1.74,
+     2.274
+    ],
+    [
+     2.474,
+     4.92,
+     24.122
+    ]
+   ]
+  },
+  "escala_roca": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     0.28,
+     0.3,
+     0.636
+    ],
+    [
+     0.598,
+     0.64,
+     0.866
+    ],
+    [
+     0.818,
+     0.9,
+     0.996
+    ],
+    [
+     1.0,
+     1.0,
+     1.106
+    ],
+    [
+     1.144,
+     1.17,
+     1.242
+    ]
+   ]
+  },
+  "cobertura_m_campo": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     2.872,
+     3.695,
+     10.376
+    ],
+    [
+     5.262,
+     7.17,
+     54.81
+    ],
+    [
+     10.028,
+     15.56,
+     158.01
+    ],
+    [
+     21.86,
+     38.67,
+     297.482
+    ],
+    [
+     29.656,
+     54.88,
+     371.926
+    ]
+   ]
+  },
+  "cobertura_m_vía": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     5.218,
+     6.39,
+     9.088
+    ],
+    [
+     7.554,
+     9.39,
+     14.332
+    ],
+    [
+     11.532,
+     16.415,
+     21.188
+    ],
+    [
+     15.114,
+     27.03,
+     55.554
+    ],
+    [
+     20.38,
+     35.84,
+     118.904
+    ]
+   ]
+  },
+  "visibilidad[48,104,200,400,800m] vía/campo/solo_relieve": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    [
+     [
+      0.3582,
+      0.6195,
+      0.748
+     ],
+     [
+      0.1182,
+      0.3375,
+      0.4458
+     ],
+     [
+      0.0394,
+      0.1395,
+      0.2426
+     ],
+     [
+      0.015,
+      0.034,
+      0.1
+     ],
+     [
+      0.002,
+      0.0095,
+      0.0226
+     ]
+    ],
+    [
+     [
+      0.283,
+      0.479,
+      0.6722
+     ],
+     [
+      0.112,
+      0.2375,
+      0.4518
+     ],
+     [
+      0.0576,
+      0.0935,
+      0.2712
+     ],
+     [
+      0.0202,
+      0.0365,
+      0.1092
+     ],
+     [
+      0.0024,
+      0.012,
+      0.0472
+     ]
+    ],
+    [
+     [
+      0.595,
+      0.764,
+      0.9176
+     ],
+     [
+      0.419,
+      0.565,
+      0.7544
+     ],
+     [
+      0.286,
+      0.4295,
+      0.5652
+     ],
+     [
+      0.1816,
+      0.2935,
+      0.3874
+     ],
+     [
+      0.1098,
+      0.188,
+      0.2522
+     ]
+    ]
+   ]
+  },
+  "gini_detalle_64m": {
+   "mapas": 18,
+   "p20_p50_p80": [
+    0.933,
+    0.9555,
+    0.9826
+   ]
+  }
+ },
+ "descartadas": {
+  "bosque_en_altura": {
+   "creencia": "El bosque crece en las zonas altas",
+   "clase": "NULO REAL",
+   "mediana": 0.02,
+   "rango": [
+    -0.096,
+    0.059
+   ],
+   "mapas": 18
+  },
+  "bosque_en_pendiente": {
+   "creencia": "El bosque ocupa las laderas y deja el llano",
+   "clase": "NULO REAL",
+   "mediana": 0.024,
+   "rango": [
+    -0.055,
+    0.111
+   ],
+   "mapas": 18
+  },
+  "bosque_ladera_norte_menos_sur": {
+   "creencia": "Hay más bosque en la ladera norte",
+   "clase": "NULO REAL",
+   "mediana": -0.001,
+   "rango": [
+    -0.052,
+    0.056
+   ],
+   "mapas": 18
+  },
+  "conífera_en_altura": {
+   "creencia": "Las coníferas aumentan con la altitud",
+   "clase": "NULO REAL",
+   "mediana": 0.007,
+   "rango": [
+    -0.026,
+    0.046
+   ],
+   "mapas": 16
+  },
+  "vivienda_en_periferia": {
+   "creencia": "Las viviendas se ordenan por distancia al centro",
+   "clase": "NULO REAL",
+   "mediana": -0.009,
+   "rango": [
+    -0.044,
+    0.012
+   ],
+   "mapas": 17
+  },
+  "anexo_en_periferia": {
+   "creencia": "Los anexos se acumulan en las afueras",
+   "clase": "NULO REAL",
+   "mediana": -0.003,
+   "rango": [
+    -0.025,
+    0.02
+   ],
+   "mapas": 13
+  },
+  "servicios_en_periferia": {
+   "creencia": "Los servicios ocupan el centro",
+   "clase": "SIN APOYO",
+   "mediana": -0.029,
+   "rango": [
+    -0.194,
+    0.07
+   ],
+   "mapas": 9
+  },
+  "industrial_en_periferia": {
+   "creencia": "La industria va a las afueras",
+   "clase": "SIN APOYO",
+   "mediana": 0.03,
+   "rango": [
+    -0.009,
+    0.056
+   ],
+   "mapas": 7
+  },
+  "anexo_detrás_de_la_casa": {
+   "creencia": "El anexo va detrás de la casa",
+   "clase": "SIN APOYO",
+   "mediana": 0.044,
+   "rango": [
+    -0.101,
+    0.115
+   ],
+   "mapas": 13
+  },
+  "militar_en_alto(250m)": {
+   "creencia": "Lo militar busca el punto alto",
+   "clase": "SIN APOYO",
+   "mediana": 0.005,
+   "rango": [
+    -0.054,
+    0.145
+   ],
+   "mapas": 18
+  },
+  "edificio_cerca_de_agua|vs_vías": {
+   "creencia": "Los pueblos buscan el agua (descontando que ya buscan las vías)",
+   "clase": "SIN APOYO",
+   "mediana": -0.048,
+   "rango": [
+    -0.164,
+    0.023
+   ],
+   "mapas": 18
+  },
+  "roca_pequeña_al_pie_de_grande(<12m)": {
+   "creencia": "Al pie de las rocas grandes hay piedras pequeñas",
+   "clase": "NULO REAL",
+   "mediana": -0.004,
+   "rango": [
+    -0.049,
+    0.049
+   ],
+   "mapas": 14
+  }
+ },
+ "validación": {
+  "real_mediana": 0.88,
+  "real_mín": 0.5,
+  "desplazado_mediana": 0.06,
+  "desplazado_máx": 0.33,
+  "rho_con_valoración": 0.34,
+  "p": 0.17
+ }
+}

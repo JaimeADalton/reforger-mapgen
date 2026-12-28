@@ -1,0 +1,618 @@
+{
+"rocas": {
+"GraniteCliff_01": {
+"id": "5512A6BD321FC7B3",
+"malla": "5512A6BD398E63D1",
+"puestos": {},
+"piel": {
+"GraniteCliff_01": "{83A0B6696D261FB5}Assets/Rocks/Granite/Data/GraniteCliff_01.emat",
+"GraniteCliff_01_MLOD": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteCliff_02": {
+"id": "5512A6BD2056BB81",
+"malla": "5512A6BD2C7B4349",
+"puestos": {},
+"piel": {
+"GraniteCliff_02": "{BD395BF81708EF30}Assets/Rocks/Granite/Data/GraniteCliff_02.emat",
+"GraniteCliff_02_MLOD": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteCliff_03": {
+"id": "5512A6BD1B68FF0F",
+"malla": "5512A6BD22B1B833",
+"puestos": {},
+"piel": {
+"GraniteCliff_03": "{E3D172BBA885613F}Assets/Rocks/Granite/Data/GraniteCliff_03.emat",
+"GraniteCliff_03_MLOD": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteRock_01": {
+"id": "3CB426F227B770E0",
+"malla": "3CB426F22EBC3BD7",
+"puestos": {},
+"piel": {
+"GraniteRock_01": "{B87F67F70C7423ED}Assets/Rocks/Granite/Data/GraniteRock_01.emat",
+"GraniteRock_01_mlod": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteRock_01_Forest": {
+"id": "1133272B892A2239",
+"malla": "3CB426F22EBC3BD7",
+"puestos": {
+"GraniteRock_01": "{258B022909BC568C}Assets/Rocks/Granite/Data/GraniteRock_01_Forest.emat",
+"GraniteRock_01_mlod": "{4570C3EFF76751E3}Assets/Rocks/Granite/Data/Granite_MLOD_Forest.emat"
+},
+"piel": {
+"GraniteRock_01": "{B87F67F70C7423ED}Assets/Rocks/Granite/Data/GraniteRock_01.emat",
+"GraniteRock_01_mlod": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteRock_01_V2": {
+"id": "1133272B892A2239",
+"malla": "62927BCF51574E63",
+"puestos": {
+"GraniteRock_01": "{EDDB67750C63BEC1}Assets/Rocks/Granite/Data/GraniteRock_01_V2.emat"
+},
+"piel": {
+"GraniteRock_01": "{B87F67F70C7423ED}Assets/Rocks/Granite/Data/GraniteRock_01.emat",
+"GraniteRock_01_mlod": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteRock_02": {
+"id": "12C326F5E907F1C8",
+"malla": "12C326F5FE9CDFDF",
+"puestos": {},
+"piel": {
+"GraniteRock_02": "{E6974EB4B3F9ADE2}Assets/Rocks/Granite/Data/GraniteRock_02.emat",
+"GraniteRock_02_MLOD": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteRock_02_Forest": {
+"id": "1133272B892A2239",
+"malla": "12C326F5FE9CDFDF",
+"puestos": {
+"GraniteRock_02": "{975C40C2561E6514}Assets/Rocks/Granite/Data/GraniteRock_02_Forest.emat",
+"GraniteRock_02_MLOD": "{4570C3EFF76751E3}Assets/Rocks/Granite/Data/Granite_MLOD_Forest.emat"
+},
+"piel": {
+"GraniteRock_02": "{E6974EB4B3F9ADE2}Assets/Rocks/Granite/Data/GraniteRock_02.emat",
+"GraniteRock_02_MLOD": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteRock_02_V2": {
+"id": "1133272B892A2239",
+"malla": "62927BCF55BE0F10",
+"puestos": {
+"GraniteRock_02": "{E3C5233D3194B11B}Assets/Rocks/Granite/Data/GraniteRock_02_V2.emat"
+},
+"piel": {
+"GraniteRock_02": "{E6974EB4B3F9ADE2}Assets/Rocks/Granite/Data/GraniteRock_02.emat",
+"GraniteRock_02_MLOD": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteRock_03": {
+"id": "66B1E744E7DFEBE8",
+"malla": "1DBA26EE8EBBFCD6",
+"puestos": {},
+"piel": {
+"GraniteRock_03": "{129F092CBE24C596}Assets/Rocks/Granite/Data/GraniteRock_03.emat",
+"GraniteRock_03_MLOD": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteRock_03_Forest": {
+"id": "1133272B892A2239",
+"malla": "1DBA26EE8EBBFCD6",
+"puestos": {
+"GraniteRock_03": "{F9117E9B637F8B9C}Assets/Rocks/Granite/Data/GraniteRock_03_Forest.emat",
+"GraniteRock_03_MLOD": "{4570C3EFF76751E3}Assets/Rocks/Granite/Data/Granite_MLOD_Forest.emat"
+},
+"piel": {
+"GraniteRock_03": "{129F092CBE24C596}Assets/Rocks/Granite/Data/GraniteRock_03.emat",
+"GraniteRock_03_MLOD": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteRock_03_V2": {
+"id": "1133272B892A2239",
+"malla": "62927BCF4D08AE2D",
+"puestos": {
+"GraniteRock_03": "{E630E0FADAC64BAD}Assets/Rocks/Granite/Data/GraniteRock_03_V2.emat"
+},
+"piel": {
+"GraniteRock_03": "{129F092CBE24C596}Assets/Rocks/Granite/Data/GraniteRock_03.emat",
+"GraniteRock_03_MLOD": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteStone_01": {
+"id": "5512A6BD7BE000CB",
+"malla": "5512A6BD7CDC8346",
+"puestos": {},
+"piel": {
+"Common/Materials/Physics/stone": "{E9C191F08ACE8804}Assets/Rocks/Granite/Data/GraniteStone_01.emat",
+"mlod": "{2AFD99B19C3217D6}Assets/Rocks/Granite/Data/GraniteBeach_MLOD.emat"
+}
+},
+"GraniteStone_01_V2": {
+"id": "1133272B892A2239",
+"malla": "62927BD46A71CC90",
+"puestos": {
+"Common/Materials/Physics/stone": "{DDE86B3CA3CE2322}Assets/Rocks/Granite/Data/GraniteStone_01_V2.emat"
+},
+"piel": {
+"Common/Materials/Physics/stone": "{E9C191F08ACE8804}Assets/Rocks/Granite/Data/GraniteStone_01.emat",
+"mlod": "{2AFD99B19C3217D6}Assets/Rocks/Granite/Data/GraniteBeach_MLOD.emat"
+}
+},
+"GraniteStone_02": {
+"id": "5512A6BD6ED95E77",
+"malla": "5512A6BD77FB2163",
+"puestos": {},
+"piel": {
+"Common/Materials/Physics/stone": "{E9C191F08ACE8804}Assets/Rocks/Granite/Data/GraniteStone_01.emat",
+"mlod": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"GraniteStone_02_V2": {
+"id": "1133272B892A2239",
+"malla": "62927BD46DBC2032",
+"puestos": {
+"Common/Materials/Physics/stone": "{DDE86B3CA3CE2322}Assets/Rocks/Granite/Data/GraniteStone_01_V2.emat"
+},
+"piel": {
+"Common/Materials/Physics/stone": "{E9C191F08ACE8804}Assets/Rocks/Granite/Data/GraniteStone_01.emat",
+"mlod": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"GraniteStone_03": {
+"id": "5512A6BD61DF6201",
+"malla": "5512A6BD6A68FC9C",
+"puestos": {},
+"piel": {
+"Common/Materials/Game/stone": "{E9C191F08ACE8804}Assets/Rocks/Granite/Data/GraniteStone_01.emat",
+"mlod": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"GraniteStone_03_V2": {
+"id": "1133272B892A2239",
+"malla": "62927BD460D0B443",
+"puestos": {
+"Common/Materials/Game/stone": "{DDE86B3CA3CE2322}Assets/Rocks/Granite/Data/GraniteStone_01_V2.emat"
+},
+"piel": {
+"Common/Materials/Game/stone": "{E9C191F08ACE8804}Assets/Rocks/Granite/Data/GraniteStone_01.emat",
+"mlod": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"GraniteSurfaceStone_01": {
+"id": "50BA26E9FA9DEDDA",
+"malla": "50BA26E982869D7F",
+"puestos": {},
+"piel": {
+"Common/Materials/Physics/stone": "{BB7474EBCD1211D3}Assets/Rocks/Granite/Data/GraniteSurfaceStone_01.emat",
+"03__Default": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteSurfaceStone_01_Forest": {
+"id": "1133272B892A2239",
+"malla": "551E6995F22F7D50",
+"puestos": {
+"Common/Materials/Physics/stone": "{78B08207ACDB102B}Assets/Rocks/Granite/Data/GraniteSurfaceStone_01_Forest.emat",
+"03__Default": "{4570C3EFF76751E3}Assets/Rocks/Granite/Data/Granite_MLOD_Forest.emat"
+},
+"piel": {
+"Common/Materials/Physics/stone": "{BB7474EBCD1211D3}Assets/Rocks/Granite/Data/GraniteSurfaceStone_01.emat",
+"03__Default": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteSurfaceStone_02": {
+"id": "66B1E744E7D8FBB2",
+"malla": "60FBE7021A224B83",
+"puestos": {},
+"piel": {
+"Common/Materials/Physics/stone": "{E59C5DA8729F9FDC}Assets/Rocks/Granite/Data/GraniteSurfaceStone_02.emat",
+"07__Default": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteSurfaceStone_02_Forest": {
+"id": "1133272B892A2239",
+"malla": "551E6995EDDD6B04",
+"puestos": {
+"Common/Materials/Physics/stone": "{381130A196CEE32C}Assets/Rocks/Granite/Data/GraniteSurfaceStone_02_Forest.emat",
+"07__Default": "{4570C3EFF76751E3}Assets/Rocks/Granite/Data/Granite_MLOD_Forest.emat"
+},
+"piel": {
+"Common/Materials/Physics/stone": "{E59C5DA8729F9FDC}Assets/Rocks/Granite/Data/GraniteSurfaceStone_02.emat",
+"07__Default": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteSurfaceStone_03": {
+"id": "1133272B892A2239",
+"malla": "5130844EED1A5B10",
+"puestos": {},
+"piel": {
+"Common/Materials/Game/stone": "{6B4FEC58F54E7A43}Assets/Rocks/Granite/Data/GraniteSurfaceStone_03.emat",
+"MLOD": "{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat"
+}
+},
+"GraniteSurfaceStone_04": {
+"id": "1133272B892A2239",
+"malla": "5130844EE3496C4F",
+"puestos": {},
+"piel": {
+"Common/Materials/Game/stone": "{C1AF8283471E9C38}Assets/Rocks/Granite/Data/GraniteSurfaceStone_04.emat",
+"MLOD": "{D6C68332916162B8}Assets/Rocks/Granite/Data/GraniteSurfaceStone_04_MLOD.emat"
+}
+},
+"GraniteSurfaceStone_05": {
+"id": "1133272B892A2239",
+"malla": "61F0B2DF0BD2DDD2",
+"puestos": {},
+"piel": {
+"GraniteSurfaceStone_05_AC4448B70059EBB6": "{AC4448B70059EBB6}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05.emat",
+"GraniteSurfaceStone_05_MLOD_0E8AC10AA462AD2C": "{0E8AC10AA462AD2C}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05_MLOD.emat"
+}
+},
+"GraniteSurfaceStone_06": {
+"id": "1133272B892A2239",
+"malla": "61F0B2DF0BD2DDD2",
+"puestos": {},
+"piel": {
+"GraniteSurfaceStone_06_D35F4EA904731423": "{D35F4EA904731423}Assets/Rocks/Granite/Data/GraniteSurfaceStone_06.emat",
+"GraniteSurfaceStone_06_MLOD_24AEE6A9528CCB03": "{24AEE6A9528CCB03}Assets/Rocks/Granite/Data/GraniteSurfaceStone_06_MLOD.emat"
+}
+},
+"GraniteSurfaceStone_07": {
+"id": "1133272B892A2239",
+"malla": "61F0B2DF0BD2DDD2",
+"puestos": {},
+"piel": {
+"GraniteSurfaceStone_07_06A4266CB2090DCD": "{06A4266CB2090DCD}Assets/Rocks/Granite/Data/GraniteSurfaceStone_07.emat",
+"GraniteSurfaceStone_07_MLOD_FCE2A491678F0497": "{FCE2A491678F0497}Assets/Rocks/Granite/Data/GraniteSurfaceStone_07_MLOD.emat"
+}
+},
+"GraniteSurfaceStone_base": {
+"id": "1133272B892A2239",
+"malla": "61F0B2DF0BD2DDD2",
+"puestos": {},
+"piel": {
+"GraniteSurfaceStone_05_AC4448B70059EBB6": "{AC4448B70059EBB6}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05.emat",
+"GraniteSurfaceStone_05_MLOD_0E8AC10AA462AD2C": "{0E8AC10AA462AD2C}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05_MLOD.emat"
+}
+},
+"Granite_BeachCluster_01": {
+"id": "50D67C36F5DFE811",
+"malla": "3BCAE70A6BE2B034",
+"puestos": {},
+"piel": {
+"Common/Materials/Physics/stone": "{07D55D35AFD218F2}Assets/Rocks/Granite/Data/GraniteBeachCluster_01.emat",
+"08__Default": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_BeachCluster_01_waterline": {
+"id": "0000000000000001",
+"malla": "3BCAE70A6BE2B034",
+"puestos": {
+"08__Default": "{1461AA010CFB8F80}Assets/Rocks/Granite/Data/GraniteBeachColor_MLOD.emat",
+"Common/Materials/Physics/stone": "{208EC339D65E3933}Assets/Rocks/Granite/Data/GraniteBeachCluster_color_01.emat"
+},
+"piel": {
+"Common/Materials/Physics/stone": "{07D55D35AFD218F2}Assets/Rocks/Granite/Data/GraniteBeachCluster_01.emat",
+"08__Default": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_BeachCluster_02": {
+"id": "50D67C36F5DCBE17",
+"malla": "3BCAE70A58843F65",
+"puestos": {},
+"piel": {
+"GraniteBeachCluster_02": "{07D55D35AFD218F2}Assets/Rocks/Granite/Data/GraniteBeachCluster_01.emat",
+"08__Default": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_BeachCluster_02_waterline": {
+"id": "0000000000000001",
+"malla": "3BCAE70A58843F65",
+"puestos": {
+"08__Default": "{1461AA010CFB8F80}Assets/Rocks/Granite/Data/GraniteBeachColor_MLOD.emat",
+"GraniteBeachCluster_02": "{208EC339D65E3933}Assets/Rocks/Granite/Data/GraniteBeachCluster_color_01.emat"
+},
+"piel": {
+"GraniteBeachCluster_02": "{07D55D35AFD218F2}Assets/Rocks/Granite/Data/GraniteBeachCluster_01.emat",
+"08__Default": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_BeachStone_01": {
+"id": "50D67C36F4220153",
+"malla": "212B6701872FE1D2",
+"puestos": {},
+"piel": {
+"Common/Materials/Physics/stone": "{23C89B1E4EA55A31}Assets/Rocks/Granite/Data/GraniteBeachStone_01.emat",
+"08__Default": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_BeachStone_02": {
+"id": "50D67C36F422DE53",
+"malla": "212B670187D6DEA1",
+"puestos": {},
+"piel": {
+"Common/Materials/Physics/stone": "{7D20B25DF128D43E}Assets/Rocks/Granite/Data/GraniteBeachStone_02.emat",
+"08__Default": "{2AFD99B19C3217D6}Assets/Rocks/Granite/Data/GraniteBeach_MLOD.emat"
+}
+},
+"Granite_BeachStone_03": {
+"id": "50D67C36F5DEFE6C",
+"malla": "212B670181AB7FC7",
+"puestos": {},
+"piel": {
+"Common/Materials/Physics/stone": "{8928F5C5FCF5BC4A}Assets/Rocks/Granite/Data/GraniteBeachStone_03.emat",
+"08__Default": "{2AFD99B19C3217D6}Assets/Rocks/Granite/Data/GraniteBeach_MLOD.emat"
+}
+},
+"Granite_Boulder_01": {
+"id": "50D67C36F5DC3133",
+"malla": "212B6702136FD08A",
+"puestos": {},
+"piel": {
+"GraniteBoulder_01": "{58080AE6ED655B26}Assets/Rocks/Granite/Data/GraniteBoulder_01.emat",
+"GraniteBoulder_01_MLOD": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_Boulder_01_V2": {
+"id": "1133272B892A2239",
+"malla": "62927BD415CDBFA0",
+"puestos": {
+"GraniteBoulder_01": "{BE756657379959C1}Assets/Rocks/Granite/Data/GraniteBoulder_01_V2.emat"
+},
+"piel": {
+"GraniteBoulder_01": "{58080AE6ED655B26}Assets/Rocks/Granite/Data/GraniteBoulder_01.emat",
+"GraniteBoulder_01_MLOD": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_Boulder_02": {
+"id": "50D67C36F5DFC690",
+"malla": "212B67147623C198",
+"puestos": {},
+"piel": {
+"GraniteBoulder_02": "{06E023A552E8D529}Assets/Rocks/Granite/Data/GraniteBoulder_02.emat",
+"GraniteBoulder_02_MLOD": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_Boulder_02_V2": {
+"id": "1133272B892A2239",
+"malla": "62927BD40AD073F9",
+"puestos": {
+"GraniteBoulder_02": "{B06B221F0A6E561B}Assets/Rocks/Granite/Data/GraniteBoulder_02_V2.emat"
+},
+"piel": {
+"GraniteBoulder_02": "{06E023A552E8D529}Assets/Rocks/Granite/Data/GraniteBoulder_02.emat",
+"GraniteBoulder_02_MLOD": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_Cluster_01": {
+"id": "1133272B892A2239",
+"malla": "7583E834FC63AECE",
+"puestos": {},
+"piel": {
+"graniteCluster": "{F91EF4F5C90B9DF8}Assets/Rocks/Granite/Data/GraniteCluster_01.emat",
+"MLOD": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_Cluster_01_V2": {
+"id": "1133272B892A2239",
+"malla": "62927BD40CA0AB15",
+"puestos": {},
+"piel": {
+"graniteCluster": "{F91EF4F5C90B9DF8}Assets/Rocks/Granite/Data/GraniteCluster_01.emat",
+"MLOD": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_Cluster_02": {
+"id": "1133272B892A2239",
+"malla": "7583E834FC63AECE",
+"puestos": {},
+"piel": {
+"graniteCluster": "{F91EF4F5C90B9DF8}Assets/Rocks/Granite/Data/GraniteCluster_01.emat",
+"MLOD": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_Cluster_02_V2": {
+"id": "1133272B892A2239",
+"malla": "62927BD4060AAAFD",
+"puestos": {},
+"piel": {
+"graniteCluster": "{F91EF4F5C90B9DF8}Assets/Rocks/Granite/Data/GraniteCluster_01.emat",
+"MLOD": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_Cluster_03": {
+"id": "1133272B892A2239",
+"malla": "7583E834FC63AECE",
+"puestos": {},
+"piel": {
+"graniteCluster": "{F91EF4F5C90B9DF8}Assets/Rocks/Granite/Data/GraniteCluster_01.emat",
+"MLOD": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_Cluster_03_V2": {
+"id": "1133272B892A2239",
+"malla": "62927BD43AF77548",
+"puestos": {},
+"piel": {
+"graniteCluster": "{F91EF4F5C90B9DF8}Assets/Rocks/Granite/Data/GraniteCluster_01.emat",
+"MLOD": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_Cluster_03_fucus": {
+"id": "1133272B892A2239",
+"malla": "7583E834FC63AECE",
+"puestos": {
+"graniteCluster": "{684587DB1466CCEE}Assets/Rocks/Granite/Data/GraniteCluster_01_underwater.emat",
+"MLOD": "{EF6583084B088B0C}Assets/Rocks/Granite/Data/Granite_Cluster_04_underwater.emat"
+},
+"piel": {
+"graniteCluster": "{F91EF4F5C90B9DF8}Assets/Rocks/Granite/Data/GraniteCluster_01.emat",
+"MLOD": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_Cluster_04": {
+"id": "1133272B892A2239",
+"malla": "54690D6F6A78746A",
+"puestos": {},
+"piel": {
+"BreakWater_01_wall_half": "{273053CA9C745B16}Assets/Rocks/Granite/Data/Granite_Cluster_04.emat",
+"Stones_Slope_01_MLOD": "{E6F648D0F1C42BD1}Assets/Rocks/Granite/Data/Granite_Cluster_04_MLOD.emat"
+}
+},
+"Granite_Cluster_05": {
+"id": "1133272B892A2239",
+"malla": "54690D6F681A585F",
+"puestos": {},
+"piel": {
+"Granite_Cluster_04": "{273053CA9C745B16}Assets/Rocks/Granite/Data/Granite_Cluster_04.emat",
+"Granite_Cluster_04_MLOD": "{E6F648D0F1C42BD1}Assets/Rocks/Granite/Data/Granite_Cluster_04_MLOD.emat"
+}
+},
+"Granite_Cluster_06": {
+"id": "1133272B892A2239",
+"malla": "54690D6F6EA8735A",
+"puestos": {},
+"piel": {
+"Granite_Cluster_04": "{273053CA9C745B16}Assets/Rocks/Granite/Data/Granite_Cluster_04.emat",
+"Granite_Cluster_04_MLOD": "{E6F648D0F1C42BD1}Assets/Rocks/Granite/Data/Granite_Cluster_04_MLOD.emat"
+}
+},
+"Granite_Cluster_Large_01": {
+"id": "1133272B892A2239",
+"malla": "56AA8928ACDFE62F",
+"puestos": {},
+"piel": {
+"GraniteClusterLarge01": "{91ED2A14BF312674}Assets/Rocks/Granite/Data/GraniteCluster_Large_01.emat"
+}
+},
+"Granite_Cluster_Large_01_V2": {
+"id": "1133272B892A2239",
+"malla": "62927BD41C34776C",
+"puestos": {
+"GraniteClusterLarge01": "{4CEC4381E5D3DBEC}Assets/Rocks/Granite/Data/GraniteCluster_Large_01_V2.emat"
+},
+"piel": {
+"GraniteClusterLarge01": "{91ED2A14BF312674}Assets/Rocks/Granite/Data/GraniteCluster_Large_01.emat"
+}
+},
+"Granite_ForestCluster_01": {
+"id": "50D67C36F5DFE811",
+"malla": "3BCAE70A6BE2B034",
+"puestos": {
+"Common/Materials/Physics/stone": "{85E1F0C94D05A7DF}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_Moss.emat",
+"08__Default": "{2ECF874640DBA886}Assets/Rocks/Granite/Data/GraniteRocks_fucus_MLOD.emat"
+},
+"piel": {
+"Common/Materials/Physics/stone": "{07D55D35AFD218F2}Assets/Rocks/Granite/Data/GraniteBeachCluster_01.emat",
+"08__Default": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_ForestCluster_02": {
+"id": "50D67C36F5DCBE17",
+"malla": "3BCAE70A58843F65",
+"puestos": {
+"GraniteBeachCluster_02": "{85E1F0C94D05A7DF}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_Moss.emat"
+},
+"piel": {
+"GraniteBeachCluster_02": "{07D55D35AFD218F2}Assets/Rocks/Granite/Data/GraniteBeachCluster_01.emat",
+"08__Default": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_ForestStone_01": {
+"id": "50D67C36F4220153",
+"malla": "212B6701872FE1D2",
+"puestos": {
+"08__Default": "{7C2E488A0E64AF45}Assets/Rocks/Granite/Data/GraniteBeach_Forest_MLOD.emat",
+"Common/Materials/Physics/stone": "{80E752B8010C2BED}Assets/Rocks/Granite/Data/GraniteBeachStone_01_Moss.emat"
+},
+"piel": {
+"Common/Materials/Physics/stone": "{23C89B1E4EA55A31}Assets/Rocks/Granite/Data/GraniteBeachStone_01.emat",
+"08__Default": "{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat"
+}
+},
+"Granite_ForestStone_02": {
+"id": "50D67C36F422DE53",
+"malla": "212B670187D6DEA1",
+"puestos": {
+"08__Default": "{7C2E488A0E64AF45}Assets/Rocks/Granite/Data/GraniteBeach_Forest_MLOD.emat",
+"Common/Materials/Physics/stone": "{AAC3751BF7E24DC2}Assets/Rocks/Granite/Data/GraniteBeachStone_02_Moss.emat"
+},
+"piel": {
+"Common/Materials/Physics/stone": "{7D20B25DF128D43E}Assets/Rocks/Granite/Data/GraniteBeachStone_02.emat",
+"08__Default": "{2AFD99B19C3217D6}Assets/Rocks/Granite/Data/GraniteBeach_MLOD.emat"
+}
+},
+"Granite_ForestStone_03": {
+"id": "50D67C36F5DEFE6C",
+"malla": "212B670181AB7FC7",
+"puestos": {
+"08__Default": "{7C2E488A0E64AF45}Assets/Rocks/Granite/Data/GraniteBeach_Forest_MLOD.emat",
+"Common/Materials/Physics/stone": "{728F3723C2E18256}Assets/Rocks/Granite/Data/GraniteBeachStone_03_Moss.emat"
+},
+"piel": {
+"Common/Materials/Physics/stone": "{8928F5C5FCF5BC4A}Assets/Rocks/Granite/Data/GraniteBeachStone_03.emat",
+"08__Default": "{2AFD99B19C3217D6}Assets/Rocks/Granite/Data/GraniteBeach_MLOD.emat"
+}
+}
+},
+"materiales": {
+"{63464017B17BA928}Assets/Rocks/Granite/Data/Granite_MLOD.emat": "MatPBRBasic {\n Color 0.591 0.555 0.525 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n MetalnessScale 0\n BCRMap \"{C2AA320FE20A6326}Assets/Rocks/Granite/Data/Granite_MLOD_BCR.edds\"\n NMOMap \"{FA72899D3B7D31B8}Assets/Rocks/Granite/Data/Granite_MLOD_NMO.edds\"\n}",
+"{83A0B6696D261FB5}Assets/Rocks/Granite/Data/GraniteCliff_01.emat": "MatPBRMulti {\n Color 0.956 0.92 0.889 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n MetalnessScale 0\n GlobalMCRMap \"{05639C67ADB4B4B3}Assets/Rocks/Granite/Data/GraniteCliff_01_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{1572A9E6BA1B0431}Assets/Rocks/Granite/Data/GraniteCliff_01_MASK.edds\"\n VFXMap \"{990C0B3569EF814C}Assets/Rocks/Granite/Data/GraniteCliff_01_VFX.edds\"\n NormalPower 1.5\n GlobalNMOMap \"{D74467F81B0D0914}Assets/Rocks/Granite/Data/GraniteCliff_01_mips_NMO.edds\"\n MudColor 0.533 0.533 0.533 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{042A673281BEEECE}\" {\n  TilingU 25\n  TilingV 20\n }\n DirtOpacity 0.8\n DirtLayerSharpness 30.01\n DirtColor 0.539 0.539 0.539 1\n DirtRoughness 1\n DirtBCRMap \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n DirtMaskMap \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n DirtUVTransform MatUVTransform \"{042A6732E68CBEB9}\" {\n  TilingU 25\n  TilingV 20\n }\n Enabled_4 1\n Color_4 0.776 0.776 0.776 1\n BCR_4 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_4 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_4 2\n Mask_4 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_4 MatUVTransform \"{042A6732F7C796DA}\" {\n  TilingU 25\n  TilingV 20\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.44 0.44 0.44 1\n BCR_3 \"{7E8800A899350909}Assets/Rocks/Granite/Data/Granite_05_BCR.edds\"\n NMO_3 \"{4650BB3A40425B97}Assets/Rocks/Granite/Data/Granite_05_NMO.edds\"\n MaskSharpness_3 1.18\n Mask_3 \"{EDBC56194C78A396}Assets/Rocks/Granite/Data/Granite_05_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A6732DD040915}\" {\n  TilingU 25\n  TilingV 20\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.491 0.491 0.491 1\n BCR_2 \"{016802A6005E61CB}Assets/Rocks/Granite/Data/Granite_02_BCR.edds\"\n NMO_2 \"{39B0B934D9293355}Assets/Rocks/Granite/Data/Granite_02_NMO.edds\"\n MaskSharpness_2 1.174\n MaskOffset_2 0.349\n Mask_2 \"{EDBC56194C78A396}Assets/Rocks/Granite/Data/Granite_05_MASK.edds\"\n UVTransform_2 MatUVTransform \"{042A6732DB109C64}\" {\n  TilingU 25\n  TilingV 20\n }\n DetNormal_2 1.5\n Metalness_2 0\n Color_1 0.491 0.491 0.491 1\n BCR_1 \"{808840ED6C676545}Assets/Rocks/Granite/Data/Granite_04_BCR.edds\"\n NMO_1 \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n UVTransform_1 MatUVTransform \"{042A6732D0446387}\" {\n  TilingU 25\n  TilingV 20\n }\n Metalness_1 0\n}",
+"{BD395BF81708EF30}Assets/Rocks/Granite/Data/GraniteCliff_02.emat": "MatPBRMulti {\n Color 0.956 0.92 0.889 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n GlobalMCRMap \"{4593BD421BA836F4}Assets/Rocks/Granite/Data/GraniteCliff_02_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{3F568E454CF5621E}Assets/Rocks/Granite/Data/GraniteCliff_02_MASK.edds\"\n VFXMap \"{DC660EF6845EFD97}Assets/Rocks/Granite/Data/GraniteCliff_02_VFX.edds\"\n NormalPower 1.5\n GlobalNMOMap \"{45D52DA439DE0B01}Assets/Rocks/Granite/Data/GraniteCliff_02_mips_NMO.edds\"\n MudColor 0.418 0.418 0.418 1\n MudMetalness 0\n MudDetNormal 3\n MudUVTransform MatUVTransform \"{042A67323415E013}\" {\n  TilingU 35\n  TilingV 20\n }\n DirtOpacity 0.8\n DirtLayerSharpness 30.01\n DirtColor 0.539 0.539 0.539 1\n DirtRoughness 1\n DirtBCRMap \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n DirtMaskMap \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n DirtUVTransform MatUVTransform \"{042A673232E1A7C4}\" {\n  TilingU 35\n  TilingV 20\n }\n Enabled_4 1\n Color_4 0.784 0.784 0.784 1\n BCR_4 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_4 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_4 2\n Mask_4 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_4 MatUVTransform \"{042A67322BCA94F2}\" {\n  TilingU 35\n  TilingV 20\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.44 0.44 0.44 1\n BCR_3 \"{7E8800A899350909}Assets/Rocks/Granite/Data/Granite_05_BCR.edds\"\n NMO_3 \"{4650BB3A40425B97}Assets/Rocks/Granite/Data/Granite_05_NMO.edds\"\n MaskSharpness_3 0.89\n MaskOffset_3 0.174\n Mask_3 \"{EDBC56194C78A396}Assets/Rocks/Granite/Data/Granite_05_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A673221F5F84F}\" {\n  TilingU 35\n  TilingV 20\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.491 0.491 0.491 1\n BCR_2 \"{016802A6005E61CB}Assets/Rocks/Granite/Data/Granite_02_BCR.edds\"\n NMO_2 \"{39B0B934D9293355}Assets/Rocks/Granite/Data/Granite_02_NMO.edds\"\n MaskSharpness_2 2.456\n MaskOffset_2 0.206\n Mask_2 \"{EDBC56194C78A396}Assets/Rocks/Granite/Data/Granite_05_MASK.edds\"\n UVTransform_2 MatUVTransform \"{56D0BE0DD4C73DC2}\" {\n  TilingU 35\n  TilingV 20\n }\n DetNormal_2 1.5\n Metalness_2 0\n Color_1 0.491 0.491 0.491 1\n BCR_1 \"{808840ED6C676545}Assets/Rocks/Granite/Data/Granite_04_BCR.edds\"\n NMO_1 \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n UVTransform_1 MatUVTransform \"{56D0BE0DDA3DB364}\" {\n  TilingU 35\n  TilingV 20\n }\n Metalness_1 0\n}",
+"{E3D172BBA885613F}Assets/Rocks/Granite/Data/GraniteCliff_03.emat": "MatPBRMulti {\n Color 0.956 0.92 0.889 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n MetalnessScale 0\n GlobalMCRMap \"{BB93FD07EEFA5AB8}Assets/Rocks/Granite/Data/GraniteCliff_03_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{E71ACC7D79F6AD8A}Assets/Rocks/Granite/Data/GraniteCliff_03_MASK.edds\"\n VFXMap \"{45166A0189AB466C}Assets/Rocks/Granite/Data/GraniteCliff_03_VFX.edds\"\n NormalPower 1.5\n GlobalNMOMap \"{345A146FD86F0AF2}Assets/Rocks/Granite/Data/GraniteCliff_03_mips_NMO.edds\"\n MudColor 0.468 0.468 0.468 1\n MudMetalness 0\n MudDetNormal 3\n MudUVTransform MatUVTransform \"{042A6732074A18A2}\" {\n  TilingU 40\n  TilingV 20\n }\n DirtOpacity 0.8\n DirtLayerSharpness 30.01\n DirtColor 0.539 0.539 0.539 1\n DirtRoughness 1\n DirtBCRMap \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n DirtMaskMap \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n DirtUVTransform MatUVTransform \"{042A67327C040682}\" {\n  TilingU 40\n  TilingV 20\n }\n Enabled_4 1\n Color_4 0.815 0.815 0.815 1\n BCR_4 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_4 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_4 2\n Mask_4 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_4 MatUVTransform \"{042A6732756CC5B6}\" {\n  TilingU 40\n  TilingV 20\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.44 0.44 0.44 1\n BCR_3 \"{7E8800A899350909}Assets/Rocks/Granite/Data/Granite_05_BCR.edds\"\n NMO_3 \"{4650BB3A40425B97}Assets/Rocks/Granite/Data/Granite_05_NMO.edds\"\n MaskSharpness_3 2\n MaskOffset_3 0.206\n Mask_3 \"{EDBC56194C78A396}Assets/Rocks/Granite/Data/Granite_05_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A673272911FFC}\" {\n  TilingU 40\n  TilingV 20\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.491 0.491 0.491 1\n BCR_2 \"{016802A6005E61CB}Assets/Rocks/Granite/Data/Granite_02_BCR.edds\"\n NMO_2 \"{39B0B934D9293355}Assets/Rocks/Granite/Data/Granite_02_NMO.edds\"\n MaskSharpness_2 2.206\n MaskOffset_2 0.154\n Mask_2 \"{EDBC56194C78A396}Assets/Rocks/Granite/Data/Granite_05_MASK.edds\"\n UVTransform_2 MatUVTransform \"{042A67326A77945F}\" {\n  TilingU 40\n  TilingV 20\n }\n DetNormal_2 1.5\n Metalness_2 0\n Color_1 0.491 0.491 0.491 1\n BCR_1 \"{808840ED6C676545}Assets/Rocks/Granite/Data/Granite_04_BCR.edds\"\n NMO_1 \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n UVTransform_1 MatUVTransform \"{042A6732671F8FDF}\" {\n  TilingU 40\n  TilingV 20\n }\n Metalness_1 0\n}",
+"{B87F67F70C7423ED}Assets/Rocks/Granite/Data/GraniteRock_01.emat": "MatPBRMulti {\n Color 0.799 0.799 0.799 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n GlobalMCRMap \"{7A33F9D2284BC947}Assets/Rocks/Granite/Data/GraniteRock_01_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{29111F85F6D131FB}Assets/Rocks/Granite/Data/GraniteRock_01_MASK.edds\"\n VFXMap \"{CEF2CD79DFA6BA6B}Assets/Rocks/Granite/Data/GraniteRock_01_VFX.edds\"\n NormalPower 1.3\n GlobalNMOMap \"{BE80C8D183C20B07}Assets/Rocks/Granite/Data/GraniteRock_01_NMO.edds\"\n MudColor 0.392 0.386 0.365 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{042A673251B973E5}\" {\n  TilingU 20\n  TilingV 20\n }\n DirtOpacity 0.181\n DirtLayerSharpness 30.01\n DirtColor 0.539 0.539 0.539 1\n DirtRoughness 1\n DirtBCRMap \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n DirtMaskMap \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n DirtUVTransform MatUVTransform \"{042A67324ED82DE5}\" {\n  TilingU 20\n  TilingV 20\n }\n Enabled_4 1\n Color_4 0.768 0.768 0.768 1\n BCR_4 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_4 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_4 2\n Mask_4 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_4 MatUVTransform \"{042A6732446C669F}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.418 0.418 0.418 1\n BCR_3 \"{7E8800A899350909}Assets/Rocks/Granite/Data/Granite_05_BCR.edds\"\n NMO_3 \"{4650BB3A40425B97}Assets/Rocks/Granite/Data/Granite_05_NMO.edds\"\n MaskSharpness_3 1.5\n Mask_3 \"{EDBC56194C78A396}Assets/Rocks/Granite/Data/Granite_05_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A6732429D92A1}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.491 0.472 0.457 1\n BCR_2 \"{016802A6005E61CB}Assets/Rocks/Granite/Data/Granite_02_BCR.edds\"\n NMO_2 \"{39B0B934D9293355}Assets/Rocks/Granite/Data/Granite_02_NMO.edds\"\n MaskSharpness_2 4.235\n MaskOffset_2 0.206\n Mask_2 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{042A6733B8ED724B}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_2 0\n Color_1 0.491 0.463 0.449 1\n BCR_1 \"{808840ED6C676545}Assets/Rocks/Granite/Data/Granite_04_BCR.edds\"\n NMO_1 \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n UVTransform_1 MatUVTransform \"{042A6733B63896B3}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_1 0\n}",
+"{4570C3EFF76751E3}Assets/Rocks/Granite/Data/Granite_MLOD_Forest.emat": "MatPBRBasic {\n Color 0.241 0.332 0.072 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n WetnessScale 0.7\n PorosityScale 0.7\n RoughnessScale 0.85\n MetalnessScale 0\n BCRMap \"{C2AA320FE20A6326}Assets/Rocks/Granite/Data/Granite_MLOD_BCR.edds\"\n NMOMap \"{FA72899D3B7D31B8}Assets/Rocks/Granite/Data/Granite_MLOD_NMO.edds\"\n}",
+"{258B022909BC568C}Assets/Rocks/Granite/Data/GraniteRock_01_Forest.emat": "MatPBRMulti {\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n AOScale 1.3\n DielectricReflectance 0.02\n CavityFromAO 0.5\n GlobalAOPower 0.9\n GlobalMCRMap \"{7A33F9D2284BC947}Assets/Rocks/Granite/Data/GraniteRock_01_MCR.edds\"\n OverlayWhitePower 0\n MaskMap \"{B3EA2079C21E84EF}Assets/Rocks/Granite/Data/GraniteRock_01_Moss_MASK.edds\"\n VFXMap \"{CEF2CD79DFA6BA6B}Assets/Rocks/Granite/Data/GraniteRock_01_VFX.edds\"\n NormalPower 1.3\n GlobalNMOMap \"{BE80C8D183C20B07}Assets/Rocks/Granite/Data/GraniteRock_01_NMO.edds\"\n MudColor 0.392 0.386 0.365 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{042A673251B973E5}\" {\n  TilingU 20\n  TilingV 20\n }\n DirtOpacity 0.053\n DirtLayerSharpness 14.311\n DirtColor 0.539 0.539 0.539 1\n DirtRoughness 1\n DirtBCRMap \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n DirtMaskMap \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n DirtUVTransform MatUVTransform \"{042A67324ED82DE5}\" {\n  TilingU 20\n  TilingV 20\n }\n Enabled_4 1\n Color_4 0.694 0.694 0.694 1\n BCR_4 \"{7BE25776EF0D9C90}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_BCR.edds\"\n NMO_4 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n MaskSharpness_4 4\n MaskOffset_4 0.224\n Mask_4 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n UVTransform_4 MatUVTransform \"{042A6732446C669F}\" {\n  TilingU 6\n  TilingV 6\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.588 0.665 0.549 1\n BCR_3 \"{6927291AAAA083F0}Assets/Rocks/Granite/Data/Granite_moss_01_BCR.edds\"\n NMO_3 \"{51FF928873D7D16E}Assets/Rocks/Granite/Data/Granite_moss_01_NMO.edds\"\n MaskSharpness_3 4\n MaskOffset_3 0.44\n Mask_3 \"{AA8AD8ACBD6F6813}Assets/Rocks/Granite/Data/Granite_moss_01_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A6732429D92A1}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.701 0.701 0.701 1\n BCR_2 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_2 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_2 4\n MaskOffset_2 0.134\n Mask_2 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{042A6733B8ED724B}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_2 0\n Color_1 0.701 0.675 0.641 1\n BCR_1 \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NMO_1 \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n UVTransform_1 MatUVTransform \"{042A6733B63896B3}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_1 0\n}",
+"{EDDB67750C63BEC1}Assets/Rocks/Granite/Data/GraniteRock_01_V2.emat": "MatPBRMulti : \"{B87F67F70C7423ED}Assets/Rocks/Granite/Data/GraniteRock_01.emat\" {\n Color 0.497 0.497 0.497 1\n RoughnessScale 1\n DirtOpacity 0.98\n Color_4 1 1 1 1\n BCR_4 \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMO_4 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_4 2.324\n MaskOffset_4 0.361\n Mask_4 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_3 0.956 0.956 0.956 1\n BCR_3 \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMO_3 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_3 0.81\n MaskOffset_3 0.106\n Mask_3 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_2 0.479 0.479 0.479 1\n BCR_2 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_2 \"{5E4B05BEF37B28D8}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_NMO.edds\"\n MaskSharpness_2 7.694\n MaskOffset_2 0.225\n Mask_2 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_1 0.451 0.451 0.451 1\n BCR_1 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_1 \"{4650BB3A40425B97}Assets/Rocks/Granite/Data/Granite_05_NMO.edds\"\n DetNormal_1 1.3\n}",
+"{E6974EB4B3F9ADE2}Assets/Rocks/Granite/Data/GraniteRock_02.emat": "MatPBRMulti {\n Color 0.823 0.823 0.823 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n GlobalMCRMap \"{3AC3D8F79E574B00}Assets/Rocks/Granite/Data/GraniteRock_02_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{03353826003F57D4}Assets/Rocks/Granite/Data/GraniteRock_02_MASK.edds\"\n VFXMap \"{8E02EC5C69BA382C}Assets/Rocks/Granite/Data/GraniteRock_02_VFX.edds\"\n NormalPower 1.3\n GlobalNMOMap \"{FE70E9F435DE8940}Assets/Rocks/Granite/Data/GraniteRock_02_NMO.edds\"\n MudColor 0.392 0.386 0.365 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{042A673383442281}\" {\n  TilingU 20\n  TilingV 20\n }\n DirtOpacity 0.235\n DirtLayerSharpness 30.01\n DirtColor 0.539 0.539 0.539 1\n DirtRoughness 1\n DirtBCRMap \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n DirtMaskMap \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n DirtUVTransform MatUVTransform \"{042A6733F8F0D10C}\" {\n  TilingU 20\n  TilingV 20\n }\n Enabled_4 1\n Color_4 0.738 0.738 0.738 1\n BCR_4 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_4 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_4 3\n Mask_4 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_4 MatUVTransform \"{042A6733F5C70A7E}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.418 0.418 0.418 1\n BCR_3 \"{7E8800A899350909}Assets/Rocks/Granite/Data/Granite_05_BCR.edds\"\n NMO_3 \"{4650BB3A40425B97}Assets/Rocks/Granite/Data/Granite_05_NMO.edds\"\n MaskSharpness_3 1.5\n Mask_3 \"{EDBC56194C78A396}Assets/Rocks/Granite/Data/Granite_05_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A6733F2EA1992}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.491 0.472 0.457 1\n BCR_2 \"{016802A6005E61CB}Assets/Rocks/Granite/Data/Granite_02_BCR.edds\"\n NMO_2 \"{39B0B934D9293355}Assets/Rocks/Granite/Data/Granite_02_NMO.edds\"\n MaskSharpness_2 4.235\n MaskOffset_2 0.028\n Mask_2 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{042A6733EFD997A5}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_2 0\n Color_1 0.491 0.463 0.449 1\n BCR_1 \"{808840ED6C676545}Assets/Rocks/Granite/Data/Granite_04_BCR.edds\"\n NMO_1 \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n UVTransform_1 MatUVTransform \"{042A6733E50D0A44}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_1 0\n}",
+"{975C40C2561E6514}Assets/Rocks/Granite/Data/GraniteRock_02_Forest.emat": "MatPBRMulti {\n Color 1 1 1 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n AOScale 1.3\n DielectricReflectance 0.02\n CavityFromAO 0.5\n GlobalMCRMap \"{3AC3D8F79E574B00}Assets/Rocks/Granite/Data/GraniteRock_02_MCR.edds\"\n OverlayWhitePower 0\n MaskMap \"{378622B3AF1B0DEB}Assets/Rocks/Granite/Data/GraniteRock_02_Moss_MASK.edds\"\n VFXMap \"{8E02EC5C69BA382C}Assets/Rocks/Granite/Data/GraniteRock_02_VFX.edds\"\n NormalPower 1.5\n GlobalNMOMap \"{FE70E9F435DE8940}Assets/Rocks/Granite/Data/GraniteRock_02_NMO.edds\"\n MudColor 0.44 0.433 0.41 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{042A673383442281}\" {\n  TilingU 20\n  TilingV 20\n }\n DirtOpacity 0.032\n DirtLayerSharpness 30.01\n DirtColor 0.539 0.539 0.539 1\n DirtRoughness 1\n DirtBCRMap \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n DirtMaskMap \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n DirtUVTransform MatUVTransform \"{042A6733F8F0D10C}\" {\n  TilingU 20\n  TilingV 20\n }\n Enabled_4 1\n Color_4 0.694 0.694 0.694 1\n BCR_4 \"{7BE25776EF0D9C90}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_BCR.edds\"\n NMO_4 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n MaskSharpness_4 4\n MaskOffset_4 0.228\n Mask_4 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n UVTransform_4 MatUVTransform \"{042A6733F5C70A7E}\" {\n  TilingU 6\n  TilingV 6\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.588 0.665 0.549 1\n BCR_3 \"{6927291AAAA083F0}Assets/Rocks/Granite/Data/Granite_moss_01_BCR.edds\"\n NMO_3 \"{51FF928873D7D16E}Assets/Rocks/Granite/Data/Granite_moss_01_NMO.edds\"\n MaskSharpness_3 4\n MaskOffset_3 0.44\n Mask_3 \"{AA8AD8ACBD6F6813}Assets/Rocks/Granite/Data/Granite_moss_01_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A6733F2EA1992}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.701 0.701 0.701 1\n BCR_2 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_2 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_2 4\n MaskOffset_2 0.134\n Mask_2 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{042A6733EFD997A5}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_2 0\n Color_1 0.701 0.675 0.641 1\n BCR_1 \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NMO_1 \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n UVTransform_1 MatUVTransform \"{042A6733E50D0A44}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_1 0\n}",
+"{E3C5233D3194B11B}Assets/Rocks/Granite/Data/GraniteRock_02_V2.emat": "MatPBRMulti : \"{E6974EB4B3F9ADE2}Assets/Rocks/Granite/Data/GraniteRock_02.emat\" {\n Color 0.497 0.497 0.497 1\n RoughnessScale 1\n Color_4 1 1 1 1\n BCR_4 \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMO_4 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_4 2.324\n MaskOffset_4 0.361\n Mask_4 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_3 0.956 0.956 0.956 1\n BCR_3 \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMO_3 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_3 0.81\n MaskOffset_3 0.106\n Mask_3 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_2 0.479 0.479 0.479 1\n BCR_2 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_2 \"{5E4B05BEF37B28D8}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_NMO.edds\"\n MaskSharpness_2 7.694\n MaskOffset_2 0.225\n Mask_2 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_1 0.451 0.451 0.451 1\n BCR_1 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_1 \"{4650BB3A40425B97}Assets/Rocks/Granite/Data/Granite_05_NMO.edds\"\n DetNormal_1 1.3\n}",
+"{129F092CBE24C596}Assets/Rocks/Granite/Data/GraniteRock_03.emat": "MatPBRMulti {\n Color 0.855 0.855 0.855 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n GlobalMCRMap \"{C4C398B26B05274C}Assets/Rocks/Granite/Data/GraniteRock_03_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{DB797A1E353C9840}Assets/Rocks/Granite/Data/GraniteRock_03_MASK.edds\"\n VFXMap \"{7002AC199CE85460}Assets/Rocks/Granite/Data/GraniteRock_03_VFX.edds\"\n NormalPower 1.3\n GlobalNMOMap \"{0070A9B1C08CE50C}Assets/Rocks/Granite/Data/GraniteRock_03_NMO.edds\"\n MudColor 0.392 0.386 0.365 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{042A6733DB7BDAAE}\" {\n  TilingU 25\n  TilingV 25\n }\n DirtOpacity 0.223\n DirtLayerSharpness 30.01\n DirtColor 0.539 0.539 0.539 1\n DirtRoughness 1\n DirtBCRMap \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n DirtMaskMap \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n DirtUVTransform MatUVTransform \"{042A6733D02E6553}\" {\n  TilingU 25\n  TilingV 25\n }\n Enabled_4 1\n Color_4 0.725 0.73 0.692 1\n BCR_4 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_4 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_4 3\n MaskOffset_4 0.085\n Mask_4 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_4 MatUVTransform \"{042A6733CCFA392A}\" {\n  TilingU 25\n  TilingV 25\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.418 0.418 0.418 1\n BCR_3 \"{7E8800A899350909}Assets/Rocks/Granite/Data/Granite_05_BCR.edds\"\n NMO_3 \"{4650BB3A40425B97}Assets/Rocks/Granite/Data/Granite_05_NMO.edds\"\n MaskSharpness_3 1.5\n MaskOffset_3 0.093\n Mask_3 \"{EDBC56194C78A396}Assets/Rocks/Granite/Data/Granite_05_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A6733C9A82F11}\" {\n  TilingU 25\n  TilingV 25\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.491 0.472 0.457 1\n BCR_2 \"{016802A6005E61CB}Assets/Rocks/Granite/Data/Granite_02_BCR.edds\"\n NMO_2 \"{39B0B934D9293355}Assets/Rocks/Granite/Data/Granite_02_NMO.edds\"\n MaskSharpness_2 4.235\n MaskOffset_2 0.206\n Mask_2 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{042A6733C66B4E0D}\" {\n  TilingU 25\n  TilingV 25\n }\n Metalness_2 0\n Color_1 0.491 0.466 0.453 1\n BCR_1 \"{808840ED6C676545}Assets/Rocks/Granite/Data/Granite_04_BCR.edds\"\n NMO_1 \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n UVTransform_1 MatUVTransform \"{042A6733C2DE3516}\" {\n  TilingU 25\n  TilingV 25\n }\n Metalness_1 0\n}",
+"{F9117E9B637F8B9C}Assets/Rocks/Granite/Data/GraniteRock_03_Forest.emat": "MatPBRMulti {\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n AOScale 1.3\n DielectricReflectance 0.02\n CavityFromAO 0.5\n GlobalMCRMap \"{C4C398B26B05274C}Assets/Rocks/Granite/Data/GraniteRock_03_MCR.edds\"\n OverlayWhitePower 0\n MaskMap \"{8A0D83ACECBE6766}Assets/Rocks/Granite/Data/GraniteRock_03_Moss_MASK.edds\"\n VFXMap \"{7002AC199CE85460}Assets/Rocks/Granite/Data/GraniteRock_03_VFX.edds\"\n NormalPower 1.5\n GlobalNMOMap \"{0070A9B1C08CE50C}Assets/Rocks/Granite/Data/GraniteRock_03_NMO.edds\"\n MudColor 0.392 0.386 0.365 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{042A6733DB7BDAAE}\" {\n  TilingU 25\n  TilingV 25\n }\n DirtOpacity 0.032\n DirtLayerSharpness 30.01\n DirtColor 0.539 0.539 0.539 1\n DirtRoughness 1\n DirtBCRMap \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n DirtMaskMap \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n DirtUVTransform MatUVTransform \"{042A6733D02E6553}\" {\n  TilingU 25\n  TilingV 25\n }\n Enabled_4 1\n Color_4 0.694 0.694 0.694 1\n BCR_4 \"{7BE25776EF0D9C90}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_BCR.edds\"\n NMO_4 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n MaskSharpness_4 4\n MaskOffset_4 0.16\n Mask_4 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n UVTransform_4 MatUVTransform \"{042A6733CCFA392A}\" {\n  TilingU 6\n  TilingV 6\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.588 0.665 0.549 1\n BCR_3 \"{6927291AAAA083F0}Assets/Rocks/Granite/Data/Granite_moss_01_BCR.edds\"\n NMO_3 \"{51FF928873D7D16E}Assets/Rocks/Granite/Data/Granite_moss_01_NMO.edds\"\n MaskSharpness_3 4\n MaskOffset_3 0.44\n Mask_3 \"{AA8AD8ACBD6F6813}Assets/Rocks/Granite/Data/Granite_moss_01_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A6733C9A82F11}\" {\n  TilingU 25\n  TilingV 25\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.701 0.701 0.701 1\n BCR_2 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_2 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_2 4\n MaskOffset_2 0.134\n Mask_2 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{042A6733C66B4E0D}\" {\n  TilingU 25\n  TilingV 25\n }\n Metalness_2 0\n Color_1 0.701 0.675 0.641 1\n BCR_1 \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NMO_1 \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n UVTransform_1 MatUVTransform \"{042A6733C2DE3516}\" {\n  TilingU 25\n  TilingV 25\n }\n Metalness_1 0\n}",
+"{E630E0FADAC64BAD}Assets/Rocks/Granite/Data/GraniteRock_03_V2.emat": "MatPBRMulti : \"{129F092CBE24C596}Assets/Rocks/Granite/Data/GraniteRock_03.emat\" {\n Color 0.497 0.497 0.497 1\n RoughnessScale 1\n Color_4 1 1 1 1\n BCR_4 \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMO_4 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_4 2.324\n MaskOffset_4 0.361\n Mask_4 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_3 0.956 0.956 0.956 1\n BCR_3 \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMO_3 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_3 0.81\n MaskOffset_3 0.106\n Mask_3 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_2 0.479 0.479 0.479 1\n BCR_2 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_2 \"{5E4B05BEF37B28D8}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_NMO.edds\"\n MaskSharpness_2 7.694\n MaskOffset_2 0.225\n Mask_2 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_1 0.451 0.451 0.451 1\n BCR_1 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_1 \"{4650BB3A40425B97}Assets/Rocks/Granite/Data/Granite_05_NMO.edds\"\n DetNormal_1 1.3\n}",
+"{E9C191F08ACE8804}Assets/Rocks/Granite/Data/GraniteStone_01.emat": "MatPBR2Layers {\n Color 0.44 0.44 0.44 1\n DiffuseIBL 1 0.958 0.843 1\n SpecularIBL 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n BCRMap \"{808840ED6C676545}Assets/Rocks/Granite/Data/Granite_04_BCR.edds\"\n NormalPower 1.4\n NMOMap \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n GlobalMapsUVTransform MatUVTransform \"{56147A5D7D54B576}\" {\n  TilingU 6\n  TilingV 6\n }\n GlobalMCMap \"{E378397D34F4A476}Assets/Rocks/Granite/Data/GraniteStone_01_MCR.edds\"\n OverlayWhitePower 0.089\n MaskMap \"{228000C711001EF4}Assets/Rocks/Granite/Data/GraniteStone_01_MASK.edds\"\n MaskScale 3\n Color2 0.665 0.665 0.665 1\n BCRMap2 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n BCRMap2UVTransform MatUVTransform \"{56147A5D623C5C07}\" {\n  TilingU 6\n  TilingV 6\n }\n NMOMap2 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n RoughnessScale2 0.85\n DetailNormalPower2 1.5\n DetailNormalMap2 \"{27CB087E9F7D6636}Assets/Rocks/Granite/Data/GraniteStone_01_NMO.edds\"\n}",
+"{2AFD99B19C3217D6}Assets/Rocks/Granite/Data/GraniteBeach_MLOD.emat": "MatPBRBasic {\n Color 0.655 0.645 0.622 1\n Diffuse 1 1 1 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n WetnessScale 0.7\n PorosityScale 0.7\n RoughnessScale 0.85\n MetalnessScale 0\n BCRMap \"{C1B825901DFF5ACA}Assets/Rocks/Granite/Data/Granite_08_BCR.edds\"\n}",
+"{DDE86B3CA3CE2322}Assets/Rocks/Granite/Data/GraniteStone_01_V2.emat": "MatPBR2Layers : \"{E9C191F08ACE8804}Assets/Rocks/Granite/Data/GraniteStone_01.emat\" {\n Color 0.571 0.571 0.571 1\n RoughnessScale 1\n BCRMap \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMOMap \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n GlobalMapsUVTransform MatUVTransform \"{56147A5D7D54B576}\" {\n  TilingU 5\n  TilingV 5\n }\n MaskScale 0.616\n Color2 0.44 0.44 0.44 1\n BCRMap2 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n BCRMap2UVTransform MatUVTransform \"{56147A5D623C5C07}\" {\n  TilingU 5\n  TilingV 5\n }\n NMOMap2 \"{5E4B05BEF37B28D8}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_NMO.edds\"\n}",
+"{4FA66503D6766084}Assets/Rocks/Granite/Data/GraniteRocks_MLOD.emat": "MatPBRBasic {\n Color 0.571 0.571 0.571 1\n Diffuse 1 1 1 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n WetnessScale 0.7\n PorosityScale 0.7\n RoughnessScale 0.85\n MetalnessScale 0\n BCRMap \"{C1B825901DFF5ACA}Assets/Rocks/Granite/Data/Granite_08_BCR.edds\"\n}",
+"{BB7474EBCD1211D3}Assets/Rocks/Granite/Data/GraniteSurfaceStone_01.emat": "MatPBRMulti {\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n AOScale 1.5\n GlobalMCRMap \"{07F75E310C473C85}Assets/Rocks/Granite/Data/GraniteSurfaceStone_01_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{04513C901A475F17}Assets/Rocks/Granite/Data/GraniteSurfaceStone_01_MASK.edds\"\n MaskGreenScale 0.6\n NormalPower 1.5\n GlobalNMOMap \"{C3446F32A7CEFEC5}Assets/Rocks/Granite/Data/GraniteSurfaceStone_01_NMO.edds\"\n MudColor 0.815 0.839 0.632 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{042A6733309EB4D7}\" {\n  TilingU 10\n  TilingV 10\n }\n DirtLayerSharpness 1.715\n DirtColor 0.325 0.329 0.287 1\n DirtRoughness 0.786\n DirtUVTransform MatUVTransform \"{042A67332E2A15B9}\" {\n  TilingU 10\n  TilingV 10\n }\n Enabled_4 1\n Color_4 0.503 0.503 0.503 1\n BCR_4 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_4 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_4 3\n Mask_4 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_4 MatUVTransform \"{042A67332B65FFE1}\" {\n  TilingU 20\n  TilingV 15\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.571 0.571 0.571 1\n BCR_3 \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NMO_3 \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n MaskSharpness_3 3.203\n MaskOffset_3 0.595\n Mask_3 \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A673327F21E4F}\" {\n  TilingU 20\n  TilingV 15\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.347 0.347 0.347 1\n BCR_2 \"{FF6842E3F50C0D87}Assets/Rocks/Granite/Data/Granite_03_BCR.edds\"\n NMO_2 \"{C7B0F9712C7B5F19}Assets/Rocks/Granite/Data/Granite_03_NMO.edds\"\n MaskSharpness_2 2\n MaskOffset_2 0.2\n Mask_2 \"{B9F4195EA1A46FC8}Assets/Rocks/Granite/Data/Granite_03_MASK.edds\"\n UVTransform_2 MatUVTransform \"{042A67331CCBD8C3}\" {\n  TilingU 20\n  TilingV 15\n }\n DetNormal_2 1.5\n Metalness_2 0\n Color_1 0.651 0.651 0.651 1\n BCR_1 \"{C1B825901DFF5ACA}Assets/Rocks/Granite/Data/Granite_08_BCR.edds\"\n NMO_1 \"{F9609E02C4880854}Assets/Rocks/Granite/Data/Granite_08_NMO.edds\"\n UVTransform_1 MatUVTransform \"{042A673319B0D5B3}\" {\n  TilingU 20\n  TilingV 15\n }\n Metalness_1 0\n}",
+"{78B08207ACDB102B}Assets/Rocks/Granite/Data/GraniteSurfaceStone_01_Forest.emat": "MatPBRMulti {\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n AOScale 1.3\n DielectricReflectance 0.02\n GlobalMCRMap \"{07F75E310C473C85}Assets/Rocks/Granite/Data/GraniteSurfaceStone_01_MCR.edds\"\n OverlayWhitePower 0\n MaskMap \"{0B05BB797CCDF14A}Assets/Rocks/Granite/Data/GraniteSurfaceStone_01_Moss_MASK.edds\"\n NormalPower 1.5\n GlobalNMOMap \"{C3446F32A7CEFEC5}Assets/Rocks/Granite/Data/GraniteSurfaceStone_01_NMO.edds\"\n MudColor 1 1 1 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{042A6733309EB4D7}\" {\n  TilingU 10\n  TilingV 10\n }\n DirtLayerSharpness 1.715\n DirtColor 1 1 1 1\n DirtRoughness 0.786\n DirtUVTransform MatUVTransform \"{042A67332E2A15B9}\" {\n  TilingU 10\n  TilingV 10\n }\n Enabled_4 1\n BCR_4 \"{7BE25776EF0D9C90}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_BCR.edds\"\n NMO_4 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n MaskSharpness_4 4\n MaskOffset_4 0.059\n Mask_4 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n UVTransform_4 MatUVTransform \"{042A67332B65FFE1}\" {\n  TilingU 5\n  TilingV 4\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.588 0.665 0.549 1\n BCR_3 \"{6927291AAAA083F0}Assets/Rocks/Granite/Data/Granite_moss_01_BCR.edds\"\n NMO_3 \"{51FF928873D7D16E}Assets/Rocks/Granite/Data/Granite_moss_01_NMO.edds\"\n MaskSharpness_3 4\n MaskOffset_3 0.36\n Mask_3 \"{AA8AD8ACBD6F6813}Assets/Rocks/Granite/Data/Granite_moss_01_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A673327F21E4F}\" {\n  TilingU 15\n  TilingV 10\n }\n DetNormal_3 1.5\n Metalness_3 0\n Enabled_2 1\n Color_2 0.799 0.799 0.799 1\n BCR_2 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_2 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_2 3\n MaskOffset_2 0.3\n Mask_2 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{042A67331CCBD8C3}\" {\n  TilingU 15\n  TilingV 10\n }\n DetNormal_2 1.5\n Metalness_2 0\n Color_1 0.855 0.813 0.781 1\n BCR_1 \"{FF6842E3F50C0D87}Assets/Rocks/Granite/Data/Granite_03_BCR.edds\"\n NMO_1 \"{C7B0F9712C7B5F19}Assets/Rocks/Granite/Data/Granite_03_NMO.edds\"\n UVTransform_1 MatUVTransform \"{042A673319B0D5B3}\" {\n  TilingU 15\n  TilingV 10\n }\n DetNormal_1 1.5\n Metalness_1 0\n}",
+"{E59C5DA8729F9FDC}Assets/Rocks/Granite/Data/GraniteSurfaceStone_02.emat": "MatPBRMulti {\n Color 1 1 1 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n AOScale 1.5\n GlobalMCRMap \"{47077F14BA5BBEC2}Assets/Rocks/Granite/Data/GraniteSurfaceStone_02_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{2E751B33ECA93938}Assets/Rocks/Granite/Data/GraniteSurfaceStone_02_MASK.edds\"\n MaskGreenScale 0.6\n NormalPower 1.5\n GlobalNMOMap \"{83B44E1711D27C82}Assets/Rocks/Granite/Data/GraniteSurfaceStone_02_NMO.edds\"\n MudColor 0.815 0.839 0.632 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{042A67330EFC679C}\" {\n  TilingU 10\n  TilingV 10\n }\n DirtLayerSharpness 1.715\n DirtColor 0.325 0.329 0.287 1\n DirtRoughness 0.786\n DirtUVTransform MatUVTransform \"{042A673304CDD104}\" {\n  TilingU 10\n  TilingV 10\n }\n Enabled_4 1\n Color_4 0.503 0.503 0.503 1\n BCR_4 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_4 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_4 3\n Mask_4 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_4 MatUVTransform \"{042A6733027144DD}\" {\n  TilingU 14\n  TilingV 8\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.571 0.571 0.571 1\n BCR_3 \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NMO_3 \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n MaskSharpness_3 4\n MaskOffset_3 0.698\n Mask_3 \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A67337F0597B2}\" {\n  TilingU 14\n  TilingV 8\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.347 0.347 0.347 1\n BCR_2 \"{FF6842E3F50C0D87}Assets/Rocks/Granite/Data/Granite_03_BCR.edds\"\n NMO_2 \"{C7B0F9712C7B5F19}Assets/Rocks/Granite/Data/Granite_03_NMO.edds\"\n MaskSharpness_2 1.5\n MaskOffset_2 0.159\n Mask_2 \"{B9F4195EA1A46FC8}Assets/Rocks/Granite/Data/Granite_03_MASK.edds\"\n UVTransform_2 MatUVTransform \"{042A67337500796F}\" {\n  TilingU 14\n  TilingV 8\n }\n DetNormal_2 1.5\n Metalness_2 0\n Color_1 0.665 0.665 0.665 1\n BCR_1 \"{C1B825901DFF5ACA}Assets/Rocks/Granite/Data/Granite_08_BCR.edds\"\n NMO_1 \"{F9609E02C4880854}Assets/Rocks/Granite/Data/Granite_08_NMO.edds\"\n UVTransform_1 MatUVTransform \"{042A673371EFAE29}\" {\n  TilingU 14\n  TilingV 8\n }\n Metalness_1 0\n}",
+"{381130A196CEE32C}Assets/Rocks/Granite/Data/GraniteSurfaceStone_02_Forest.emat": "MatPBRMulti {\n Color 1 1 1 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n AOScale 1.3\n DielectricReflectance 0.02\n GlobalMCRMap \"{47077F14BA5BBEC2}Assets/Rocks/Granite/Data/GraniteSurfaceStone_02_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{8F69B9B311C8784E}Assets/Rocks/Granite/Data/GraniteSurfaceStone_02_Moss_MASK.edds\"\n NormalPower 1.5\n GlobalNMOMap \"{83B44E1711D27C82}Assets/Rocks/Granite/Data/GraniteSurfaceStone_02_NMO.edds\"\n MudColor 0.815 0.839 0.632 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{042A67330EFC679C}\" {\n  TilingU 10\n  TilingV 10\n }\n DirtLayerSharpness 1.715\n DirtColor 0.325 0.329 0.287 1\n DirtRoughness 0.786\n DirtUVTransform MatUVTransform \"{042A673304CDD104}\" {\n  TilingU 10\n  TilingV 10\n }\n Enabled_4 1\n BCR_4 \"{7BE25776EF0D9C90}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_BCR.edds\"\n NMO_4 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n MaskSharpness_4 4\n MaskOffset_4 0.115\n Mask_4 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n UVTransform_4 MatUVTransform \"{042A6733027144DD}\" {\n  TilingU 4\n  TilingV 3\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.588 0.665 0.549 1\n BCR_3 \"{6927291AAAA083F0}Assets/Rocks/Granite/Data/Granite_moss_01_BCR.edds\"\n NMO_3 \"{51FF928873D7D16E}Assets/Rocks/Granite/Data/Granite_moss_01_NMO.edds\"\n MaskSharpness_3 4\n MaskOffset_3 0.36\n Mask_3 \"{AA8AD8ACBD6F6813}Assets/Rocks/Granite/Data/Granite_moss_01_MASK.edds\"\n UVTransform_3 MatUVTransform \"{042A67337F0597B2}\" {\n  TilingU 14\n  TilingV 8\n }\n DetNormal_3 1.5\n Metalness_3 0\n Enabled_2 1\n Color_2 1 1 1 1\n BCR_2 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_2 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_2 3\n MaskOffset_2 0.3\n Mask_2 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{042A67337500796F}\" {\n  TilingU 14\n  TilingV 8\n }\n DetNormal_2 1.5\n Metalness_2 0\n Color_1 1 1 1 1\n BCR_1 \"{6E61C800EDD4C693}Terrains/Common/Surfaces/Data/Ground_Granite_01_BCR.edds\"\n NMO_1 \"{49568344EE928084}Terrains/Common/Surfaces/Data/Ground_Granite_01_NHO.edds\"\n UVTransform_1 MatUVTransform \"{042A673371EFAE29}\" {\n  TilingU 7\n  TilingV 4\n }\n DetNormal_1 1.5\n Metalness_1 0\n}",
+"{6B4FEC58F54E7A43}Assets/Rocks/Granite/Data/GraniteSurfaceStone_03.emat": "MatPBRMulti {\n Color 1 1 1 1\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n GlobalMCRMap \"{B9073F514F09D28E}Assets/Rocks/Granite/Data/GraniteSurfaceStone_03_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{F639590BD9AAF6AC}Assets/Rocks/Granite/Data/GraniteSurfaceStone_03_MASK.edds\"\n NormalPower 1.7\n GlobalNMOMap \"{7DB40E52E48010CE}Assets/Rocks/Granite/Data/GraniteSurfaceStone_03_NMO.edds\"\n Enabled_4 1\n Color_4 0.81 0.831 0.773 1\n MaskSharpness_4 4\n MaskOffset_4 0.289\n UVTransform_4 MatUVTransform \"{56187E7D4A0BC964}\" {\n  TilingU 20\n  TilingV 20\n }\n DetNormal_4 2\n Metalness_4 0\n Enabled_3 1\n Color_3 0.591 0.591 0.591 1\n BCR_3 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_3 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_3 4\n MaskOffset_3 0.307\n Mask_3 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_3 MatUVTransform \"{37DBA78C7CBBEE1E}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.392 0.392 0.392 1\n BCR_2 \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NMO_2 \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n MaskSharpness_2 5.637\n MaskOffset_2 0.726\n UVTransform_2 MatUVTransform \"{37DBA78C1F0C337D}\" {\n  TilingU 20\n  TilingV 20\n }\n Color_1 0.231 0.231 0.231 1\n BCR_1 \"{FF6842E3F50C0D87}Assets/Rocks/Granite/Data/Granite_03_BCR.edds\"\n NMO_1 \"{C7B0F9712C7B5F19}Assets/Rocks/Granite/Data/Granite_03_NMO.edds\"\n UVTransform_1 MatUVTransform \"{37DBA78C306DC25E}\" {\n  TilingU 20\n  TilingV 20\n }\n Metalness_1 0\n}",
+"{C1AF8283471E9C38}Assets/Rocks/Granite/Data/GraniteSurfaceStone_04.emat": "MatPBRMulti {\n Color 1 1 1 1\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n GlobalMCRMap \"{C6E73D5FD662BA4C}Assets/Rocks/Granite/Data/GraniteSurfaceStone_04_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{7A3D54740175F566}Assets/Rocks/Granite/Data/GraniteSurfaceStone_04_MASK.edds\"\n NormalPower 1.5\n GlobalNMOMap \"{02540C5C7DEB780C}Assets/Rocks/Granite/Data/GraniteSurfaceStone_04_NMO.edds\"\n Color_4 0.776 0.776 0.776 1\n MaskSharpness_4 4\n MaskOffset_4 0.137\n Enabled_3 1\n Color_3 0.617 0.617 0.617 1\n BCR_3 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_3 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_3 4\n MaskOffset_3 0.381\n Mask_3 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_3 MatUVTransform \"{37DBA78C7CBBEE1E}\" {\n  TilingU 15\n  TilingV 15\n }\n Enabled_2 1\n Color_2 0.231 0.231 0.231 1\n BCR_2 \"{FF6842E3F50C0D87}Assets/Rocks/Granite/Data/Granite_03_BCR.edds\"\n NMO_2 \"{C7B0F9712C7B5F19}Assets/Rocks/Granite/Data/Granite_03_NMO.edds\"\n MaskSharpness_2 5.637\n MaskOffset_2 0.523\n Mask_2 \"{B9F4195EA1A46FC8}Assets/Rocks/Granite/Data/Granite_03_MASK.edds\"\n UVTransform_2 MatUVTransform \"{37DBA78C1F0C337D}\" {\n  TilingU 15\n  TilingV 15\n }\n Color_1 0.392 0.392 0.392 1\n BCR_1 \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NMO_1 \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n UVTransform_1 MatUVTransform \"{37DBA78C306DC25E}\" {\n  TilingU 15\n  TilingV 15\n }\n}",
+"{D6C68332916162B8}Assets/Rocks/Granite/Data/GraniteSurfaceStone_04_MLOD.emat": "MatPBRBasic {\n Color 0.319 0.319 0.319 1\n Specular 0.706 0.706 0.706 1\n WetnessScale 0.7\n PorosityScale 0.7\n RoughnessScale 0.85\n BCRMap \"{2B604A4A280C7CAC}Assets/Rocks/Granite/Data/GraniteSurfaceStone_04_MLOD_BCR.edds\"\n NMOMap \"{13B8F1D8F17B2E32}Assets/Rocks/Granite/Data/GraniteSurfaceStone_04_MLOD_NMO.edds\"\n}",
+"{AC4448B70059EBB6}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05.emat": "MatPBRMulti {\n Color 0.527 0.527 0.527 1\n Specular 0.706 0.706 0.706 1\n GlobalLayerAngleStart 57.99\n GlobalLayerAngleEnd 116.62\n GlobalLayerPosition 0.338\n GlobalLayerContrast 1\n GlobalLayerHeightPower 0.424\n GlobalLayerUVTransform MatUVTransform \"{6258AD38FCC96F0E}\" {\n  TilingU 10\n  TilingV 10\n }\n GlobalLayerBCRMap \n GlobalLayerNMOMap \n GlobalLayerNormalPower 1.11\n GlobalLayerNoiseMap \n GlobalLayerNoiseUVScale 0.05\n GlobalMCRMap \"{38E77D1A2330D600}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{A271164C34763AF2}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05_MASK.edds\"\n NormalPower 1.2\n GlobalNMOMap \"{FC544C1988B91440}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05_NMO.edds\"\n Enabled_4 1\n Color_4 0.485 0.472 0.364 1\n BCR_4 \"{EF0F038286F1C5A2}Assets/_SharedData/Moss/ST_Moss_Green_01_BCR.edds\"\n NMO_4 \"{D7D7B8105F86973C}Assets/_SharedData/Moss/ST_Moss_Green_01_NMO.edds\"\n MaskSharpness_4 4.331\n MaskOffset_4 0.072\n Mask_4 \"{B88800D2CC8DCF27}Assets/_SharedData/Moss/ST_Moss_Green_01_Mask.edds\"\n UVTransform_4 MatUVTransform \"{6106BCCF8C8841C3}\" {\n  TilingU 10\n  TilingV 10\n }\n DetNormal_4 1.5\n Enabled_3 1\n Color_3 1 1 1 1\n BCR_3 \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMO_3 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_3 3.451\n MaskOffset_3 0.519\n Mask_3 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n UVTransform_3 MatUVTransform \"{6106BCCE4A08613C}\" {\n  TilingU 10\n  TilingV 10\n }\n DetNormal_3 1\n Enabled_2 1\n Color_2 0.548 0.573 0.61 1\n BCR_2 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_2 \"{5E4B05BEF37B28D8}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_NMO.edds\"\n MaskSharpness_2 1.391\n MaskOffset_2 0.565\n Mask_2 \"{B9F4195EA1A46FC8}Assets/Rocks/Granite/Data/Granite_03_MASK.edds\"\n UVTransform_2 MatUVTransform \"{62888E647E6AEA02}\" {\n  TilingU 10\n  TilingV 10\n }\n DetNormal_2 1\n Color_1 0.515 0.515 0.515 1\n BCR_1 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_1 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n UVTransform_1 MatUVTransform \"{62888E64746BCE76}\" {\n  TilingU 10\n  TilingV 10\n }\n DetNormal_1 2\n}",
+"{0E8AC10AA462AD2C}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05_MLOD.emat": "MatPBRBasic {\n Specular 0.706 0.706 0.706 1\n MetalnessScale 0\n BCRMap \"{5AEF7381C9BD7D5F}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05_MLOD_BCR.edds\"\n NormalPower 1.5\n NMOMap \"{6237C81310CA2FC1}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05_MLOD_NMO.edds\"\n}",
+"{D35F4EA904731423}Assets/Rocks/Granite/Data/GraniteSurfaceStone_06.emat": "MatPBRMulti : \"{AC4448B70059EBB6}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05.emat\" {\n Color 0.509 0.509 0.509 1\n GlobalLayerAngleStart 57.99\n GlobalLayerAngleEnd 116.62\n GlobalLayerPosition 0.338\n GlobalLayerContrast 1\n GlobalLayerHeightPower 0.424\n GlobalLayerUVTransform MatUVTransform \"{6258AD38FCC96F0E}\" {\n  TilingU 10\n  TilingV 10\n }\n RoughnessScale 1\n GlobalLayerBCRMap \n GlobalLayerNMOMap \n GlobalLayerNormalPower 1.11\n GlobalLayerNoiseMap \n GlobalLayerNoiseUVScale 0.05\n GlobalMCRMap \"{78175C3F952C5447}Assets/Rocks/Granite/Data/GraniteSurfaceStone_06_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{885531EFC2985CDD}Assets/Rocks/Granite/Data/GraniteSurfaceStone_06_MASK.edds\"\n NormalPower 1.2\n GlobalNMOMap \"{BCA46D3C3EA59607}Assets/Rocks/Granite/Data/GraniteSurfaceStone_06_NMO.edds\"\n Color_4 0.485 0.472 0.364 1\n BCR_4 \"{EF0F038286F1C5A2}Assets/_SharedData/Moss/ST_Moss_Green_01_BCR.edds\"\n NMO_4 \"{D7D7B8105F86973C}Assets/_SharedData/Moss/ST_Moss_Green_01_NMO.edds\"\n MaskSharpness_4 4.331\n MaskOffset_4 0.072\n Mask_4 \"{B88800D2CC8DCF27}Assets/_SharedData/Moss/ST_Moss_Green_01_Mask.edds\"\n UVTransform_4 MatUVTransform \"{6106BCCF8C8841C3}\" {\n  TilingU 10\n  TilingV 10\n }\n Color_3 1 1 1 1\n BCR_3 \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMO_3 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_3 1.919\n MaskOffset_3 0.435\n Mask_3 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n UVTransform_3 MatUVTransform \"{6106BCCE4A08613C}\" {\n  TilingU 10\n  TilingV 10\n }\n DetNormal_3 1\n Enabled_2 1\n Color_2 0.572 0.599 0.638 1\n BCR_2 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_2 \"{5E4B05BEF37B28D8}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_NMO.edds\"\n MaskSharpness_2 3.116\n MaskOffset_2 0.401\n Mask_2 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{62888E7BD65C7CFD}\" {\n  TilingU 10\n  TilingV 10\n }\n DetNormal_2 1\n Color_1 0.515 0.515 0.515 1\n BCR_1 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_1 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n UVTransform_1 MatUVTransform \"{62888E7B3B94A79B}\" {\n  TilingU 10\n  TilingV 10\n }\n DetNormal_1 2\n}",
+"{24AEE6A9528CCB03}Assets/Rocks/Granite/Data/GraniteSurfaceStone_06_MLOD.emat": "MatPBRBasic {\n Specular 0.706 0.706 0.706 1\n MetalnessScale 0\n BCRMap \"{C87E39DDEB6E7F4A}Assets/Rocks/Granite/Data/GraniteSurfaceStone_06_MLOD_BCR.edds\"\n NormalPower 1.5\n NMOMap \"{F0A6824F32192DD4}Assets/Rocks/Granite/Data/GraniteSurfaceStone_06_MLOD_NMO.edds\"\n}",
+"{FCE2A491678F0497}Assets/Rocks/Granite/Data/GraniteSurfaceStone_07_MLOD.emat": "MatPBRBasic {\n Specular 0.706 0.706 0.706 1\n MetalnessScale 0\n BCRMap \"{B9F100160ADF7EB9}Assets/Rocks/Granite/Data/GraniteSurfaceStone_07_MLOD_BCR.edds\"\n NormalPower 1.5\n NMOMap \"{8129BB84D3A82C27}Assets/Rocks/Granite/Data/GraniteSurfaceStone_07_MLOD_NMO.edds\"\n}",
+"{06A4266CB2090DCD}Assets/Rocks/Granite/Data/GraniteSurfaceStone_07.emat": "MatPBRMulti : \"{AC4448B70059EBB6}Assets/Rocks/Granite/Data/GraniteSurfaceStone_05.emat\" {\n Color 0.474 0.474 0.474 1\n GlobalLayerAngleStart 57.99\n GlobalLayerAngleEnd 116.62\n GlobalLayerPosition 0.338\n GlobalLayerContrast 1\n GlobalLayerHeightPower 0.424\n GlobalLayerUVTransform MatUVTransform \"{6258AD38FCC96F0E}\" {\n  TilingU 10\n  TilingV 10\n }\n RoughnessScale 1\n GlobalLayerBCRMap \n GlobalLayerNMOMap \n GlobalLayerNormalPower 1.11\n GlobalLayerNoiseMap \n GlobalLayerNoiseUVScale 0.05\n GlobalMCRMap \"{86171C7A607E380B}Assets/Rocks/Granite/Data/GraniteSurfaceStone_07_MCR.edds\"\n OverlayBlackPower 1\n OverlayWhitePower 0.1\n MaskMap \"{501973D7F79B9349}Assets/Rocks/Granite/Data/GraniteSurfaceStone_07_MASK.edds\"\n NormalPower 1.2\n GlobalNMOMap \"{42A42D79CBF7FA4B}Assets/Rocks/Granite/Data/GraniteSurfaceStone_07_NMO.edds\"\n MaskOffset_4 0.104\n UVTransform_4 MatUVTransform \"{6106BCCF8C8841C3}\" {\n  TilingU 10\n  TilingV 10\n }\n Color_3 1 1 1 1\n BCR_3 \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMO_3 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_3 1.444\n MaskOffset_3 0.4\n Mask_3 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n UVTransform_3 MatUVTransform \"{6106BCCE4A08613C}\" {\n  TilingU 10\n  TilingV 10\n }\n DetNormal_3 1\n Color_2 0.56 0.586 0.624 1\n BCR_2 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_2 \"{5E4B05BEF37B28D8}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_NMO.edds\"\n MaskSharpness_2 3.116\n MaskOffset_2 0.401\n Mask_2 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{62888E7BD65C7CFD}\" {\n  TilingU 10\n  TilingV 10\n }\n DetNormal_2 1\n Color_1 0.515 0.515 0.515 1\n BCR_1 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_1 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n UVTransform_1 MatUVTransform \"{62888E7B3B94A79B}\" {\n  TilingU 10\n  TilingV 10\n }\n DetNormal_1 2\n}",
+"{07D55D35AFD218F2}Assets/Rocks/Granite/Data/GraniteBeachCluster_01.emat": "MatPBR2Layers {\n Color 0.969 0.946 0.931 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n MetalnessScale 0\n DielectricReflectance 0.029\n BCRMap \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NormalPower 1.5\n NMOMap \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n GlobalMapsUVTransform MatUVTransform \"{54E2911CEEB9C0E9}\" {\n  TilingU 6\n  TilingV 6\n }\n GlobalMCMap \"{8706298B727AF3FB}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_MCR.edds\"\n OverlayBlackPower 0.4\n OverlayWhitePower 0.05\n MaskMap \"{03DC632E5ABA55DA}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_MASK.edds\"\n MaskMapUVTransform MatUVTransform \"{54E2910D305401FA}\" {\n }\n MaskScale 2.26\n Color2 0.651 0.651 0.651 1\n BCRMap2 \"{C1B825901DFF5ACA}Assets/Rocks/Granite/Data/Granite_08_BCR.edds\"\n BCRMap2UVTransform MatUVTransform \"{54E2910D163D6F29}\" {\n  TilingU 6\n  TilingV 6\n }\n NormalPower2 1.5\n NMOMap2 \"{F9609E02C4880854}Assets/Rocks/Granite/Data/Granite_08_NMO.edds\"\n RoughnessScale2 0.85\n DetailNormalPower2 2\n DetailNormalMap2 \"{43B51888D9F331BB}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_NMO.edds\"\n}",
+"{1461AA010CFB8F80}Assets/Rocks/Granite/Data/GraniteBeachColor_MLOD.emat": "MatPBRBasic {\n Color 0.258 0.258 0.258 1\n Diffuse 1 1 1 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n WetnessScale 0.7\n PorosityScale 0.7\n RoughnessScale 1.5\n MetalnessScale 0\n BCRMap \"{8706298B727AF3FB}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_MCR.edds\"\n}",
+"{208EC339D65E3933}Assets/Rocks/Granite/Data/GraniteBeachCluster_color_01.emat": "MatPBR2Layers {\n Color 0.969 0.946 0.931 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n MetalnessScale 0\n DielectricReflectance 0.029\n BCRMap \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NormalPower 1.5\n NMOMap \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n GlobalMapsUVTransform MatUVTransform \"{54E2911CEEB9C0E9}\" {\n  TilingU 6\n  TilingV 6\n }\n GlobalMCMap \"{8706298B727AF3FB}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_MCR.edds\"\n OverlayBlackPower 0.95\n OverlayWhitePower 0.1\n MaskMap \"{03DC632E5ABA55DA}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_MASK.edds\"\n MaskMapUVTransform MatUVTransform \"{54E2910D305401FA}\" {\n }\n MaskScale 1.708\n Color2 0.651 0.651 0.651 1\n BCRMap2 \"{C1B825901DFF5ACA}Assets/Rocks/Granite/Data/Granite_08_BCR.edds\"\n BCRMap2UVTransform MatUVTransform \"{54E2910D163D6F29}\" {\n  TilingU 6\n  TilingV 6\n }\n NormalPower2 1.5\n NMOMap2 \"{F9609E02C4880854}Assets/Rocks/Granite/Data/Granite_08_NMO.edds\"\n RoughnessScale2 0.85\n DetailNormalPower2 2\n DetailNormalMap2 \"{43B51888D9F331BB}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_NMO.edds\"\n}",
+"{23C89B1E4EA55A31}Assets/Rocks/Granite/Data/GraniteBeachStone_01.emat": "MatPBR2Layers {\n Color 0.468 0.468 0.468 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n BCRMap \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NormalPower 1.5\n NMOMap \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n GlobalMapsUVTransform MatUVTransform \"{54E2910A43A649C7}\" {\n  TilingU 6\n  TilingV 3\n }\n DetailNormalPower 1.5\n DetailNormalMap \"{1E95831B667E9890}Assets/Rocks/Granite/Data/GraniteBeachStone_01_NMO.edds\"\n GlobalMCMap \"{DA26B218CDF75AD0}Assets/Rocks/Granite/Data/GraniteBeachStone_01_MCR.edds\"\n OverlayWhitePower 0.1\n MaskMap \"{06DAC15F16B3D9E8}Assets/Rocks/Granite/Data/GraniteBeachStone_01_MASK.edds\"\n MaskScale 3.407\n Color2 0.68 0.644 0.644 1\n BCRMap2 \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n BCRMap2UVTransform MatUVTransform \"{54E2910DFBAD47E7}\" {\n  TilingU 6\n  TilingV 3\n }\n NormalPower2 1.5\n NMOMap2 \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n RoughnessScale2 0.85\n}",
+"{7D20B25DF128D43E}Assets/Rocks/Granite/Data/GraniteBeachStone_02.emat": "MatPBR2Layers {\n Color 0.768 0.768 0.768 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n BCRMap \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NormalPower 1.5\n NMOMap \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n GlobalMapsUVTransform MatUVTransform \"{54E2910A800FACFD}\" {\n  TilingU 6\n  TilingV 3\n }\n DetailNormalPower 1.5\n DetailNormalMap \"{5E65A23ED0621AD7}Assets/Rocks/Granite/Data/GraniteBeachStone_02_NMO.edds\"\n GlobalMCMap \"{9AD6933D7BEBD897}Assets/Rocks/Granite/Data/GraniteBeachStone_02_MCR.edds\"\n MaskMap \"{2CFEE6FCE05DBFC7}Assets/Rocks/Granite/Data/GraniteBeachStone_02_MASK.edds\"\n MaskScale 3.827\n Color2 0.738 0.738 0.738 1\n BCRMap2 \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n BCRMap2UVTransform MatUVTransform \"{54E2910ACACD5F01}\" {\n  TilingU 6\n  TilingV 3\n }\n NMOMap2 \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n RoughnessScale2 0.85\n}",
+"{8928F5C5FCF5BC4A}Assets/Rocks/Granite/Data/GraniteBeachStone_03.emat": "MatPBR2Layers {\n Color 0.672 0.656 0.632 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n BCRMap \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NormalPower 1.5\n NMOMap \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n GlobalMapsUVTransform MatUVTransform \"{54E2910B634B2FEB}\" {\n  TilingU 6\n  TilingV 3\n }\n DetailNormalPower 2\n DetailNormalMap \"{A065E27B2530769B}Assets/Rocks/Granite/Data/GraniteBeachStone_03_NMO.edds\"\n GlobalMCMap \"{64D6D3788EB9B4DB}Assets/Rocks/Granite/Data/GraniteBeachStone_03_MCR.edds\"\n OverlayWhitePower 0\n MaskMap \"{F4B2A4C4D55E7053}Assets/Rocks/Granite/Data/GraniteBeachStone_03_MASK.edds\"\n MaskScale 1.704\n Color2 0.768 0.768 0.768 1\n BCRMap2 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n BCRMap2UVTransform MatUVTransform \"{54E2910B55094EF2}\" {\n  TilingU 6\n  TilingV 3\n }\n NormalPower2 1.5\n NMOMap2 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n RoughnessScale2 0.85\n}",
+"{58080AE6ED655B26}Assets/Rocks/Granite/Data/GraniteBoulder_01.emat": "MatPBRMulti {\n Color 1 1 1 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n GlobalMCRMap \"{AF1B833F521F3632}Assets/Rocks/Granite/Data/GraniteBoulder_01_MCR.edds\"\n OverlayWhitePower 0.2\n MaskMap \"{406AEA7B02394EBA}Assets/Rocks/Granite/Data/GraniteBoulder_01_MASK.edds\"\n NormalPower 1.7\n GlobalNMOMap \"{6BA8B23CF996F472}Assets/Rocks/Granite/Data/GraniteBoulder_01_NMO.edds\"\n MudColor 0.733 0.745 0.561 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{76EA273094807C38}\" {\n  TilingU 8\n  TilingV 4\n }\n DirtColor 0.402 0.402 0.402 1\n DirtRoughness 0.786\n DirtUVTransform MatUVTransform \"{76EA273084C25608}\" {\n  TilingU 8\n  TilingV 4\n }\n Enabled_4 1\n Color_4 1 1 1 1\n BCR_4 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_4 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_4 2.082\n Mask_4 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_4 MatUVTransform \"{5990DA9090A43C6A}\" {\n  TilingU 8\n  TilingV 4\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.784 0.784 0.784 1\n BCR_3 \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NMO_3 \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n MaskSharpness_3 10\n Mask_3 \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n UVTransform_3 MatUVTransform \"{4CF3675B0AE2D1E5}\" {\n  TilingU 8\n  TilingV 4\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.565 0.565 0.565 1\n BCR_2 \"{808840ED6C676545}Assets/Rocks/Granite/Data/Granite_04_BCR.edds\"\n NMO_2 \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n MaskSharpness_2 7.043\n MaskOffset_2 0.333\n Mask_2 \"{EDBC56194C78A396}Assets/Rocks/Granite/Data/Granite_05_MASK.edds\"\n UVTransform_2 MatUVTransform \"{4CF3675B3451CD3C}\" {\n  TilingU 8\n  TilingV 4\n }\n Metalness_2 0\n Color_1 0.665 0.665 0.665 1\n BCR_1 \"{C1B825901DFF5ACA}Assets/Rocks/Granite/Data/Granite_08_BCR.edds\"\n NMO_1 \"{F9609E02C4880854}Assets/Rocks/Granite/Data/Granite_08_NMO.edds\"\n UVTransform_1 MatUVTransform \"{76EA2730FD7ED766}\" {\n  TilingU 8\n  TilingV 4\n }\n Metalness_1 0\n}",
+"{BE756657379959C1}Assets/Rocks/Granite/Data/GraniteBoulder_01_V2.emat": "MatPBRMulti : \"{58080AE6ED655B26}Assets/Rocks/Granite/Data/GraniteBoulder_01.emat\" {\n Color 0.638 0.638 0.638 1\n RoughnessScale 1\n OverlayBlackPower 0.8\n Enabled_4 0\n Color_3 1 1 1 1\n BCR_3 \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMO_3 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_3 2.201\n MaskOffset_3 0.474\n Mask_3 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_2 0.527 0.527 0.527 1\n BCR_2 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_2 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_2 4.401\n MaskOffset_2 0.549\n Mask_2 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_1 0.413 0.413 0.413 1\n BCR_1 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_1 \"{5E4B05BEF37B28D8}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_NMO.edds\"\n}",
+"{06E023A552E8D529}Assets/Rocks/Granite/Data/GraniteBoulder_02.emat": "MatPBRMulti {\n Color 1 0.964 0.939 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n GlobalMCRMap \"{EFEBA21AE403B475}Assets/Rocks/Granite/Data/GraniteBoulder_02_MCR.edds\"\n OverlayWhitePower 0.2\n MaskMap \"{6A4ECDD8F4D72895}Assets/Rocks/Granite/Data/GraniteBoulder_02_MASK.edds\"\n NormalPower 1.7\n GlobalNMOMap \"{2B5893194F8A7635}Assets/Rocks/Granite/Data/GraniteBoulder_02_NMO.edds\"\n MudColor 0.66 0.671 0.505 1\n MudMetalness 0\n MudUVTransform MatUVTransform \"{76EA27302A61564B}\" {\n  TilingU 5\n  TilingV 8\n }\n DirtColor 0.402 0.402 0.402 1\n DirtRoughness 0.786\n DirtUVTransform MatUVTransform \"{76EA27302CED4DFB}\" {\n  TilingU 5\n  TilingV 8\n  OffsetU -0.093\n  OffsetV 0.249\n }\n Enabled_4 1\n BCR_4 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_4 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_4 2.082\n Mask_4 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_4 MatUVTransform \"{5990DA9B5F71533E}\" {\n  TilingU 5\n  TilingV 8\n }\n Metalness_4 0\n Enabled_3 1\n Color_3 0.784 0.784 0.784 1\n BCR_3 \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NMO_3 \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n MaskSharpness_3 10\n Mask_3 \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n UVTransform_3 MatUVTransform \"{4CF36753F228C280}\" {\n  TilingU 5\n  TilingV 8\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.565 0.565 0.565 1\n BCR_2 \"{808840ED6C676545}Assets/Rocks/Granite/Data/Granite_04_BCR.edds\"\n NMO_2 \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n MaskSharpness_2 7\n MaskOffset_2 0.55\n Mask_2 \"{EDBC56194C78A396}Assets/Rocks/Granite/Data/Granite_05_MASK.edds\"\n UVTransform_2 MatUVTransform \"{4CF3675456DA567E}\" {\n  TilingU 5\n  TilingV 8\n }\n Metalness_2 0\n Color_1 0.638 0.638 0.638 1\n BCR_1 \"{C1B825901DFF5ACA}Assets/Rocks/Granite/Data/Granite_08_BCR.edds\"\n NMO_1 \"{F9609E02C4880854}Assets/Rocks/Granite/Data/Granite_08_NMO.edds\"\n UVTransform_1 MatUVTransform \"{76EA273036A82174}\" {\n  TilingU 5\n  TilingV 8\n }\n Metalness_1 0\n}",
+"{B06B221F0A6E561B}Assets/Rocks/Granite/Data/GraniteBoulder_02_V2.emat": "MatPBRMulti : \"{06E023A552E8D529}Assets/Rocks/Granite/Data/GraniteBoulder_02.emat\" {\n Color 0.638 0.638 0.638 1\n RoughnessScale 1\n OverlayBlackPower 0.8\n Enabled_4 0\n Color_3 1 1 1 1\n BCR_3 \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMO_3 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_3 2.201\n MaskOffset_3 0.474\n Mask_3 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_2 0.527 0.527 0.527 1\n BCR_2 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_2 \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n MaskSharpness_2 4.401\n MaskOffset_2 0.549\n Mask_2 \"{3802A542D937B5C6}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_MASK.edds\"\n Color_1 0.413 0.413 0.413 1\n BCR_1 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMO_1 \"{5E4B05BEF37B28D8}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_NMO.edds\"\n}",
+"{F91EF4F5C90B9DF8}Assets/Rocks/Granite/Data/GraniteCluster_01.emat": "MatPBRBasic {\n Color 0.68 0.68 0.68 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n BCRMap \"{C1B825901DFF5ACA}Assets/Rocks/Granite/Data/Granite_08_BCR.edds\"\n NormalPower 1.5\n NMOMap \"{F9609E02C4880854}Assets/Rocks/Granite/Data/Granite_08_NMO.edds\"\n GlobalMapsUVTransform MatUVTransform \"{525293CBFFD6851D}\" {\n  TilingU 3\n  TilingV 3\n }\n DetailNormalPower 2\n DetailNormalMap \"{9C3D173545B5CABA}Assets/Rocks/Granite/Data/GraniteCluster_01_NMO.edds\"\n DetailNormalMapUVTransform MatUVTransform \"{506E96B474AFF8C4}\" {\n }\n}",
+"{EF6583084B088B0C}Assets/Rocks/Granite/Data/Granite_Cluster_04_underwater.emat": "MatPBRMulti {\n Color 1 1 1 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n OverlayBlackPower 0.587\n OverlayWhitePower 0.516\n UVSrcGlobalMaps \"UV set 2\"\n MaskMap \"{17AE2D09906DE184}Assets/Rocks/Granite/Data/Granite_Cluster_04_GLOBAL_MASK.edds\"\n VFXMap \"{28BB68EA69C68EC7}Assets/Rocks/Granite/Data/Granite_Cluster_04_VFX.edds\"\n NormalPower 2\n GlobalNMOMap \"{18131CF772705819}Assets/Structures/Infrastructure/Naval/Breakwater/Data/Breakwater_01_stack_wall_Global_NMO.edds\"\n MudOpacity 0.99\n MudRoughness 2\n MudMetalness 0\n MudBCRMap \"{66A022CBA3BEB3DD}Assets/Vegetation/Plant/Fucus_Vesiculosus/Data/FucusVesiculosus_02_BCR.edds\"\n MudNMOMap \"{5E7899597AC9E143}Assets/Vegetation/Plant/Fucus_Vesiculosus/Data/FucusVesiculosus_02_NMO.edds\"\n MudMaskMap \"{3781E0F86C525AEE}Assets/Vegetation/Plant/Fucus_Vesiculosus/Data/FucusVesiculosus_02_A.edds\"\n MudUVTransform MatUVTransform \"{5474C6960A456444}\" {\n  TilingU 10\n  TilingV 10\n }\n Enabled_3 1\n Color_3 0.435 0.416 0.394 1\n BCR_3 \"{2963E13086C6EC7A}Assets/Rocks/Granite/Data/Granite_barnackle_01_BCR.edds\"\n NMO_3 \"{11BB5AA25FB1BEE4}Assets/Rocks/Granite/Data/Granite_barnackle_01_NMO.edds\"\n MaskSharpness_3 10\n MaskOffset_3 0.546\n Mask_3 \"{441DC3A3D68D971E}Assets/_SharedData/DetailMask/ST_Metal_Peel_01_Mask1.edds\"\n UVTransform_3 MatUVTransform \"{4CF3675B0AE2D1E5}\" {\n  TilingU 8\n  TilingV 8\n }\n DetNormal_3 3\n Metalness_3 0\n Enabled_2 1\n Color_2 0.451 0.451 0.451 1\n BCR_2 \"{7E8800A899350909}Assets/Rocks/Granite/Data/Granite_05_BCR.edds\"\n NMO_2 \"{4650BB3A40425B97}Assets/Rocks/Granite/Data/Granite_05_NMO.edds\"\n MaskSharpness_2 8.297\n MaskOffset_2 0.534\n Mask_2 \"{AB46D26F5C81B5A4}Assets/_SharedData/DetailMask/ST_Noise_01_Mask1.edds\"\n MaskUVScale_2 10.206\n UVTransform_2 MatUVTransform \"{5466D65E2755DCCC}\" {\n  TilingU 3\n  TilingV 3\n }\n Metalness_2 0\n Color_1 0.541 0.541 0.541 1\n BCR_1 \"{016802A6005E61CB}Assets/Rocks/Granite/Data/Granite_02_BCR.edds\"\n NMO_1 \"{39B0B934D9293355}Assets/Rocks/Granite/Data/Granite_02_NMO.edds\"\n UVTransform_1 MatUVTransform \"{76EA2730FD7ED766}\" {\n  TilingU 4\n  TilingV 4\n }\n Metalness_1 0\n}",
+"{684587DB1466CCEE}Assets/Rocks/Granite/Data/GraniteCluster_01_underwater.emat": "MatPBRBasic {\n Color 0.498 0.498 0.498 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n RoughnessScale 1.2\n DielectricReflectance 0.02\n BCRMap \"{66A022CBA3BEB3DD}Assets/Vegetation/Plant/Fucus_Vesiculosus/Data/FucusVesiculosus_02_BCR.edds\"\n NormalPower 2\n NMOMap \"{5E7899597AC9E143}Assets/Vegetation/Plant/Fucus_Vesiculosus/Data/FucusVesiculosus_02_NMO.edds\"\n GlobalMapsUVTransform MatUVTransform \"{525293CBFFD6851D}\" {\n  TilingU 3\n  TilingV 3\n }\n DetailNormalPower 2\n DetailNormalMap \"{9C3D173545B5CABA}Assets/Rocks/Granite/Data/GraniteCluster_01_NMO.edds\"\n DetailNormalMapUVTransform MatUVTransform \"{506E96B474AFF8C4}\" {\n }\n}",
+"{E6F648D0F1C42BD1}Assets/Rocks/Granite/Data/Granite_Cluster_04_MLOD.emat": "MatPBRBasic {\n Color 0.371 0.354 0.34 1\n Specular 0.706 0.706 0.706 1\n WetnessScale 0.7\n PorosityScale 0.7\n RoughnessScale 0.85\n MetalnessScale 0\n BCRMap \"{7E8800A899350909}Assets/Rocks/Granite/Data/Granite_05_BCR.edds\"\n OpacityMap \"{4650BB3A40425B97}Assets/Rocks/Granite/Data/Granite_05_NMO.edds\"\n NormalPower 3\n GlobalMapsUVTransform MatUVTransform \"{5468864C28A8638A}\" {\n  TilingU 3\n  TilingV 3\n }\n}",
+"{273053CA9C745B16}Assets/Rocks/Granite/Data/Granite_Cluster_04.emat": "MatPBRMulti {\n Color 0.855 0.855 0.855 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n GlobalMCRMap \"{9C7A5C419E2BFDEB}Assets/Rocks/Granite/Data/Granite_Cluster_04_MCR.edds\"\n OverlayWhitePower 0.2\n MaskMap \"{17AE2D09906DE184}Assets/Rocks/Granite/Data/Granite_Cluster_04_GLOBAL_MASK.edds\"\n NormalPower 1.7\n GlobalNMOMap \"{18131CF772705819}Assets/Structures/Infrastructure/Naval/Breakwater/Data/Breakwater_01_stack_wall_Global_NMO.edds\"\n Enabled_4 1\n Color_4 0.776 0.776 0.776 1\n BCR_4 \"{29D7083F1CBC01B7}Assets/Rocks/Granite/Data/Granite_moss_02_BCR.edds\"\n NMO_4 \"{110FB3ADC5CB5329}Assets/Rocks/Granite/Data/Granite_moss_02_NMO.edds\"\n MaskSharpness_4 10\n MaskOffset_4 0.256\n Mask_4 \"{80AEFF0F4B810E3C}Assets/Rocks/Granite/Data/Granite_moss_02_MASK.edds\"\n MaskUVScale_4 0.5\n UVTransform_4 MatUVTransform \"{5466D65E621C9DE7}\" {\n  TilingU 10\n  TilingV 10\n }\n Enabled_3 1\n Color_3 0.694 0.694 0.694 1\n BCR_3 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_3 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n MaskSharpness_3 3.487\n Mask_3 \"{4B9C7CC56249C673}Assets/Rocks/Granite/Data/Granite_01_MASK.edds\"\n UVTransform_3 MatUVTransform \"{4CF3675B0AE2D1E5}\" {\n  TilingU 10\n  TilingV 10\n }\n Metalness_3 0\n Enabled_2 1\n Color_2 0.651 0.651 0.651 1\n BCR_2 \"{C1B825901DFF5ACA}Assets/Rocks/Granite/Data/Granite_08_BCR.edds\"\n NMO_2 \"{F9609E02C4880854}Assets/Rocks/Granite/Data/Granite_08_NMO.edds\"\n MaskSharpness_2 10\n MaskOffset_2 0.685\n Mask_2 \"{EDBC56194C78A396}Assets/Rocks/Granite/Data/Granite_05_MASK.edds\"\n UVTransform_2 MatUVTransform \"{5466D65E2755DCCC}\" {\n  TilingU 10\n  TilingV 10\n }\n Metalness_2 0\n Color_1 0.503 0.503 0.503 1\n BCR_1 \"{808840ED6C676545}Assets/Rocks/Granite/Data/Granite_04_BCR.edds\"\n NMO_1 \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n UVTransform_1 MatUVTransform \"{76EA2730FD7ED766}\" {\n  TilingU 10\n  TilingV 10\n }\n Metalness_1 0\n}",
+"{91ED2A14BF312674}Assets/Rocks/Granite/Data/GraniteCluster_Large_01.emat": "MatPBR2Layers {\n Color 0.61 0.591 0.568 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n MetalnessScale 0\n BCRMap \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NormalPower 1.5\n NMOMap \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n GlobalMapsUVTransform MatUVTransform \"{56B4787602B47A42}\" {\n  TilingU 3\n  TilingV 3\n }\n DetailNormalMapUVTransform MatUVTransform \"{56B67940AF109658}\" {\n  TilingU 3\n  TilingV 3\n }\n GlobalMCMap \"{3B88C1B97519304A}Assets/Rocks/Granite/Data/Granite_Cluster_Large_01_MCR.edds\"\n OverlayWhitePower 0.2\n MaskMap \"{0ADC9726E7AE2B47}Assets/Rocks/Granite/Data/Granite_Cluster_Large_01_MASK.edds\"\n MaskScale 1.538\n Color2 0.631 0.631 0.631 1\n BCRMap2 \"{808840ED6C676545}Assets/Rocks/Granite/Data/Granite_04_BCR.edds\"\n BCRMap2UVTransform MatUVTransform \"{56B4787429F0D5CF}\" {\n  TilingU 3\n  TilingV 3\n }\n NormalPower2 1.5\n NMOMap2 \"{B850FB7FB51037DB}Assets/Rocks/Granite/Data/Granite_04_NMO.edds\"\n RoughnessScale2 0.85\n}",
+"{4CEC4381E5D3DBEC}Assets/Rocks/Granite/Data/GraniteCluster_Large_01_V2.emat": "MatPBR2Layers : \"{91ED2A14BF312674}Assets/Rocks/Granite/Data/GraniteCluster_Large_01.emat\" {\n Color 0.361 0.393 0.429 1\n RoughnessScale 1\n BCRMap \"{422CAC780D03A3A4}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_BCR.edds\"\n NMOMap \"{7AF417EAD474F13A}Assets/Rocks/Granite/Data/Granite_Lichen_DT_01_NMO.edds\"\n OverlayBlackPower 0.8\n MaskScale 0.387\n BCRMap2 \"{6693BE2C2A0C7A46}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_BCR.edds\"\n NMOMap2 \"{5E4B05BEF37B28D8}Assets/Rocks/Granite/Data/Granite_Smooth_DT_01_NMO.edds\"\n}",
+"{2ECF874640DBA886}Assets/Rocks/Granite/Data/GraniteRocks_fucus_MLOD.emat": "MatPBRBasic {\n Color 0.337 0.246 0.209 1\n Diffuse 1 1 1 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n WetnessScale 0.7\n PorosityScale 0.7\n RoughnessScale 0.85\n MetalnessScale 0\n BCRMap \"{C1B825901DFF5ACA}Assets/Rocks/Granite/Data/Granite_08_BCR.edds\"\n}",
+"{85E1F0C94D05A7DF}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_Moss.emat": "MatPBR2Layers {\n Color 0.969 0.946 0.931 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n MetalnessScale 0\n DielectricReflectance 0.029\n BCRMap \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NormalPower 1.5\n NMOMap \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n GlobalMapsUVTransform MatUVTransform \"{54E2911CEEB9C0E9}\" {\n  TilingU 6\n  TilingV 6\n }\n GlobalMCMap \"{8706298B727AF3FB}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_MCR.edds\"\n OverlayBlackPower 0\n OverlayWhitePower 0\n MaskMap \"{03DC632E5ABA55DA}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_MASK.edds\"\n MaskMapUVTransform MatUVTransform \"{54E2910D305401FA}\" {\n }\n MaskScale 3.257\n BCRMap2 \"{6927291AAAA083F0}Assets/Rocks/Granite/Data/Granite_moss_01_BCR.edds\"\n BCRMap2UVTransform MatUVTransform \"{54E2910D163D6F29}\" {\n  TilingU 6\n  TilingV 6\n }\n NormalPower2 1.5\n NMOMap2 \"{51FF928873D7D16E}Assets/Rocks/Granite/Data/Granite_moss_01_NMO.edds\"\n RoughnessScale2 0.85\n DetailNormalPower2 1.5\n DetailNormalMap2 \"{43B51888D9F331BB}Assets/Rocks/Granite/Data/GraniteBeachCluster_01_NMO.edds\"\n}",
+"{7C2E488A0E64AF45}Assets/Rocks/Granite/Data/GraniteBeach_Forest_MLOD.emat": "MatPBRBasic {\n Color 0.281 0.328 0.108 1\n Diffuse 1 1 1 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n WetnessScale 0.7\n PorosityScale 0.7\n RoughnessScale 0.85\n MetalnessScale 0\n BCRMap \"{C1B825901DFF5ACA}Assets/Rocks/Granite/Data/Granite_08_BCR.edds\"\n}",
+"{80E752B8010C2BED}Assets/Rocks/Granite/Data/GraniteBeachStone_01_Moss.emat": "MatPBRMulti {\n Color 1 1 1 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n GlobalMCRMap \"{DA26B218CDF75AD0}Assets/Rocks/Granite/Data/GraniteBeachStone_01_MCR.edds\"\n OverlayWhitePower 0\n MaskMap \"{06DAC15F16B3D9E8}Assets/Rocks/Granite/Data/GraniteBeachStone_01_MASK.edds\"\n NormalPower 1.7\n GlobalNMOMap \"{1E95831B667E9890}Assets/Rocks/Granite/Data/GraniteBeachStone_01_NMO.edds\"\n Enabled_3 1\n BCR_3 \"{7BE25776EF0D9C90}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_BCR.edds\"\n NMO_3 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n MaskSharpness_3 4\n MaskOffset_3 0.119\n Mask_3 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n UVTransform_3 MatUVTransform \"{5622AB73B3E52184}\" {\n  TilingU 2\n }\n Enabled_2 1\n Color_2 0.765 0.807 0.665 1\n BCR_2 \"{6927291AAAA083F0}Assets/Rocks/Granite/Data/Granite_moss_01_BCR.edds\"\n NMO_2 \"{51FF928873D7D16E}Assets/Rocks/Granite/Data/Granite_moss_01_NMO.edds\"\n MaskSharpness_2 4\n MaskOffset_2 0.323\n Mask_2 \"{AA8AD8ACBD6F6813}Assets/Rocks/Granite/Data/Granite_moss_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{5622AB705D3C97DB}\" {\n  TilingU 6\n  TilingV 3\n }\n DetNormal_2 1.5\n Color_1 1 0.974 0.939 1\n BCR_1 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_1 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n UVTransform_1 MatUVTransform \"{5622AB7002A5ADCC}\" {\n  TilingU 6\n  TilingV 3\n }\n DetNormal_1 1.5\n}",
+"{AAC3751BF7E24DC2}Assets/Rocks/Granite/Data/GraniteBeachStone_02_Moss.emat": "MatPBRMulti {\n Color 1 1 1 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n GlobalMCRMap \"{9AD6933D7BEBD897}Assets/Rocks/Granite/Data/GraniteBeachStone_02_MCR.edds\"\n OverlayBlackPower 0.3\n OverlayWhitePower 0\n MaskMap \"{2CFEE6FCE05DBFC7}Assets/Rocks/Granite/Data/GraniteBeachStone_02_MASK.edds\"\n NormalPower 1.7\n GlobalNMOMap \"{5E65A23ED0621AD7}Assets/Rocks/Granite/Data/GraniteBeachStone_02_NMO.edds\"\n Enabled_3 1\n BCR_3 \"{7BE25776EF0D9C90}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_BCR.edds\"\n NMO_3 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n MaskSharpness_3 4\n MaskOffset_3 0.102\n Mask_3 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n UVTransform_3 MatUVTransform \"{5622AB757BFB5DE5}\" {\n  TilingU 2\n  TilingV 1.3\n }\n Enabled_2 1\n Color_2 0.765 0.807 0.665 1\n BCR_2 \"{6927291AAAA083F0}Assets/Rocks/Granite/Data/Granite_moss_01_BCR.edds\"\n NMO_2 \"{51FF928873D7D16E}Assets/Rocks/Granite/Data/Granite_moss_01_NMO.edds\"\n MaskSharpness_2 4\n MaskOffset_2 0.297\n Mask_2 \"{AA8AD8ACBD6F6813}Assets/Rocks/Granite/Data/Granite_moss_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{5622AB752E1E1CC8}\" {\n  TilingU 6\n  TilingV 3\n }\n DetNormal_2 1.5\n Color_1 1 0.974 0.939 1\n BCR_1 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_1 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n UVTransform_1 MatUVTransform \"{5622AB75E40EE019}\" {\n  TilingU 6\n  TilingV 3\n }\n DetNormal_1 1.5\n}",
+"{728F3723C2E18256}Assets/Rocks/Granite/Data/GraniteBeachStone_03_Moss.emat": "MatPBRMulti {\n Color 1 1 1 1\n Diffuse 1 1 1 1\n CastShadow 1\n ReceiveShadow 1\n SurfaceProperties \"{D745FD8FC67DB26A}Common/Materials/Game/stone.gamemat\"\n Specular 0.706 0.706 0.706 1\n RoughnessScale 0.85\n GlobalMCRMap \"{64D6D3788EB9B4DB}Assets/Rocks/Granite/Data/GraniteBeachStone_03_MCR.edds\"\n OverlayBlackPower 0.5\n OverlayWhitePower 0\n MaskMap \"{F4B2A4C4D55E7053}Assets/Rocks/Granite/Data/GraniteBeachStone_03_MASK.edds\"\n NormalPower 1.7\n GlobalNMOMap \"{A065E27B2530769B}Assets/Rocks/Granite/Data/GraniteBeachStone_03_NMO.edds\"\n Enabled_3 1\n BCR_3 \"{7BE25776EF0D9C90}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_BCR.edds\"\n NMO_3 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n MaskSharpness_3 4\n MaskOffset_3 0.217\n Mask_3 \"{5CD51C32EC4BDA87}Terrains/Common/Surfaces/Data/ForestDeciduous_Base_NHO.edds\"\n UVTransform_3 MatUVTransform \"{5622AB77520287F1}\" {\n  TilingU 2\n  TilingV 1.5\n }\n Enabled_2 1\n Color_2 0.765 0.807 0.665 1\n BCR_2 \"{6927291AAAA083F0}Assets/Rocks/Granite/Data/Granite_moss_01_BCR.edds\"\n NMO_2 \"{51FF928873D7D16E}Assets/Rocks/Granite/Data/Granite_moss_01_NMO.edds\"\n MaskSharpness_2 4\n MaskOffset_2 0.217\n Mask_2 \"{AA8AD8ACBD6F6813}Assets/Rocks/Granite/Data/Granite_moss_01_MASK.edds\"\n UVTransform_2 MatUVTransform \"{5622AB776A34C73E}\" {\n  TilingU 6\n  TilingV 3\n }\n DetNormal_2 1.5\n Color_1 1 0.974 0.939 1\n BCR_1 \"{41982383B642E38C}Assets/Rocks/Granite/Data/Granite_01_BCR.edds\"\n NMO_1 \"{794098116F35B112}Assets/Rocks/Granite/Data/Granite_01_NMO.edds\"\n UVTransform_1 MatUVTransform \"{5622AB7708900121}\" {\n  TilingU 6\n  TilingV 3\n }\n DetNormal_1 1.5\n}"
+}
+}

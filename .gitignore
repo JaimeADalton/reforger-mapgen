@@ -1,0 +1,21 @@
+# Mapas generados
+/mapas*/
+/mis_mapas/
+/salida/
+/*.lamina.jpg
+
+# Material de trabajo que no hace falta para usar el programa
+/analysis/
+/referencias/
+/muestras/
+/docs/revision_77/
+/docs/CONTRASTE_*.md
+/docs/PLAN_PAQUETES.md
+/docs/*.png
+/docs/*.jpg
+
+# Compilado
+__pycache__/
+*.nbc
+*.nbi
+*.pyc

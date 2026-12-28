@@ -14,20 +14,38 @@ La lluvia talla el relieve, corren los ríos, los caminos buscan paso y brotan l
 
 ## 9 regiones, 33 paisajes
 
-| | | |
-|:---:|:---:|:---:|
-| ![Campo templado](fotos/paisaje_templado.jpg) **Campo templado** | ![Mesas y cañones](fotos/paisaje_arido.jpg) **Desierto y mesas** | ![Pueblo de montaña entre dos valles](fotos/paisaje_montana.jpg) **Montaña** |
-| ![Delta tropical](fotos/paisaje_tropical.jpg) **Trópico** | ![Sabana](fotos/paisaje_sabana.jpg) **Sabana** | ![Isla mediterránea](fotos/paisaje_mediterraneo.jpg) **Mediterráneo** |
-| ![Fiordo](fotos/paisaje_artico.jpg) **Ártico** | ![Rías y acantilados](fotos/paisaje_costero.jpg) **Costa e islas** | ![Cuenca industrial](fotos/paisaje_urbano.jpg) **Ciudad e industria** |
+<table>
+<tr>
+<td align="center" width="33%"><img src="fotos/paisaje_templado.jpg" alt="Campo templado"><br><b>Campo templado</b></td>
+<td align="center" width="33%"><img src="fotos/paisaje_arido.jpg" alt="Mesas y cañones"><br><b>Desierto y mesas</b></td>
+<td align="center" width="33%"><img src="fotos/paisaje_montana.jpg" alt="Pueblo de montaña entre dos valles"><br><b>Montaña</b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="fotos/paisaje_tropical.jpg" alt="Delta tropical"><br><b>Trópico</b></td>
+<td align="center" width="33%"><img src="fotos/paisaje_sabana.jpg" alt="Sabana"><br><b>Sabana</b></td>
+<td align="center" width="33%"><img src="fotos/paisaje_mediterraneo.jpg" alt="Isla mediterránea"><br><b>Mediterráneo</b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="fotos/paisaje_artico.jpg" alt="Fiordo"><br><b>Ártico</b></td>
+<td align="center" width="33%"><img src="fotos/paisaje_costero.jpg" alt="Rías y acantilados"><br><b>Costa e islas</b></td>
+<td align="center" width="33%"><img src="fotos/paisaje_urbano.jpg" alt="Cuenca industrial"><br><b>Ciudad e industria</b></td>
+</tr>
+</table>
 
 Cada región tiene su arquitectura, sus cultivos y su vegetación. Además, cada semilla saca un carácter: comarcas de grandes ciudades, valles silenciosos, caseríos dispersos o un frente de guerra con las casas hundidas.
 
 ## Detalle a pie de calle
 
-| | |
-|:---:|:---:|
-| ![Paseo junto al río con bancos y flores](fotos/calle_ribera.jpg) | ![Calle adoquinada que lleva a una plaza](fotos/calle_plaza.jpg) |
-| ![Barcas varadas en la orilla](fotos/calle_barcas.jpg) | ![Patio con portal de obra](fotos/calle_patio.jpg) |
+<table>
+<tr>
+<td align="center" width="50%"><img src="fotos/calle_ribera.jpg" alt="Paseo junto al río con bancos y flores"></td>
+<td align="center" width="50%"><img src="fotos/calle_plaza.jpg" alt="Calle adoquinada que lleva a una plaza"></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="fotos/calle_barcas.jpg" alt="Barcas varadas en la orilla"></td>
+<td align="center" width="50%"><img src="fotos/calle_patio.jpg" alt="Patio con portal de obra"></td>
+</tr>
+</table>
 
 Plazas, mercados, parques, embarcaderos, huertos y patios con vida. Antes de entregar cada mapa, el programa lo revisa pieza a pieza: que nada flote, que ningún muro corte una calle, que todos los ríos desemboquen bien. Lo que falla se arregla solo y, si algo no tiene arreglo, la ficha del mapa lo dice.
 
@@ -41,10 +59,18 @@ Pide hasta 8 ríos, 5 bifurcaciones, 8 lagos, 5 valles y 8 montañas, con acanti
 
 ## Un sitio donde combatir
 
-| | | |
-|:---:|:---:|:---:|
-| ![Base avanzada en el desierto](fotos/militar_base_desierto.jpg) **Bases avanzadas** | ![Isla fortificada](fotos/militar_isla_fortificada.jpg) **Islas fortificadas** | ![Base en la nieve](fotos/militar_base_nieve.jpg) **Puestos en la nieve** |
-| ![Base en la selva con torre de vigilancia](fotos/militar_base_selva.jpg) **Bases en la selva** | ![Zona industrial con silos](fotos/obra_industria.jpg) **Zonas industriales** | ![Embalse con su dique](fotos/obra_embalse.jpg) **Embalses** |
+<table>
+<tr>
+<td align="center" width="33%"><img src="fotos/militar_base_desierto.jpg" alt="Base avanzada en el desierto"><br><b>Bases avanzadas</b></td>
+<td align="center" width="33%"><img src="fotos/militar_isla_fortificada.jpg" alt="Isla fortificada"><br><b>Islas fortificadas</b></td>
+<td align="center" width="33%"><img src="fotos/militar_base_nieve.jpg" alt="Base en la nieve"><br><b>Puestos en la nieve</b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="fotos/militar_base_selva.jpg" alt="Base en la selva con torre de vigilancia"><br><b>Bases en la selva</b></td>
+<td align="center" width="33%"><img src="fotos/obra_industria.jpg" alt="Zona industrial con silos"><br><b>Zonas industriales</b></td>
+<td align="center" width="33%"><img src="fotos/obra_embalse.jpg" alt="Embalse con su dique"><br><b>Embalses</b></td>
+</tr>
+</table>
 
 Observatorios que de verdad dominan el valle, controles de carretera, cuarteles, 19 plantas de aeropuerto y bases navales. Tú decides cuántos y de qué bando: Estados Unidos, URSS o FIA. Cada mapa trae ya un escenario de Game Master para probarlo.
 
@@ -85,9 +111,12 @@ La casilla de la malla de la IA hace que los soldados sepan por dónde andar. La
 
 ## Así se ven desde arriba
 
-| | |
-|:---:|:---:|
-| ![Plano de un mapa de 10 km](fotos/plano_10km.jpg) **Bocage costero, 10 km de lado** | ![Plano de un mapa con seis ríos que convergen](fotos/plano_rios_convergen.jpg) **Tres valles y seis ríos que acaban en uno, 4 km** |
+<table>
+<tr>
+<td align="center" width="50%"><img src="fotos/plano_10km.jpg" alt="Plano de un mapa de 10 km"><br><b>Bocage costero, 10 km de lado</b></td>
+<td align="center" width="50%"><img src="fotos/plano_rios_convergen.jpg" alt="Plano de un mapa con seis ríos que convergen"><br><b>Tres valles y seis ríos que acaban en uno, 4 km</b></td>
+</tr>
+</table>
 
 ## Lo que conviene saber
 

@@ -194,11 +194,11 @@ class Rincon(espacios.Mano):
         F = []; S.tropa_ = None
         for nm, a, v, l in O:
             b = box(nm); q = a - v * (b[0] + max(b[3] - b[0] - l, 0) / 2); y = float(np.degrees(np.arctan2(-v[1], v[0]))); hh = bil(W.H, np.array([a, a + v * l])); f = S.ok(nm, *q, y, 1., cam=False, skip=g_, road=.3)
-            if f is None or abs(hh[1] - hh[0]) > .3 * l or len(S.cam.hits(f)): return None          # o se cierra entero o no se cierra
+            if f is None or abs(hh[1] - hh[0]) > .3 * l or len(S.cam.hits(f)) or kind(nm) == CERCA and S.doble(f, g_): return None          # o se cierra entero o no se cierra
             F.append((nm, q, y, f, float(-np.degrees(np.arctan2(hh[1] - hh[0], l))) if nm != por else 0.))
         for nm, q, y, f, ro in F: W.add("Parque", nm, *q, y, 1., roll=ro, tag=f"v{g_}", tr=False); S.sol.add(f, kind(nm), g_)
         if not por:
-            for x in (k0, k0 + hp): has("PoleFence_01_Pole") and W.add("Parque", "PoleFence_01_Pole", *T(x, y0), m.a, 1., tag=f"v{g_}", tr=False)
+            for x in (k0, k0 + hp): has("PoleFence_01_Pole") and (W.add("Parque", "PoleFence_01_Pole", *T(x, y0), m.a, 1., tag=f"v{g_}", tr=False), S.sol.add(foot("PoleFence_01_Pole", *T(x, y0), m.a), kind("PoleFence_01_Pole"), g_))
         C = T((x0 + x1) / 2, (y0 + y1) / 2); m.T = lambda x, z, C=C, R=R: C + R @ np.array([x, z]); m.g = 1; m.w, m.h = L / 2, h_ / 2; return m.w, m.h, k0 + hp / 2 - (x0 + x1) / 2
 
 
@@ -530,7 +530,7 @@ def fachada(S, u, by, gusto):
                 if not np.isfinite(z) or not a <= x <= b: continue
                 for j, d in enumerate((.32, .66) if gusto > .5 else (.36,)):
                     p = w[0] + R[:, 0] * (x + .2 * j) + w[3] * (d - z); nm = F[(j + i // 5) % len(F)]; f = foot(nm, *p, 0.)
-                    if len(S.cam.hits(f)) or len(S.sol.hits(foot(nm, *p, 0., 1., .05), None, w.b.get("g"))) or inside(P, p)[0] < .3 or p.min() < 3 or p.max() > W.cfg.size - 3 or bil(S.edge, p[None])[0] < .4: continue
+                    if S.pisa(nm, *p, 0.) or len(S.cam.hits(f)) or len(S.sol.hits(foot(nm, *p, 0., 1., .05), None, w.b.get("g"))) or inside(P, p)[0] < .3 or p.min() < 3 or p.max() > W.cfg.size - 3 or bil(S.edge, p[None])[0] < .4: continue
                     if rosal and j == 0 and i % 6 == 3: S.spot("Arbustos", "b_rosa_canina_0s", *p, r.uniform(0, 360), r.uniform(.42, .6), P=P, skip=w.b.get("g")); continue
                     q = estacion.sirve(W, trad(nm, 3), *p)
                     if q: W.add("Cultivos", q, *p, r.uniform(0, 360), r.uniform(.95, 1.25), dy=-.12, tag="sobre", tr=False); n += 1
@@ -543,12 +543,13 @@ def fachada(S, u, by, gusto):
                 x = x0 - np.sign(x0) * i * r.uniform(.6, .95)
                 if abs(x) > w[2] - .5: break
                 e = tec.hondo(w, [x - .4, x, x + .4])
-                if not np.isfinite(e).all() or np.ptp(e) > .12: continue
+                if not np.isfinite(e).all() or np.ptp(e) > .12 or S.pisa(H[0], *(w[0] + R[:, 0] * x + w[3] * .06), w[1] + 180.): continue
                 W.add("Plantas", str(r.choice(H)), *(w[0] + R[:, 0] * x + w[3] * (.06 - e.mean())), w[1] + 180., r.uniform(.9, 1.15) * .84 ** i, dy=-.05 * i, tag="sobre", tr=False); n += 1
     C = [x for x in ("UtilityBoxExt_01_M", "UtilityBoxExt_01_S", "UtilityBoxExt_01_L", "UtilityBoxExt_02_double") if has(x)]
     if C and by.get("S") and r.random() < .3 and W.ent["clave"] not in ("arido", "tropical", "sabana"):
         w = by["S"][int(r.integers(len(by["S"])))]; x = r.uniform(-.8, .8) * w[2]; e = tec.hondo(w, [x - .3, x, x + .3])
-        if np.isfinite(e).all() and np.ptp(e) < .06: W.add("Detalle", str(r.choice(C)), *(w[0] + rot(w[1])[:, 0] * x + w[3] * (.02 - e.mean())), w[1], 1., dy=1.35, tag="sobre", tr=False)
+        n_, p_ = str(r.choice(C)), w[0] + rot(w[1])[:, 0] * x + w[3] * (.02 - e.mean())
+        if np.isfinite(e).all() and np.ptp(e) < .06 and not S.pisa(n_, *p_, w[1]): W.add("Detalle", n_, *p_, w[1], 1., dy=1.35, tag="sobre", tr=False)
     return n
 
 

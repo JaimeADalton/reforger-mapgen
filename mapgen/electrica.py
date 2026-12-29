@@ -140,6 +140,8 @@ LINEA = {  # poste: cuánto vano, dónde van los hilos (x, y)
     "PowerLine_HV_01_pole": (45., ((-1.35, 9.15), (.06, 9.15), (1.45, 9.15)))}
 PORTICO, CASETA = ((-3.5, 10.15), (.1, 10.15), (3.52, 10.15)), ((-.9, 5., 2.35), (0., 5., 2.35), (.9, 5., 2.35))          # (de lado, altura y, si no cae en el eje, hacia delante): la altura cuenta desde el suelo del eje
 C_ = 16.                                     # celda en la que se busca el corredor
+TRAMO = 2.9                                  # hasta cuántos vanos salva un hilo sin apoyo (un barranco, un río); más allá no hay línea
+LUZ = 5.                                     # metros que deja libres sobre el suelo el hilo más bajo
 
 
 def _terreno(W, S, propia):
@@ -147,6 +149,7 @@ def _terreno(W, S, propia):
     from scipy import ndimage as nd
     from .militar import mancha
     k = int(C_ / CELL); H = W.H[::k, ::k]; n = H.shape[0]; z, x = np.mgrid[:n, :n] * C_; d = (nd.distance_transform_edt(S.occ == 0) * CELL)[::k, ::k]; C = 1. + 9. * (d < 20.) + 11. * (H < .3); gz, gx = np.gradient(nd.gaussian_filter(W.H, 4)[::k, ::k], C_); C += 3. * smooth01((np.hypot(gx, gz) - .4) / .3)
+    agua = H < .3; C += 90. * (agua & (nd.distance_transform_edt(agua) * C_ > 130.))                 # un río se cruza; un brazo de mar, no
     for N in W.nuclei: C += 7. * (np.hypot(x - N["p"][0], z - N["p"][1]) < N["r"] * 1.05)
     for F in getattr(W, "reservas", []): C += (160. if F is not propia else 60.) * mancha(W, F["todo"], 140. if F.get("kind") == "aeródromo" else 14.)[::k, ::k]
     return C
@@ -171,7 +174,7 @@ def _corredor(C, a, b=None, r=None, veto=()):
 
 def _postes(W, S, n, V, r, fin=False):
     """Reparte los postes de una línea por sus vértices: vano parejo, y cada uno donde no estorbe. [(punto, rumbo)]"""
-    vano = LINEA[n][0]; out = []; V = np.asarray(V, float); u = [uno(b - a) for a, b in zip(V, V[1:]) if np.linalg.norm(b - a) > 1.]
+    vano = LINEA[n][0]; out = []; V = np.asarray(V, float); cabe = lambda p, g, m=34.: not ((p < 6) | (p > W.cfg.size - 6)).any() and float(bil(W.H, p[None])[0]) >= .5 and S.ok(n, *p, g, road=2.6, m=.5, slope=m) is not None; u = [uno(b - a) for a, b in zip(V, V[1:]) if np.linalg.norm(b - a) > 1.]
     for i, (a, b) in enumerate(zip(V, V[1:])):
         L = float(np.linalg.norm(b - a))
         if L < 1.: continue
@@ -180,16 +183,55 @@ def _postes(W, S, n, V, r, fin=False):
             g = bear(t if 0 < j < k else uno(t + (u[i - 1] if j == 0 and i else u[i + 1] if j == k and i < len(u) - 1 else t))); c = None
             for d in (0., 6., -6., 12., -12., 18., -18., 26., -26.):
                 p = a + t * (L * j / k + d)
-                if ((p < 6) | (p > W.cfg.size - 6)).any() or float(bil(W.H, p[None])[0]) < .5: continue
-                if S.ok(n, *p, g, road=2.6, m=.5, slope=34.) is not None: c = p; break
+                if cabe(p, g): c = p; break
             if c is not None and (not out or np.linalg.norm(c - out[-1][0]) > vano * .45): out.append((c, g))
-    return out
+    return _apoya(W, n, out, cabe)
+
+
+def _luz(W, n, a, b):
+    """Lo más cerca que pasa del suelo el hilo más bajo entre dos postes, y a qué altura del vano."""
+    y = min(q[1] for q in LINEA[n][1]); t = np.linspace(.08, .92, max(int(np.linalg.norm(b - a) / 6.), 5)); h = bil(W.H, a + (b - a) * t[:, None]); e = bil(W.H, np.array([a, b])) + y; d = e[0] + (e[1] - e[0]) * t - np.maximum(h, 0.); i = int(d.argmin())
+    return float(d[i]), float(t[i])
+
+
+def _apoya(W, n, T, cabe):
+    """Un poste más donde el hilo rozaría la loma o el vano se queda largo, algo apartado de la recta si en ella no hay sitio."""
+    vano = LINEA[n][0]; i = 0; T = list(T)
+    while i < len(T) - 1:
+        (a, ga), (b, gb) = T[i], T[i + 1]; L = float(np.linalg.norm(b - a)); d, u = _luz(W, n, a, b); c = None
+        if L > vano * .7 and (d < LUZ or L > vano * 1.55):
+            t = (b - a) / L; l = np.array([t[1], -t[0]]); g = bear(t); o = u if d < LUZ else .5; P = [(abs(x - o) * L + 1.6 * abs(y), a + t * x * L + l * y) for x in np.arange(.14, .87, .06) for y in (0., 7., -7., 14., -14., 22., -22.) if min(x, 1. - x) * L > vano * .3]
+            for m in (34., 42.):
+                c = next((p for _, p in sorted(P, key=lambda q: q[0]) if cabe(p, g, m) and (d >= LUZ or min(_luz(W, n, a, p)[0], _luz(W, n, p, b)[0]) > d + .5)), None)
+                if c is not None: break
+        if c is None or len(T) > 400: i += 1
+        else: T.insert(i + 1, (c, g))
+    return T
+
+
+def _entera(W, n, T):
+    """¿Hay apoyo para el hilo de punta a punta?"""
+    return all(np.linalg.norm(b[0] - a[0]) <= LINEA[n][0] * TRAMO and _luz(W, n, a[0], b[0])[0] > 1.5 for a, b in zip(T, T[1:]))
 
 
 def _hilo(W, a, ga, A, b, gb, B, m="alta"):
     """Un vano: los hilos salen de los puntos A (ejes del poste a) y mueren en los B, sin cruzarse."""
     f = lambda p, g, Q: [(np.array([np.cos(np.radians(g)), -np.sin(np.radians(g))]) * x + np.array([np.sin(np.radians(g)), np.cos(np.radians(g))]) * (z[0] if z else 0.), y) for x, y, *z in Q]; P, Q = f(a, ga, A), f(b, gb, B); v = uno(np.asarray(b, float) - a); l = np.array([v[1], -v[0]]); P, Q = sorted(P, key=lambda q: (round(float(q[0] @ l), 1), q[1])), sorted(Q, key=lambda q: (round(float(q[0] @ l), 1), q[1])); n = max(len(P), len(Q)); P = [P[i * len(P) // n] for i in range(n)]; Q = [Q[i * len(Q) // n] for i in range(n)]
     W.hilos.append((np.asarray(a, float), np.asarray(b, float), [(p[0], p[1], q[0], q[1]) for p, q in zip(P, Q)], m))
+
+
+def sin_poste(W):
+    """Los vanos que ningún hilo salva o que rozan el suelo: [(índice, metros, luz)]. No debería haber ninguno."""
+    out = []; tope = max(v for v, _ in LINEA.values()) * TRAMO
+    for i, (a, b, Q, m) in enumerate(getattr(W, "hilos", [])):
+        L = float(np.linalg.norm(b - a)); y0, y1 = min(q[1] for q in Q), min(q[3] for q in Q); t = np.linspace(.08, .92, max(int(L / 6.), 5)); e = bil(W.H, np.array([a, b])); d = float((e[0] + y0 + (e[1] + y1 - e[0] - y0) * t - np.maximum(bil(W.H, a + (b - a) * t[:, None]), 0.)).min())
+        if L > tope + 1. or d < .5: out.append((i, L, d))
+    return out
+
+
+def recoge(W):
+    """Quita los hilos que se han quedado sin apoyo."""
+    no = {i for i, *_ in sin_poste(W)}; W.hilos = [h for i, h in enumerate(getattr(W, "hilos", [])) if i not in no]; return len(no)
 
 
 def _linea(W, S, n, T, capa="Tendido"):
@@ -205,10 +247,14 @@ def tiende(W):
         C = _terreno(W, S, F); R = rot(F["a"]); M = lambda p: F["g"] + R @ np.asarray(p, float); A = [(M(p), (F["a"] + g) % 360) for p, g in F["amarres"]]; libres = list(range(len(A))); n = "PowerLine_EHV_01_pole"
         for _ in range(1 + (F["talla"] > 0 and len(A) > 3 and r.random() < .7)):          # alta: entra por la espalda, dos ternas a dos pórticos vecinos
             if not libres: break
-            J = libres[:2]; e = np.mean([A[j][0] for j in J], 0); d = rot(A[J[0]][1])[:, 1]; s = e + d * float(r.uniform(38., 52.)); c = _corredor(C, s, None, r, usado) if ((s > 20) & (s < W.cfg.size - 20)).all() else None
-            if c is None or c[0] > 1500.: break
-            T = _postes(W, S, n, c[1], r)
-            if not T or np.linalg.norm(T[0][0] - e) > 170.: break
+            J = libres[:2]; e = np.mean([A[j][0] for j in J], 0); d = rot(A[J[0]][1])[:, 1]; s = e + d * float(r.uniform(38., 52.)); T = []; no = set(usado)
+            while ((s > 20) & (s < W.cfg.size - 20)).all() and len(no) < 4:                    # si por ese lado no hay dónde apoyarla, viene por otro
+                c = _corredor(C, s, None, r, no)
+                if c is None or c[0] > 1500.: break
+                T = _postes(W, S, n, c[1], r)
+                if T and np.linalg.norm(T[0][0] - e) <= 170. and _entera(W, n, T): break
+                no.add(c[2]); T = []
+            if not T: break
             usado.add(c[2]); _linea(W, S, n, T); L["alta"] += len(T); h = LINEA[n][1]; lado = lambda k: rot(T[0][1])[:, 0] * k; O_ = sorted(J, key=lambda j: float((A[j][0] - e) @ lado(1.))); T0 = T[0]
             for j, w in zip(O_ if len(O_) > 1 else O_ * 2, (h[:3], h[3:])): _hilo(W, A[j][0], A[j][1], PORTICO, T0[0], T0[1], w)
             libres = [j for j in libres if j not in J]
@@ -225,13 +271,14 @@ def tiende(W):
             if c is None or np.linalg.norm(np.diff(c[1], axis=0), axis=1).sum() > 2600.: continue
             T = _postes(W, S, n, c[1], r)
             while T and np.linalg.norm(T[-1][0] - fin[:2]) < 22.: T.pop()
-            if not T or np.linalg.norm(T[0][0] - p) > 100.: continue
+            if not T or np.linalg.norm(T[0][0] - p) > 100. or not _entera(W, n, T): continue
             _linea(W, S, n, T); _hilo(W, p, g, w, T[0][0], T[0][1], LINEA[n][1]); _hilo(W, T[-1][0], T[-1][1], LINEA[n][1], fin[:2], fin[2], LINEA["PowerLine_HV_01_pole"][1]); L["media"] += len(T); k += 1
     if not F_ and q == "auto" and W.cfg.entorno not in ("tropical", "sabana") and float((W.H > 1).mean()) > .55 and r.random() < .42:          # la línea que solo pasa
         C = _terreno(W, S, None); z = W.cfg.size; e = {"o": (0., 1.), "s": (1., 0.)}[str(r.choice(["o", "s"]))]; t = r.uniform(.12, .88) * z; a = np.array([20., t] if e[0] == 0. else [t, 20.])
         if float(bil(W.H, a[None])[0]) > 1.:
             c = _corredor(C, a, None, r, ("o", "s"))
-            if c and c[0] < 1800.: T = _postes(W, S, "PowerLine_EHV_01_pole", c[1], r); _linea(W, S, "PowerLine_EHV_01_pole", T); L["alta"] += len(T); L["de paso"] = True
+            T = _postes(W, S, "PowerLine_EHV_01_pole", c[1], r) if c and c[0] < 1800. else []
+            if len(T) > 2 and _entera(W, "PowerLine_EHV_01_pole", T): _linea(W, S, "PowerLine_EHV_01_pole", T); L["alta"] += len(T); L["de paso"] = True
     casetas(W, S, r)
 
 

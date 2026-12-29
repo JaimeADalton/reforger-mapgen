@@ -4,6 +4,7 @@ una variante manda en cada municipio y unas pocas casas se salen de ella, como p
 import re
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 from .core import TRAD, azar, has
 
@@ -45,10 +46,36 @@ def linde(S, p, st):
     return _elige(LINDE, st, azar(S.W.cfg, "linde " + st, (np.floor(np.asarray(p, float) / 700.) + .5) * 700.))
 
 
+def _caben(W, C, tol=.012):
+    """Los cambios de modelo que caben donde estaba el anterior. Un banco con respaldo mide un metro más que la banqueta a la que sustituye: si se metiera en la pared, en el cesto o en la leña de al lado, se queda la banqueta."""
+    from .solid import CHOCA, EDIFICIO, OBJETO, SUELO, borde, box, exento, foot, kind, pen
+    grande = lambda a, b: any(y < x - .015 for x, y in zip(box(b)[:3:2], box(a)[:3:2])) or any(y > x + .015 for x, y in zip(box(b)[3::2], box(a)[3::2]))          # ¿se sale el nuevo del sitio del viejo por algún lado?
+    J = [k for k, (l, i, n) in enumerate(C) if grande(n, W.items[l][i][0])]
+    if not J: return C, []
+    F = np.array([foot(C[k][2], *W.items[C[k][0]][C[k][1]][1:5])[:6] for k in J]); t = cKDTree(F[:, :2]); r = float(np.hypot(F[:, 4], F[:, 5]).max()); mio = {(C[k][0], C[k][1]): a for a, k in enumerate(J)}; no = set(); duro = {}
+    def choca(f, l, i, n=None):
+        m = r + float(np.hypot(f[4], f[5]))
+        for a in t.query_ball_point(f[:2], m):
+            if a in no or mio.get((l, i)) == a or pen(F[a], f[None])[0] <= tol: continue
+            if n is not None and exento(n, f, borde(F[a])): continue          # bajo un alero o en el hueco de una planta en L sí cabe
+            no.add(a)
+    for b in W.buildings: choca(np.asarray(b["f"][:6], float), "casa", -1, b["pf"])
+    for l, Q in W.items.items():
+        if l in ("Marcas", "Aceras") or not Q: continue
+        for q in Q:
+            if q[0] not in duro: k = kind(q[0]); duro[q[0]] = (k != SUELO and k in CHOCA[OBJETO], float(np.hypot(*foot(q[0], 0., 0., 0., 1.)[4:6])))
+        I = [i for i, q in enumerate(Q) if q[8] != "sobre" and duro[q[0]][0]]
+        if not I: continue
+        d = t.query(np.array([Q[i][1:3] for i in I], float))[0]
+        for i in (i for i, e in zip(I, d) if e < r + 1.6 * duro[Q[i][0]][1] * max(Q[i][4], 1.) + .1): z = mio.get((l, i)); choca(F[z] if z is not None and z not in no else foot(*Q[i][:5])[:6], l, i)
+    fuera = {J[a] for a in no}; W.log["ajuar_que_no_cabe"] = [len(no), len(J)]; return [c for k, c in enumerate(C) if k not in fuera], F[[a for a in range(len(J)) if a not in no]]
+
+
 def viste(W):
     """El ayuntamiento compra de una vez: mismo banco, misma papelera y las mismas flores en todo el pueblo, con algún verso suelto."""
+    from . import lots
     if not W.nuclei: return
-    cen = np.array([n["p"] for n in W.nuclei], float); rad = np.array([max(n["r"], 40.) for n in W.nuclei]); A = []; n = 0
+    cen = np.array([n["p"] for n in W.nuclei], float); rad = np.array([max(n["r"], 40.) for n in W.nuclei]); A = []; C = []
     for N in W.nuclei:
         r = azar(W.cfg, "ajuar", N["p"]); f = [str(x) for x in r.permutation(FLORES)]; pal = lambda *q: str(r.choice([x for x in q if has(x)] or q))
         A.append({"flor": f, "banco": pal("BenchStreet_01_green", "BenchStreet_01_red", "BenchStreet_01_yellow_red"), "quiosco": pal("NewspaperBooth_E_01_redyellow", "NewspaperBooth_E_01_grey", "NewspaperBooth_E_01_redwhite", "NewspaperBooth_USSR_01_grey"), "papelera": pal("TrashBin_01", "BinStreet_01"), "parada": pal("BusShed_E_01_blue", "BusShed_E_01_green")})
@@ -63,5 +90,7 @@ def viste(W):
             if k == "flor": u = azar(W.cfg, "flor", 4 * np.array(q[1:3], float)).random(); F = A[j]["flor"]; nn = f"{m[1]}_{F[0] if u < .62 else F[1] if u < .92 else F[2]}"
             elif k == "escaño": u = azar(W.cfg, "escaño", 4 * np.array(q[1:3], float)).random(); nn = A[j][k][0 if u < .74 else 1 if u < .93 else 2]
             else: nn = A[j][k]
-            if nn != q[0] and has(nn): Q[i] = (nn, *q[1:]); n += 1
-    W.log["ajuar"] = n
+            if nn != q[0] and has(nn): C.append((l, i, nn))
+    C, F = _caben(W, C)
+    for l, i, nn in C: q = W.items[l][i]; W.items[l][i] = (nn, *q[1:])
+    lots.siega(W, F); W.log["ajuar"] = len(C)

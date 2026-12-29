@@ -11,7 +11,7 @@ from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 
 from .core import CELL, bil, resample
-from . import aceras, castillo, cruces, estacion, ladera, lots, relieve, terrain, paquetes
+from . import aceras, castillo, cruces, electrica, estacion, ladera, lots, relieve, terrain, paquetes, umbral
 from .cover import nevado
 from .encuentros import roces, montadas, muros_en_calzada, pisadas
 from .ferro import en_vilo
@@ -264,11 +264,12 @@ def audit(W, tol=.02, veg=True):
         if q[8][:1] == "c" and q[8][1:].isdigit(): cercas.setdefault(q[8], []).append((q[0], i + fila.get("Cercados", 0)))
     for Q in cercas.values():                                  # el portón es de la familia de su cercado, sea su hoja de obra, de madera o de hierro
         muro = [n for n, _ in Q if not lots.PORTÓN.search(n)]
-        for n, i in Q:
-            if lots.ajeno(n, muro): note("portón de otra hechura", i)
+        for hoja, i in Q:
+            if lots.ajeno(hoja, muro): note("portón de otra hechura", i)
     for i, x in lots.al_aire(W): note("portón suelto", i + fila.get("Cercados", 0), None, x)
     for *_, i in lots.cegados(W, (R, K, Y, N, T, L)): note("entrada cegada", i)
     for l, i in estacion.intrusos(W): note("fuera de estación", i + fila[l])
+    for l, i in sorted({q for *_, Q in umbral.tapadas(W, umbral.BLANDO) for q in Q}): note("puerta tapada", i + fila[l])
     for i, p, d, x, _ in lots.cabos(W, .3, 1.9):               # lo mismo entre dos cercados, en una T y en las esquinas
         p = p + d * x / 2; i += fila.get("Cercados", 0); cerca_ = [j for j in tb.query_ball_point(p, 9.) if hard[j] != i and K[hard[j]] not in (CERCA, EDIFICIO) and not lots.cierra(N[hard[j]]) and common(np.array([*p, 1., 0., .7, .7]), R[hard[j]])[1] > .05]
         if not cerca_ and bil(W.site.edge, p[None])[0] > 1.4 and bil(W.river_d, p[None])[0] > 7 and (mt is None or mt.query(p)[0] > 1.3): note("muro con rendija", i, None, x)
@@ -281,6 +282,7 @@ def audit(W, tol=.02, veg=True):
         for k in np.nonzero(b > lo + .15)[0]: note("muro en el aire", fila.get("Contención", 0) + M[k][0], v=float(b[k] - lo[k]))
     for l, i, v in en_el_aire(W): note("pieza en el aire", fila.get(l, 0) + i, v=v)
     for l, i, v in sin_apoyo(W): note("apilado sin apoyo", fila.get(l, 0) + i, v=v)
+    if s_ := electrica.sin_poste(W): out["hilo sin apoyo"] = len(s_); F += [("hilo sin apoyo", None, None)] * len(s_); ex["hilo sin apoyo"] = [(*(round(float(v)) for v in W.hilos[i][0]), round(L), round(d, 1)) for i, L, d in s_[:6]]
     for l, i, v in muros_en_calzada(W): note("muro en la calzada", fila.get(l, 0) + i, v=v)
     # embarcaderos: siempre tocan el muelle o la orilla
     M = W.items.get("Muelle", []); mu = np.array([foot(q[0], *q[1:4], q[4])[:6] for q in M if "RetainingWall" in q[0]] or [[-999., 0, 1, 0, 1, 1]])

@@ -436,9 +436,9 @@ def clear(W):
 
 def steps():
     """Fases del campo, en orden."""
-    from . import calcas, detail, huertas, invierno, ladera as piedra, relieve, ribera, street
+    from . import calcas, cauce, detail, huertas, invierno, ladera as piedra, relieve, ribera, street
     from . import guerra
-    return (guerra.embudos, cultivos.nieve, cultivos.bancales, huertas.build, fields, cultivos.arrozales, cultivos.parcelas, borders, ribera.banks, relieve.outcrops, invierno.paravientos, forest, open_land, costa.bajas, costa.brezal, detail.barriers, lots.sueltos, palmeras, ladera, clear, cultivos.manto, detail.wayleave, detail.rocks, ribera.despeja, street.airy, invierno.balizas, invierno.pelados, ferro.asentar, lots.reasienta, lots.recimenta, piedra.repasa, lots.asienta, lots.cose, lots.restos, surfaces, calcas.build)          # los asientos, con el terreno ya definitivo
+    return (guerra.embudos, cultivos.nieve, cultivos.bancales, huertas.build, fields, cultivos.arrozales, cultivos.parcelas, borders, ribera.banks, relieve.outcrops, invierno.paravientos, forest, open_land, cauce.viste, costa.bajas, costa.brezal, detail.barriers, lots.sueltos, palmeras, ladera, clear, cultivos.manto, detail.wayleave, detail.rocks, ribera.despeja, street.airy, invierno.balizas, invierno.pelados, ferro.asentar, lots.reasienta, lots.recimenta, piedra.repasa, lots.asienta, lots.cose, lots.restos, surfaces, calcas.build)          # los asientos, con el terreno ya definitivo
 
 
 def build(W):

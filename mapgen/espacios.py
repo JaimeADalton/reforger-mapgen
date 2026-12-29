@@ -88,6 +88,7 @@ class Mano:
         for n, l in Q:
             while f >= l - .02: c.append((n, l)); f -= l
         t = f / 2; k = 0; m.W.vallas = grupo = getattr(m.W, "vallas", 10 ** 7) + 1; A, B = m.p(*a), m.p(*b); d = (B - A) / max(np.linalg.norm(B - A), 1e-6); y = float(np.degrees(np.arctan2(-d[1], d[0])))
+        if any(m.S.doble(foot(n, *(A + d * (t + sum(x for _, x in c[:k_]))), y)[:6], grupo) for k_, (n, _) in enumerate(c)): return 0          # ya hay una cerca ahí al lado
         for n, l in c:                                         # las piezas de una misma vallita se tocan sin estorbarse
             i = m.S.spot(layer, n, *(A + d * t), y, 1., P=None, tilt=False, skip=grupo, cam=False, tag=f"v{grupo}"); t += l
             if i is not None: m.S.sol.g[i] = grupo; k += 1

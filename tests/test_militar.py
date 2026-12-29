@@ -11,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from mapgen import aerodromo, bases, isla, islotes, niveles, puerto, puestos, relieve, vuelo
-from mapgen.core import Config, World, resample
+from mapgen.core import Config, World, bil, resample
 from mapgen.encuentros import montadas
 from mapgen.network import SPEC
 from mapgen.solid import CERCA, EDIFICIO, OBJETO, POSTE, foot, kind, rot
@@ -92,7 +92,7 @@ def puertos(s, _):
             if F is not None and bases.limpia(F): break
         q = f"{c} {b} {l}"
         if F is None: mal.append((q, "no sale")); continue
-        n += 1; cerrada(F, q, mal); F.get("viales") and calles(F, q, mal); mal += [(q, *h) for h in niveles.huecos(F["mapa"], F["murallas"])] if c == "isla" else []; losa = [np.array(foot(*k[:5]), float) for k in F["obra"].Q if k[0].startswith("PierConcrete")]
+        n += 1; cerrada(F, q, mal); F.get("viales") and calles(F, q, mal); mal += [(q, *h) for h in niveles.huecos(F["mapa"], F["murallas"])] + [(q, "vial de la isla quebrado", round(g, 2)) for g in [max(isla.rampa(v, lambda p: bil(F["mapa"].H, p)) for v in F["viales_mundo"])] if g > isla.ROTO] if c == "isla" else []; losa = [np.array(foot(*k[:5]), float) for k in F["obra"].Q if k[0].startswith("PierConcrete")]
         for v in F.get("viales") or []:                       # ni media calzada bajo la losa de un muelle
             p = resample(np.asarray(v["Q"], float), 1.); d = min((np.hypot(np.maximum(np.abs((p - f[:2]) @ f[2:4]) - f[4], 0), np.maximum(np.abs((p - f[:2]) @ np.array([-f[3], f[2]])) - f[5], 0)).min() for f in losa), default=99.)
             if d < v["w"] / 2: mal.append((q, "calle bajo el muelle", round(float(d), 1)))

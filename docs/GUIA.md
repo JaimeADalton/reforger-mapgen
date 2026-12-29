@@ -237,7 +237,7 @@ Antes de publicar un mapa conviene leer la licencia de cada paquete que use.
 4. **Despliegue militar.** Aeropuerto, puerto e isla se reservan antes que los caminos secundarios; después, bases, controles, observatorios y campamentos. Cada proyecto se dibuja varias veces, se puntúa y se le busca el sitio que menos tierra mueve. Para que una base solo altere su entorno, el programa traza antes la misma comarca sin ellas y repite sus carreteras, calles, granjas y caminos allí donde caben.
 5. **Trazado de los pueblos.** Calles según el terreno, solares, muros, aceras según el contexto, plazas, muelles y paseos.
 6. **Campo.** Parcelas, cultivos, setos, bosque, monte y orillas.
-7. **Auditoría y reparación.** Se comprueba cada pareja de piezas cercanas y se corrige lo que falle donde está: se tiende un puente, se abre una curva, se suaviza una rasante o se levanta un muro. El mapa no se vuelve a trazar por un fallo; solo si el programa se interrumpe a medias, y el motivo queda en el registro.
+7. **Auditoría y reparación.** Se comprueba cada pareja de piezas cercanas y se corrige lo que falle donde está: se tiende un puente, se abre una curva, se suaviza una rasante o se levanta un muro. Es la red de seguridad: lo normal es que casi todo nazca bien, porque portones, cercas, bancos y troncos comprueban su sitio antes de ponerse. El mapa no se vuelve a trazar por un fallo; solo si el programa se interrumpe a medias, y el motivo queda en el registro.
 
 La auditoría vigila, entre otras cosas: solapes, vallas dobles, piezas en la calzada o en el cauce, rocas en el aire o con un hueco detrás, objetos despegados de la fachada, muros con rendijas o de dos materiales, ríos que no desembocan bien, remates de acera del revés, embarcaderos altos, secos o sin acceso, calzadas montadas, caminos pintados sobre otra calzada, muros en la calzada o en mitad del adoquín, andenes o piezas en vilo, vías sueltas, zanjas, rampas imposibles, aceras enterradas o con saltos sin motivo, tierra que atraviesa un muelle o deja un foso detrás, vías que cierran un brazo de agua con un terraplén y curvas tan cerradas que la calzada se pliega sobre sí misma.
 
@@ -266,6 +266,7 @@ python tests/test_jerarquia.py
 
 ```powershell
 python tests/test_remates.py
+python tests/test_umbral.py
 ```
 
 ```powershell
@@ -321,11 +322,12 @@ python tests/test_semilla.py
 
 - `test_encuentros`: que ninguna calzada quede encima de otra y los cruces sean limpios.
 - `test_jerarquia`: que la clase de las vías no se interrumpa, que no haya lazos inútiles y que el firme no tenga escalones.
-- `test_pasos`: un brazo de mar estrecho o una garganta entre dos bahías tienen sitio de puente, el estribo sigue la rasante de su vía, una horquilla se abre sin mover sus cabos y la pared que no se puede tender recibe su muro. También los estrechos del borde y de playas bajas, el puente a la salida de un lago, la isla fortificada, el ramal que se queda corto, el que sube a plomo, las salidas del mapa y los controles lejos del agua.
+- `test_pasos`: un brazo de mar estrecho o una garganta entre dos bahías tienen sitio de puente, el estribo sigue la rasante de su vía, una horquilla se abre sin mover sus cabos y la pared que no se puede tender recibe su muro. También los estrechos del borde y de playas bajas, el puente a la salida de un lago, la isla fortificada, los hilos eléctricos con su apoyo, el ramal que se queda corto, el que sube a plomo, las salidas del mapa y los controles lejos del agua.
 - `test_primera`: ocho mapas enteros que antes obligaban a volver a empezar, ahora con un solo trazado y sin fallos. Tarda unos minutos.
 - `test_auditoria`: siembra defectos en un mapa correcto y exige que se detecte cada uno por separado y que se reparen.
+- `test_umbral`: nada delante de una puerta, el portón enfrente del garaje, las papeleras separadas, el río que mana de debajo del terreno y las cumbres sin punta.
 - `test_suelo`: ningún suelo se corta en línea recta entre bloques, los dos lados de cada borde guardan lo mismo en los dos formatos, el pavimento sale intacto, lo pintado se parece a lo pedido, ninguna esquina se queda sin suelo común y las matas de un bosque de otoño caben en las 32 que dibuja el motor.
-- `test_portones`: en todos los paisajes, con paquetes y sin ellos, cada cercado tiene portón y puerta de su misma hechura, medidos con la hoja puesta; el muro llega hasta el marco sin dejar luz, y un portón que no pega se reconoce.
+- `test_portones`: en todos los paisajes, con paquetes y sin ellos, cada cercado tiene portón y puerta de su misma hechura, medidos con la hoja puesta; el muro llega hasta el marco sin dejar luz, y un portón que no pega se reconoce. Con un estorbo en cualquier punto de la fachada, el portón sale agarrado a sus dos muros o no sale; dos cercas no corren pegadas, un banco nuevo solo entra donde cabe y un tronco caído descansa en el suelo.
 - `test_semilla`: la misma semilla en dos procesos distintos da el mismo mapa, capa por capa, y otro trazado conserva el relieve.
 - `test_variedad`: los extremos salen y lo son de verdad, el embalse no pierde agua y los paisajes mezclados tienen lo que promete su nombre.
 - `test_mapa`: admite entorno y variante, por ejemplo `python tests/test_mapa.py costero "archipiélago"`. Misma semilla, mismo mapa; semillas distintas, mapas distintos; puentes, agua y aceras correctos, y ningún trasto repetido de más.

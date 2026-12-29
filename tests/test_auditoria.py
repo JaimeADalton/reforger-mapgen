@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mapgen import aceras, entornos, generate, militar, relieve, lots
+from mapgen import aceras, entornos, generate, lots, militar, relieve, umbral
 from mapgen.audit import audit
 from mapgen.core import CELL, Config, bil, catalog
 from mapgen.repara import _indice, repara
@@ -70,11 +70,14 @@ def siembras(W, r):
     def solo(): q = en_claro(lambda: next((g for _ in range(60) for g in [movida(una([I["Cercados"][i] for i in Po]), r.uniform(-9, 9), r.uniform(6, 14) * r.choice([-1, 1]))] if min(np.hypot(c[1] - g[1], c[2] - g[2]) for c in I["Cercados"]) > 9.), None) or una(C)); I["Cercados"].append((*q[:8], f"c{90000 + len(I['Cercados'])}"))          # un portón plantado sin muro
     Pu = [(np.asarray(p, float), np.asarray(d, float)) for u in W.site.units for p, w, d in u.get("pasos") or () if w < 6]
     def tapada(): p, d = Pu.pop(int(r.integers(len(Pu)))); I["Detalle"].append(("WoodPile_02_A", *p, float(np.degrees(np.arctan2(-d[1], d[0]))), 1., 0., 0., 0., ""))          # una leñera cruzada en la entrada
+    Va = [(p, d, y, e) for b in W.buildings for c, p, d, w, y, e in umbral.salidas(b) if y < .4 and b["type"] in ("vivienda", "comercio", "servicios")]
+    def puerta(): p, d, y, e = Va.pop(int(r.integers(len(Va)))); q = p + d * (.9 + e); I["Detalle"].append(("WoodPile_02_A", float(q[0]), float(q[1]), float(np.degrees(np.arctan2(d[0], d[1]))), 1., 0., 0., 0., ""))          # la leña, contra la puerta de casa
     S = {"mueble en el aire": aire, "valla cruzada": cruzada, "valla doble": doble, "pieza montada en su cadena": montada, "árbol en una casa": arbol, "valla en la calzada": calzada, "banco dentro de un muro": banco}
     Ap = [i for i, q in enumerate(I["Detalle"]) if q[8] == "sobre" and q[0].startswith(("Crate_", "Bucket_", "ToolBox_", "Flowerpot")) and q[5] > .3]
     def sin_mesa(): q = I["Detalle"][otra("Detalle", Ap)]; f = lambda: (q[0], *(una(una(W.roads).p) + r.uniform(7, 12, 2) * r.choice([-1, 1], 2)), *q[3:9]); I["Detalle"].append(en_claro(f))          # una caja a la altura de una mesa que no está
     if len(Ap) >= 12: S["apilado sin apoyo"] = sin_mesa
     if len(Pu) >= 12: S["entrada tapada"] = tapada
+    if len(Va) >= 12: S["puerta tapada"] = puerta
     if R: S["roca en el aire"] = roca
     if len(Po) >= 12: S["portón suelto"] = solo
     if len(Pf) >= 12: S["portón de otra hechura"] = hechura
@@ -151,6 +154,7 @@ def vencida(W, tope=3):
 def main(semilla=1, n=12):
     cfg = Config(seed=semilla, size=2048, entorno="templado", variante="valle fluvial"); W = generate(cfg, lambda *a: None); entornos.aplica(W.cfg)
     A = repara(W); assert A["fallos"] == 0, ("el mapa de partida no está limpio", A["detalle"])
+    assert isinstance(A["parejas"], int), ("el recuento de parejas se ha pisado", A["parejas"])
     I = W.items; r = np.random.default_rng(semilla); mal = huellas() + suelos(W)
     for nombre, f in siembras(W, r).items():
         copia = {k: list(v) for k, v in I.items()}; casas = list(W.buildings); m = n if not nombre.startswith("embarcadero") else 1

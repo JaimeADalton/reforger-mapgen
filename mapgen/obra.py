@@ -254,6 +254,7 @@ class Obra:
             if (quad(f) < 4).any() or (quad(f) > W.cfg.size - 4).any(): mal.append(n); continue
             if o["modo"] == "casa": propio.add(S.put(n, *p, y_, "servicios", -1, pad=not s.llano)["g"]); continue
             if not o["cubre"] and any(int(S.sol.g[i]) not in propio for i in S.sol.hits(f, CHOCA[k], None, .06)): mal.append(n); continue          # solo contra lo ajeno: lo suyo se comprobó en el papel, y lo que se guarda bajo su tinglado es suyo
+            if o["tag"] in ("menudo", "encima") and S.pisa(n, *p, y_, sc, o["dy"]): mal.append(n); continue          # a una nave también se entra por su puerta
             if o["modo"] == "muro":
                 B = box(n); u = R @ rot(y)[:, 0]; lz = (B[5] - B[2]) > (B[3] - B[0]) * 1.4; u = R @ rot(y)[:, 1] if lz else u; w = np.array([-u[1], u[0]]); l = max(B[3] - B[0], B[5] - B[2]) * sc; c = f[:2]; e_ = min(.8, min(B[3] - B[0], B[5] - B[2]) * sc / 2 + .1); h = bil(H, np.array([c - u * l * .45, c + u * l * .45, c - w * e_, c + w * e_])); g_ = float(np.degrees(np.arctan2(h[1] - h[0], l * .9)))
                 if n.startswith("Barbed") and (abs(g_) > 28 or abs(h[2] - h[3]) > 1.): continue          # nadie tiende alambre por un cantil: ya cierra él
@@ -278,12 +279,14 @@ class Obra:
         """Hierba alta al pie de lo que lleva tiempo quieto, en corros. M: (a, b, normal, semigrueso, cuánta)."""
         from .decor import HIERBA
         if not HIERBA: return 0
-        r, R, g, n = s.r, rot(a), np.asarray(g, float), 0; nm = [h for h, _ in HIERBA]; w = np.array([h for _, h in HIERBA]) * r.lognormal(0, .8, len(nm)); w /= w.sum()
+        r, R, g, n = s.r, rot(a), np.asarray(g, float), 0; nm = [h for h, _ in HIERBA]; w = np.array([h for _, h in HIERBA]) * r.lognormal(0, .8, len(nm)); w /= w.sum(); B_ = [foot(*q[:5])[:6] for q in s.Q if q[5]["cubre"] and kind(q[0]) == OBJETO]; B_ = np.array(B_, float) if B_ else None          # el búnker va bajo tierra y el tablero no lo sabe: en su boca no crece nada
         for p, q, m, t, f in M:
             p, q, m = np.asarray(p, float), np.asarray(q, float), np.asarray(m, float); l = float(np.linalg.norm(q - p)); v = (q - p) / max(l, 1e-6); u = np.arange(.15, l, .4); ph = r.uniform(0, 6.28, 2); d = .5 + .5 * np.sin((u + p.sum()) / 1.9 + ph[0]) * np.sin((u + p.sum()) / 4.7 + ph[1]); u = u[r.random(len(u)) < np.clip(d * 1.5 - .25, 0, 1) * f * k]; sp = int(r.choice(len(nm), p=w))
             for x in u:
                 if r.random() < .2: sp = int(r.choice(len(nm), p=w))
-                c = g + R @ (p + v * x + m * (t + .12 + abs(r.normal(0, .22)))); n += S.spot("Plantas", nm[sp], *c, r.uniform(0, 360), r.uniform(.45, .95)) is not None
+                c = p + v * x + m * (t + .12 + abs(r.normal(0, .22)))
+                if B_ is not None and (pen(np.array([*c, 1., 0., .3, .3]), B_) > 0).any(): r.uniform(0, 360, 2); continue
+                c = g + R @ c; n += S.spot("Plantas", nm[sp], *c, r.uniform(0, 360), r.uniform(.45, .95)) is not None
         return n
 
 

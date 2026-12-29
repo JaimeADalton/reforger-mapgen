@@ -234,6 +234,7 @@ def _river(L, i, ids, o):
         j = min(k + 60, len(i) - 1); lam = getattr(L, "lam", L.w)          # en la boca de un afluente la lámina se abre
         while j - k > 6 and np.ptp(lam[i[k]:i[j] + 1]) > 1.2: j -= 3
         w = 2 * float(np.mean(lam[i[k]:i[j] + 1])) + 1.6; q = i[np.unique(np.rint(np.linspace(k, j, max(2, (j - k) // 3 + 1))).astype(int))]; y = L.y[q] - 1.4; P = L.p[q]
+        if q[0] == 0 and getattr(L, "nace", False): v = P[0] - P[1]; P = np.vstack([P[0] + v * 4.6 / max(float(np.linalg.norm(v)), 1e-6), P]); y = np.r_[y[0], y]          # en el nacimiento la lámina sale de debajo del terreno: no se le ve el corte
         body = lambda pts, w=w: f'   RiverEntity : "{{DBFC6B2C12D5ED5A}}PrefabLibrary/DefaultLibrary/Generators/Water/River/R_RiverMedium_01.et" {{\n    coords 0 0 0\n    Width {fnum(w)}\n    SplineOffsetUp 1.4\n    GUID "{ids.new()}"\n    MinDepth 3\n   }}'
         o.append(spline(ids, P, y, body)); k = j - 1 if j < len(i) - 1 else len(i)
 

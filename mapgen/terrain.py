@@ -5,7 +5,7 @@ confluencias salen de resolver la erosión, y por eso el agua siempre tiene sali
 """
 import cv2
 import numpy as np
-from numba import njit
+from numba import njit, prange
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 
@@ -198,36 +198,68 @@ ROUGH = {32: 2.35, 128: 10.2, 512: 33.}
 
 @njit(cache=True)
 def _derrumbe(H, t):
-    """Envolvente inferior de pendiente t en cada punto: lo que la ladera no sostiene cae; fondos, vaguadas y rellanos no se mueven."""
-    n, m = H.shape; d = 2 ** .5
-    for _ in range(3):
-        for z in range(n):
-            for x in range(m):
-                h = H[z, x]; k = t[z, x]
-                if x and H[z, x - 1] + k < h: h = H[z, x - 1] + k
-                if z:
-                    if H[z - 1, x] + k < h: h = H[z - 1, x] + k
-                    if x and H[z - 1, x - 1] + k * d < h: h = H[z - 1, x - 1] + k * d
-                    if x < m - 1 and H[z - 1, x + 1] + k * d < h: h = H[z - 1, x + 1] + k * d
-                H[z, x] = h
-        for z in range(n - 1, -1, -1):
-            for x in range(m - 1, -1, -1):
-                h = H[z, x]; k = t[z, x]
-                if x < m - 1 and H[z, x + 1] + k < h: h = H[z, x + 1] + k
-                if z < n - 1:
-                    if H[z + 1, x] + k < h: h = H[z + 1, x] + k
-                    if x and H[z + 1, x - 1] + k * d < h: h = H[z + 1, x - 1] + k * d
-                    if x < m - 1 and H[z + 1, x + 1] + k * d < h: h = H[z + 1, x + 1] + k * d
-                H[z, x] = h
+    """Envolvente inferior de pendiente t en cada punto: lo que la ladera no sostiene cae; fondos, vaguadas y rellanos no se mueven. La distancia es la de
+    verdad y no la que se anda por la malla: medida por la malla, cada cerro acababa en una pirámide de ocho caras."""
+    n, m = H.shape
+    for v in range(8):
+        for a in range(n):
+            z = a if v % 4 < 2 else n - 1 - a
+            for b in range(m):
+                x = b if v % 2 == 0 else m - 1 - b; k = t[z, x]
+                p = min(H[z, x - 1] if x else 1e9, H[z, x + 1] if x < m - 1 else 1e9); q = min(H[z - 1, x] if z else 1e9, H[z + 1, x] if z < n - 1 else 1e9)
+                if H[z, x] <= min(p, q): continue
+                h = min(p, q) + k if abs(p - q) >= k else .5 * (p + q + (2. * k * k - (p - q) ** 2) ** .5)
+                if h < H[z, x]: H[z, x] = h
+    return H
+
+
+@njit(cache=True)
+def _apoya(h, rec, f, A, t, z0, dx):
+    """Cada punto se sostiene en el siguiente aguas abajo: la ladera, con la pendiente que aguanta; el barranco, tanto más tendido cuanta más agua recoge."""
+    n = h.shape[1]; z = h.ravel().copy(); H = h.ravel(); T = t.ravel(); Z = z0.ravel()
+    for i in np.argsort(f.ravel()):
+        r = rec[i]
+        if r < 0 or r == i: z[i] = Z[i]; continue
+        d = dx * (1.41421356 if abs(i - r) != 1 and abs(i - r) != n else 1.); z[i] = min(H[i], z[r] + T[i] * d * (1. + A[i] / 600.) ** -.1)
+    return z.reshape(h.shape)
+
+
+@njit(parallel=True, cache=True)
+def _parabola(H, c, r, s):
+    """Pasada de una parábola por filas: con s = 1, el mínimo de H + c·d²; con s = -1, el máximo de H - c·d²."""
+    n, m = H.shape; o = np.empty_like(H)
+    for z in prange(n):
+        for x in range(m):
+            v = H[z, x]
+            for d in range(1, r + 1):
+                e = c * d * d; a = H[z, x - d] if x >= d else H[z, 0]; b = H[z, x + d] if x + d < m else H[z, m - 1]
+                v = min(v, a + e, b + e) if s > 0 else max(v, a - e, b - e)
+            o[z, x] = v
+    return o
+
+
+def romo(H, c, t=1.9):
+    """Lo que la intemperie deja de una cumbre: por debajo de ella cabe siempre un lomo de curvatura c, y lo que sobresale se gasta. Fondos y laderas no cambian."""
+    r = int(np.ceil(t / (2 * c * CELL))) + 1; H = np.ascontiguousarray(H, np.float32)
+    for s in (1, -1):
+        for _ in (0, 1): H = np.ascontiguousarray(_parabola(H, np.float32(c * CELL * CELL), r, s).T)
     return H
 
 
 def reposo(H, G, r):
     """Ladera estable. Al llevar el relieve a la altura pedida las pendientes crecen más de lo que aguanta la roca; aquí se desmoronan.
 
-    El ángulo cambia con la litología: laderas de derrubios, roca firme y algún cantil. Medido en Kunar: p80 = 38°, p95 = 50°."""
+    El ángulo cambia con la litología: laderas de derrubios, roca firme y algún cantil. Medido en Kunar: p80 = 38°, p95 = 50°. La ladera no cae como un montón
+    de arena, que dejaría conos y caras planas: cae hacia sus barrancos, que ahondan y le dejan estribos, y la cresta que queda en filo se gasta."""
     n4 = (H.shape[0] // 2 + 1,) * 2; up = lambda a: cv2.resize(a.astype(np.float32), H.shape[::-1]); m, s, lo, hi = G["reposo"]
-    a = np.clip(m + s * (.75 * up(noise(n4, 4., 620, r, 2.6, 60)) + .7 * up(noise(n4, 4., 130, r, 2.4, 14))) + 26. * smooth01((up(noise(n4, 4., 340, r, 2.2, 26)) - .85) / .9), lo, hi); return _derrumbe(H.astype(np.float32).copy(), (np.tan(np.radians(a)) * CELL).astype(np.float32))
+    a = np.clip(m + s * (.75 * up(noise(n4, 4., 620, r, 2.6, 60)) + .7 * up(noise(n4, 4., 130, r, 2.4, 14))) + 26. * smooth01((up(noise(n4, 4., 340, r, 2.2, 26)) - .85) / .9), lo, hi)
+    H = H.astype(np.float32); t = np.tan(np.radians(a)).astype(np.float32); A = _derrumbe(H.copy(), t * np.float32(CELL))
+    if float((H - A).max()) < .5: return A                     # nada que se caiga: el llano se queda como está
+    h = H[::2, ::2].astype(np.float64); base = h <= .05; base[0] = base[-1] = base[:, 0] = base[:, -1] = True
+    rec, _, f = fill_receivers(h + noise(h.shape, 4., 46, r, 2., 9) * .9 + r.normal(0, .12, h.shape), base, 4.); z = _apoya(h, rec, f, accumulate(rec, f, np.full(h.shape, 16.)), t[::2, ::2].astype(np.float64), np.minimum(h, A[::2, ::2]).astype(np.float64), 4.)
+    g = (np.arange(H.shape[0]) / 2.).astype(np.float32); gx, gy = np.meshgrid(g, g); U = cv2.remap(nd.gaussian_filter(np.minimum(z - h, 0), .9).astype(np.float32), gx, gy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    B = _derrumbe(H + np.minimum(U, 0), t * np.float32(CELL * 1.06)); w = cv2.GaussianBlur(smooth01((cv2.dilate(H - B, np.ones((9, 9), np.uint8)) - .4) / 2.5).astype(np.float32), (0, 0), 4.)
+    u = smooth01(.5 + .6 * up(noise(n4, 4., 420, r, 2.4, 60))); S = romo(B, .055); return (B + (S + (romo(B, .012) - S) * u - B) * w).astype(np.float32)          # unas cumbres son lomas y otras conservan algo de filo
 
 
 def calibrate(H, land, cfg, G):
@@ -249,8 +281,8 @@ AGUA = (5.2, .75)          # semiancho y calado de la lámina a escala 1, sobre 
 
 def hydrology(W):
     """Aguas del mapa. Al terminar se sueltan las funciones de la forma del relieve: el mundo queda como datos, y se puede guardar."""
-    from . import presa
-    W = bocas(_aguas(W)); presa.traza(W); paredones(W); W.geo = {k: v for k, v in W.geo.items() if not callable(v)}; return W
+    from . import cauce, presa
+    W = bocas(_aguas(W)); presa.traza(W); paredones(W); cauce.manantial(W); W.geo = {k: v for k, v in W.geo.items() if not callable(v)}; return W
 
 
 def serpentea(q, w, H, r):

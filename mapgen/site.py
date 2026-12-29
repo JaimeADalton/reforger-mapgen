@@ -7,8 +7,10 @@ from scipy.spatial import cKDTree
 
 from .core import CELL, azar, bil, has, medidas, near, slope_deg, smooth01, trad, pega, talud, vetada
 from .estacion import sirve
+from . import umbral
 from .network import SPEC
 from .solid import CERCA, CHOCA, EDIFICIO, LOSA, OBJETO, POSTE, ROCA, SUELO, TRONCO, Solids, borde, box, convex, crown, exento, foot, kind, low, pen, quad, rot, verde
+from .surtido import guarda
 from .terrain import _stamp_edge
 
 REAL = {"asfalto": 4., "tierra": 2.1, "pista forestal": 2.25, "calle": 2.3, "sendero": .9}          # semiancho de la calzada dibujada
@@ -23,10 +25,21 @@ def corners(name, x, z, yaw, m=0.): return quad(foot(name, x, z, yaw), m)
 MOJADO = re.compile(r"(Boat|Pedal|FishingNet|NetHanger|Lobster|FishingBuoy|FishingRope|Paddle_|LifeBuoy|SeaBollard)")          # enseres de agua
 
 
+def paralela(f, B, aire=1.85, junto=1.45):
+    """¿Acompaña la cerca f a alguna de B a menos de «aire» metros durante más de «junto»?"""
+    u, l = (f[2:4], f[4]) if f[4] >= f[5] else (np.array([-f[3], f[2]]), f[5])
+    for b in B:
+        v, m = (b[2:4], b[4]) if b[4] >= b[5] else (np.array([-b[3], b[2]]), b[5]); c = abs(v @ u)
+        if c < .94 or m < .9: continue
+        d = b[:2] - f[:2]; s = d @ u; a0, a1 = max(-l, s - m * c), min(l, s + m * c)
+        if a1 - a0 > junto and abs((u * (a0 + a1) / 2 - d) @ np.array([-v[1], v[0]])) < aire: return True
+    return False
+
+
 class Site:
     def __init__(self, W):
         from . import militar
-        self.W = W; n = W.n; self.agua = 8. if "delta" in W.ent["rasgos"] else 13.; self.occ = np.zeros((n, n), np.uint8); self.r = azar(W.cfg, "edificios"); W.site = self; self.sol = Solids(); self.cam = Solids(); self.units = []; self.casa = {}; self.fail = {}; self.mil = militar.suelo(W); self.pad = self.mil.copy(); self.moved = np.zeros((n, n), bool)
+        self.W = W; n = W.n; self.agua = 8. if "delta" in W.ent["rasgos"] else 13.; self.occ = np.zeros((n, n), np.uint8); self.r = azar(W.cfg, "edificios"); W.site = self; self.sol = Solids(); self.cam = Solids(); self.paso = Solids(); self.junto = {}; self.units = []; self.casa = {}; self.fail = {}; self.mil = militar.suelo(W); self.pad = self.mil.copy(); self.moved = np.zeros((n, n), bool)
         D = np.full(W.H.shape, 1e9, np.float32); S = np.zeros_like(D)
         for L in W.roads: _stamp_edge(D, S, L.p, max(SPEC[L.kind][1], REAL[L.kind]) + (.55 if L.kind == "sendero" else 0.), 60., CELL)
         if getattr(W, "via", None):                            # la plataforma del tren también es suelo ocupado
@@ -56,8 +69,20 @@ class Site:
 
     def put(self, name, x, z, yaw, typ, nuc=-1, pad=True, m=1.):
         W = self.W; f = foot(name, x, z, yaw); self.mark(quad(f, m)); g = -len(W.buildings) - 1; self.sol.add(f, EDIFICIO, g); b = {"g": g, "pf": name, "x": float(x), "z": float(z), "yaw": float(yaw) % 360, "type": typ, "nuc": nuc, "f": f, "tropa": getattr(self, "tropa", False)}; W.buildings.append(b)
+        for c in umbral.claros(b): self.paso.add(c, OBJETO, g)          # delante de cada puerta no se pone nada, desde el primer momento
         if pad: self.level(quad(f, 1.5))
         return b
+
+    def pisa(self, name, x, z, yaw, sc=1., dy=0.):
+        """¿Cerraría esta pieza una puerta o la senda que lleva a ella?"""
+        f = umbral.estorba((name, x, z, yaw, sc, dy)) if self.paso.n else None; return f is not None and len(self.paso.hits(f, None, None, .04)) > 0
+
+    def apiña(self, name, x, z):
+        """¿Hay ya otra papelera, buzón o cabina a menos distancia de la que se guardan entre sí?"""
+        k = guarda(name)
+        if k is None: return False
+        V = [(k[0], k[1])] + [(f, 4.) for f in self.junto if f != k[0] and "TrashBin" in f and "TrashBin" in k[0]]          # el cubo de casa y la papelera de la calle tampoco se arriman
+        return any(i < 0 or self.sol.k[i] >= 0 for f, m in V for a, b, i in self.junto.get(f, ()) if (a - x) ** 2 + (b - z) ** 2 < m * m)
 
     def ajeno(self, w, M=None):
         """Cuánto puede moverse el terreno de esa ventana: nada en el suelo de una instalación militar y todo a diez metros de ella. Sus propias obras sí lo mueven."""
@@ -107,6 +132,7 @@ class Site:
         if low(W.H, q, CELL) < W.alto(.7) or low(W.river_d, q, CELL) < 6 or low(self.slope, q[:1], CELL) > (min(slope, 9. if f[4] * f[5] > .3 else 15.) if k == OBJETO else slope): return None          # nadie deja un contenedor en un talud
         if cam and k in (OBJETO, POSTE, TRONCO, ROCA) and len(self.cam.hits(f)): return None
         if k == TRONCO and len(self.sol.hits(foot(name, x, z, yaw, sc, COPA * crown(name) * sc), (EDIFICIO,))): return None
+        if k not in (LOSA, EDIFICIO) and (self.pisa(name, x, z, yaw, sc) or self.apiña(name, x, z)): return None
         if k == LOSA: return None if len(self.sol.hits(f, tuple(c for c in CHOCA[k] if c != LOSA), skip, .012)) or len(self.sol.hits(f, (LOSA,), skip, .03)) else f
         if len(self.sol.hits(f, CHOCA[k], skip, 1e-6)): return None
         if skip is not None and skip < 0:                      # se ha pisado la caja de una casa a propósito (porche, alero, planta en L): que quede por delante de la pared de verdad
@@ -125,12 +151,24 @@ class Site:
         if tilt and k in (OBJETO, LOSA, SUELO, ROCA) and (verde(name) or box(name)[4] < 1.65 or "wreck" in name): p, ro = self.tilt(x, z, yaw); p, ro = (0., 0.) if max(abs(p), abs(ro)) < .6 and name[1] != "_" else (p, ro)
         if k == OBJETO and max(abs(p), abs(ro)) > 3. and (b_ := box(name))[4] > .75 * max(b_[3] - b_[0], b_[5] - b_[2]): p, ro = float(np.clip(p, -3., 3.)), float(np.clip(ro, -3., 3.))          # lo que tiene patas o pie se nivela: un buzón no se tumba con la cuesta
         if tilt and k == LOSA: p, ro, dy = self.seat(name, x, z, yaw, sc)
-        self.W.add(layer, name, x, z, yaw, sc, dy=dy, pitch=p, roll=ro, tag=tag, tr=False); return self.sol.add(f, k) if k != SUELO else -1
+        self.W.add(layer, name, x, z, yaw, sc, dy=dy, pitch=p, roll=ro, tag=tag, tr=False); i = self.sol.add(f, k) if k != SUELO else -1
+        if (g_ := guarda(name)) is not None: self.junto.setdefault(g_[0], []).append((float(x), float(z), i))
+        return i
+
+    def doble(self, f, skip=None, aire=1.85, junto=1.45):
+        """¿Correría esta cerca en paralelo y casi pegada a otra que ya está? Dos vallas a un metro no las pone nadie."""
+        u, l = (f[2:4], f[4]) if f[4] >= f[5] else (np.array([-f[3], f[2]]), f[5]); return paralela(f, self.sol.B[self.sol.near(np.array([f[0], f[1], u[0], u[1], l, aire + .5]), (CERCA,), skip)], aire, junto)
 
     def path(self, a, b, w=1.5):
         """Reserva un paso libre entre dos puntos."""
         a, b = np.asarray(a, float), np.asarray(b, float); v = b - a; L = np.linalg.norm(v)
         if L > .5: v = v / L; self.cam.add(np.array([*(a + b) / 2, v[0], v[1], L / 2, w / 2]), OBJETO)
+
+    def senda(self, Q, w=1.4, limpia=.9):
+        """El camino que se pisa a diario, de la puerta a la calle: ni trastos ni matas en medio."""
+        for a, b in zip(Q[:-1], Q[1:]):
+            a, b = np.asarray(a, float), np.asarray(b, float); self.path(a, b, w); v = b - a; L = np.linalg.norm(v)
+            if L > .5: v = v / L; self.paso.add(np.array([*(a + b) / 2, v[0], v[1], L / 2, limpia / 2]), OBJETO)
 
     # ------------------------------------------------ composiciones
     def comp(self, name, base, beta, P=None, free=False, layer="Detalle", need=.5, road=.2, mirror=None, sc=1., salvo=None, marca=""):
@@ -190,6 +228,7 @@ class Site:
                     if near_: bad = len(S.hits(f, {TRONCO: (*hard, LOSA), ROCA: (EDIFICIO, CERCA, OBJETO, POSTE, TRONCO, LOSA)}.get(k, hard), None, .01)) > 0
                     if near_ and not bad and k == TRONCO: bad = len(S.hits(foot(q[0], q[1], q[2], q[3], q[4], COPA * crown(q[0]) * q[4]), (EDIFICIO,))) > 0
                     if k == ROCA and not bad: bad = low(self.edge, np.vstack([quad(f), f[None, :2]]), CELL) < .15
+                    if not bad and lay in layers: bad = self.pisa(*q[:5])
                     if not bad and k == TRONCO: S.add(f, TRONCO)
                 if bad: n += 1
                 else: out.append(q)

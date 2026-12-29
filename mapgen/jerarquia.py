@@ -248,6 +248,28 @@ def sobrantes(W, E, malos, rodeo=420.):
     return out
 
 
+def atajos(W, H, E, malos, cerca=90., rodeo=420.):
+    """Una carretera sube a una horquilla dando la vuelta y otra la ataja de brazo a brazo, monte arriba: nadie hace ese atajo, y su cuesta obliga a hundir la que sigue. Los tramos de asfalto cortos y empinados
+    que hay cerca de una rasante imposible, si por la propia horquilla se llega al mismo sitio con poco rodeo."""
+    import heapq
+    V = {}; out = []
+    for i, e in enumerate(E): V.setdefault(e["u"], []).append(i); V.setdefault(e["v"], []).append(i)
+    for i in sorted(range(len(E)), key=lambda i: E[i]["l"]):
+        e = E[i]; L = W.roads[e["r"]]; p = L.p[e["a"]:e["b"] + 1]
+        if L.kind != "asfalto" or e["fijo"] or e["q"] or e["vado"] or e["u"] == e["v"] or not 8. < e["l"] <= 70. or L.main and 0 < e["a"] and e["b"] < len(L.p) - 1: continue
+        if min(float(np.linalg.norm(p - c, axis=1).min()) for c in malos) > cerca or abs(float(np.diff(bil(H, p[[0, -1]]))[0])) < .2 * e["l"] or min(sum(j != i and j not in out for j in V[e[x]]) for x in ("u", "v")) < 2: continue
+        d = {e["u"]: 0.}; Q = [(0., e["u"])]
+        while Q:
+            l, x = heapq.heappop(Q)
+            if x == e["v"] or l > rodeo: break
+            for j in V[x]:
+                f = E[j]; y = f["v"] if f["u"] == x else f["u"]
+                if j == i or j in out or f["k"] < e["k"] or l + f["l"] >= d.get(y, 1e9): continue
+                d[y] = l + f["l"]; heapq.heappush(Q, (d[y], y))
+        if d.get(e["v"], 1e9) <= rodeo: out.append(i)
+    return out
+
+
 def aplica(W, net, E, sobra=()):
     """Lleva a la red lo decidido: parte cada vía donde cambia de clase y quita lo que sobra."""
     por = {}; subidas = []; n = 0

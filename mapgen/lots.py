@@ -9,9 +9,9 @@ import numpy as np
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 
-from . import acento
+from . import acento, umbral
 from .core import azar, bil, has, pf, resample, tangents
-from .solid import quad, apoyado, CERCA, CHOCA, CONTIENE, EDIFICIO, LOSA, OBJETO, PASO, POSTE, ROCA, TRONCO, box, foot, kind, pen, quad as corners
+from .solid import quad, apoyado, CERCA, CHOCA, CONTIENE, EDIFICIO, LOSA, OBJETO, PASO, POSTE, ROCA, SUELO, TRONCO, box, foot, kind, pen, quad as corners
 
 quad_ = corners
 
@@ -163,13 +163,16 @@ def chain(S, a, b, style, gates=(), layer="Cercados", par=2.4, patch=True):
     if D and len({d[0] for d in D}) == 1:
         d = -D[0][0] * (max(t1 for _, _, t1 in D) + th + .06 if D[0][0] < 0 else -min(t0 for _, t0, _ in D) + th + .06); f2 = f.copy(); f2[:2] += n_ * d; f2[4] = max(L / 2 - .4, .3)
         if .02 < abs(d) < 1.6 and not len(S.sol.hits(f2, (EDIFICIO, LOSA), None, .02)): a, b = a + n_ * d, b + n_ * d; f[:2] += n_ * d; S.W.log["muros_tras_la_acera"] = S.W.log.get("muros_tras_la_acera", 0) + 1
-    def block(i, half, pad, mete=0.):
+    firme = []
+    def block(i, half, pad, mete=0., toca=False):
         q = corners(S.sol.B[i]) - a; s, t = q @ v, q @ n_; I = [x for x, y in zip(s, t) if abs(y) <= half]
         for k in range(4):
             t0, t1, s0, s1 = t[k], t[(k + 1) % 4], s[k], s[(k + 1) % 4]
             for e in (-half, half):
                 if (t0 - e) * (t1 - e) < 0: I.append(s0 + (s1 - s0) * (e - t0) / (t1 - t0))
-        if I: m = min(mete, (max(I) - min(I)) / 2 - .01); bl.append((min(I) - pad + max(m, 0), max(I) + pad - max(m, 0)))
+        if I:
+            m = min(mete, (max(I) - min(I)) / 2 - .01); bl.append((min(I) - pad + max(m, 0), max(I) + pad - max(m, 0)))
+            if toca and S.sol.k[i] in (CERCA, EDIFICIO): firme.append(bl[-1])
     def sigue(i):
         """¿Es el cercado que continúa este al otro lado del mismo vértice, con un quiebro suave? Entonces los dos llegan hasta el vértice y se funden."""
         B = S.sol.B[i]
@@ -179,30 +182,51 @@ def chain(S, a, b, style, gates=(), layer="Cercados", par=2.4, patch=True):
 
     for i in S.sol.near(f, CHOCA[CERCA]):
         if sigue(i): continue
-        topa = S.sol.k[i] == CERCA and abs(S.sol.B[i][2:4] @ v) < .87 and S.sol.B[i][4] > S.sol.B[i][5]; block(i, th + (.0 if topa else .05), .0 if topa else .04, (S.sol.B[i][5] + vuelo) / max(np.sqrt(1 - (S.sol.B[i][2:4] @ v) ** 2), .3) if topa else 0.)          # en la esquina, el muro entra hasta el eje del otro
+        topa = S.sol.k[i] == CERCA and abs(S.sol.B[i][2:4] @ v) < .87 and S.sol.B[i][4] > S.sol.B[i][5]; block(i, th + (.0 if topa else max(.05, .32 * th) if S.sol.k[i] == EDIFICIO else .05), .0 if topa else .04, (S.sol.B[i][5] * (S.sol.B[i][5] < .7) + vuelo) / max(np.sqrt(1 - (S.sol.B[i][2:4] @ v) ** 2), .3) if topa else 0., True)          # en la esquina, el muro entra hasta el eje del otro
     if par:                                                    # no se levanta una segunda cerca pegada y paralela a otra
         f2 = f.copy(); f2[5] = par
         for i in S.sol.near(f2, (CERCA,)):
             B = S.sol.B[i]; d = B[2:4] if B[4] >= B[5] else np.array([-B[3], B[2]])
             if abs(d @ v) > .9 and not sigue(i): block(i, par, .02)
     x = np.arange(0, L + .01, .5); q = a + v * x[:, None]; bad = (bil(S.edge, q) < .45 + th) | (bil(W.H, q) < 1.) | (bil(W.river_d, q) < 7) | (q < 4).any(1) | (q > W.cfg.size - 4).any(1); hq = bil(W.H, q); cu = np.abs(np.gradient(nd.gaussian_filter1d(hq, 2., mode="nearest"), .5)) if len(hq) > 3 else np.zeros(len(hq)); bad |= nd.maximum_filter1d(cu, 5) > (.75 if style in OBRA else .62); bl += [(s - .3, s + .3) for s in x[bad]]; out = []
+    llena = {}
+    def cierra_(h):                                            # ¿se levantará muro en un hueco de h metros?
+        h = np.floor(float(min(h, 60.)) * 100) / 100; T = h - max(ov, 0) * 1.09 - .002
+        if h not in llena: o = _fill(ps, T, len(sho)) if T > ps.min() * .805 else None; t = T - sum(o[1]) if o else 9.; llena[h] = o is not None and (o[2] != 1. or t < .2 or style != "seto" and any(t <= q <= T for q in ps[:len(own_)]))
+        return llena[h]
+    def sujeto(s, w):
+        """Un portón se cuelga de algo: a cada lado tiene un muro, una casa u otra hoja que lo toque, o sitio de sobra para el paño que lo sujete. Que la línea se corte por un bordillo, un hoyo o una cerca paralela no lo sujeta."""
+        for e, l in ((s - w / 2, -1), (s + w / 2, 1)):
+            if any(p - .06 <= e <= q_ + .1 if l < 0 else p - .1 <= e <= q_ + .06 for p, q_ in firme): continue
+            h = e - max((q_ for p, q_ in bl if q_ <= e + 1e-6), default=e) if l < 0 else min((p for p, q_ in bl if p >= e - 1e-6), default=e) - e
+            if not cierra_(h): return False
+        return True
+    def vale(s, w):
+        """Y que al ponerlo no deje sin apoyo a la hoja que ya estaba."""
+        if not sujeto(s, w): return False
+        if not hechas: return True
+        z = (s - w / 2, s + w / 2); bl.append(z); firme.append(z); o = all(sujeto(*q) for q in hechas); bl.pop(); firme.pop(); return o
+    hechas = []; corre = [sorted(np.round(np.arange(-t, t + .01, .1), 2), key=abs) for t in (2.4, 5.)]          # la puerta de a pie puede irse más lejos: no tiene vado que la espere
     for s, w_, nombres in gates:                               # hueco de paso, con su portón si cabe: el muro llega hasta el marco
-        def libre(s): return not any(p < s + w / 2 - 1e-6 and q_ > s - w / 2 + 1e-6 for p, q_ in bl) and not (name and any(len(S.sol.hits(foot(name, *p, yaw), CHOCA[CERCA], g)) for p in hojas(s)))
-        for name in (nombres if isinstance(nombres, tuple) else (nombres,)):          # si no cabe donde se pensó, un poco más allá, con una hoja menos o con el estrecho de su familia, pero nunca medio portón
+        def libre(s): return not any(p < s + w / 2 - 1e-6 and q_ > s - w / 2 + 1e-6 for p, q_ in bl) and not (name and (any(len(S.sol.hits(foot(name, *p, yaw), CHOCA[CERCA], g)) for p in hojas(s)) or len(S.sol.hits(np.array([*(a + v * s), *v, w / 2 - .1, .95]), (EDIFICIO,))) or len(S.sol.hits(np.array([*(a + v * s), *v, w / 2 - .1, .5]), (POSTE,)))))          # ni una puerta que se abra contra una pared o contra una farola
+        for name in (nombres if isinstance(nombres, tuple) else (nombres,)):          # si no cabe donde se pensó, un poco más allá, con una hoja menos o con el estrecho de su familia, pero nunca medio portón ni uno sin de qué colgarse
             if name is None: break
             e = pf(name)["bb"]; hoja = e[3] - e[0]; hojas = lambda s: [a + v * (s + (h - (nh - 1) / 2) * hoja - (e[0] + e[3]) / 2) for h in range(nh)]; x = None
             for nh in range(max(1, int(round(w_ / hoja))), 0, -1):
-                w = nh * hoja + .04; x = next((s + d for d in (0., .4, -.4, .8, -.8, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4) if libre(s + d)), None)
+                w = nh * hoja + .04; pie = w_ < 2.5; pega_ = [d for p, q_ in firme for d in (q_ + .02 + w / 2 - s, p - .02 - w / 2 - s) if abs(d) <= (5. if pie else 3.2)]; x = next((s + d for d in sorted([*corre[pie], *pega_], key=abs) if libre(s + d) and vale(s + d, w)), None)
                 if x is not None: break
             if x is not None: s = x; break
         else: name = None
-        if name is None: nh, w = 0, w_
+        if name is None:
+            if hechas: continue                                # ya hay por dónde entrar: el muro no se abre otra vez
+            nh = 0
+            for w in sorted({w_, *(x for x in (3., 1.8, 1.3) if x < w_)}, reverse=True):          # sin portón también se entra: la abertura se corre o se estrecha, pero la casa no se queda encerrada
+                x = next((s + d for d in corre[1] if libre(s + d)), None)
+                if x is not None: s = x; break
         if not libre(s): continue
-        if name:                                               # el portón va entre muros: si a un lado no cabe ni un paño, se corre hasta tocar lo que hay o hasta dejarle sitio
-            A, B = s - w / 2 - max(q_ for p, q_ in bl if q_ <= s), min(p for p, q_ in bl if p >= s) - s - w / 2; minimo = ps.min() * .86 + max(ov, 0) * 1.09 + .01; vale = lambda x: x < .05 or x >= minimo
-            if not (vale(A) and vale(B)): s += next((d for d in sorted([d for d in (.02 - A, B - .02, minimo - A, B - minimo) if -A - 1e-6 <= d <= B + 1e-6 and vale(A + d) and vale(B - d)] , key=abs) if libre(s + d)), next((d for d in sorted((.02 - A, B - .02), key=abs) if libre(s + d)), 0.))
         if name:
             for p in hojas(s): W.add(layer, name, *p, yaw, tag=f"c{g}"); S.sol.add(foot(name, *p, yaw), CERCA, g)
+        if name: firme.append((s - w / 2, s + w / 2)); hechas.append((s, w))
         m_ = max(ov / 2 - .2, 0.) if nh else -.03               # donde las puntas del paño adelgazan, el muro entra ese poco en el marco y no queda luz a los lados
         bl.append((s - w / 2 + m_, s + w / 2 - m_)); out.append((a + v * s, w))
     bl.sort(); cur = bl[0][1]; free = []
@@ -225,7 +249,7 @@ def chain(S, a, b, style, gates=(), layer="Cercados", par=2.4, patch=True):
                 s += pone(n, q, i, s, sc, o[x_ + 1] if x_ + 1 < len(o) else None, float(dentro @ n_) * max(sc - 1, 0) * max(q[5], -q[2])); used = True
             falta = s1 - max(ov, 0) - s
             if used and not justo and falta > .25 and style != "seto":          # lo que falta no llega a una pieza: el último paño va a ras del final y se monta sobre el anterior
-                C = [i for i in range(len(own_)) if ps[i] >= falta and ps[i] <= T]; i = min(C, key=lambda i: ps[i]) if C else None
+                C = [i for i in range(len(own_)) if ps[i] >= falta and ps[i] <= T]; i = min(C, key=lambda i: (round(ps[i], 1), i != o[-1])) if C else None          # del mismo dibujo que el que tapa: dos modelos de distinto fondo se atraviesan
                 if i is not None: s = s1 - max(ov, 0) - ps[i]; s += pone(*P[i], i, s, 1., None, -MONTA)
         if patch and s1 - s > 1.9 and PARCHE.get(style) in STYLE and not used: chain(S, a + v * s, a + v * s1, PARCHE[style], (), layer, par, False)
         elif patch and .5 < s1 - s - max(ov, 0) <= 1.9 and L > 6: S.spot("Arbustos", str(r.choice(MATA)), *(a + v * (s + max(ov, 0) + s1) / 2), r.uniform(0, 360), r.uniform(.45, .7), road=.3, slope=40)          # el portillo que queda lo cierra una mata
@@ -360,6 +384,7 @@ def cose(W, lo=.12, hi=1.95):
     """Cierra las rendijas de un cercado cuando desaparece lo que lo cortaba: los dos paños se alargan hasta tocarse, entra una pieza corta del mismo tipo o, si nada encaja, crece una mata.
     La farola, la señal o el poste plantados en la misma línea del muro se apartan a un lado, y el muro sigue entero."""
     from .audit import familia
+    from .site import paralela
     C = W.items.get("Cercados", []); G = {}; n = [0, 0, 0, 0]; pasa = re.compile("[Gg]ate|Door|Pole_|pole|pillar")
     for i, q in enumerate(C):
         if q[8][:1] == "c" and q[8][1:].isdigit(): G.setdefault(q[8], []).append(i)
@@ -432,7 +457,8 @@ def cose(W, lo=.12, hi=1.95):
         k = next((k for k in (1., -1., 2., -2.) if all(abs((g_[:2] - f[:2]) @ w - k * MONTA) > .02 for g_ in L)), None)          # nunca dos caras en el mismo plano
         if k is None: return False
         c = c + d * x + w * k * MONTA; f[:2] += d * x + w * k * MONTA
-        if len(losas) and (pen(f, losas) > .005).any(): return False
+        ed = [j for j in cerca(f[:2], 14.) if K[j] == EDIFICIO]
+        if len(ed) and (pen(f, F[ed]) > .02).any() or len(losas) and (pen(f, losas) > .005).any() or paralela(f, [F[j] for j in cerca(f[:2]) if K[j] == CERCA and (O[j] is None or O[j][0] != "Cercados" or C[O[j][1]][8] != q[8])]): return False
         C.append((q[0], float(c[0]), float(c[1]), q[3], q[4], float(y - bil(W.H, c[None])[0]), *q[6:])); cam.append(f); de.append(q[8]); return True
 
     def rehace(c, v, m, g):
@@ -508,7 +534,7 @@ def cose(W, lo=.12, hi=1.95):
     if matas:
         mt = [q[1:3] for q in W.items.get("Arbustos", [])]; mt = cKDTree(np.array(mt, float)) if mt else None
         for j, p in enumerate(matas):
-            if mt is None or mt.query(p)[0] > .9: W.add("Arbustos", MATA[j % len(MATA)], *p, (j * 137.5) % 360, .55 + .1 * (j % 3))
+            if mt is None or mt.query(p)[0] > .9: W.add("Arbustos", MATA[j % len(MATA)], *p, (j * 137.5) % 360, .55 + .1 * (j % 3), tag="cierre")          # es parte de la cerca, no una mata que haya crecido ahí
     if cam and yerba:                                          # la hierba que quedaba en la rendija
         cam = np.array(cam); fuera = {}
         for l, i in yerba:
@@ -531,11 +557,30 @@ def cegados(W, X=None, luz=.42):
     return o
 
 
+def siega(W, F, tol=.01):
+    """Lo que se pone o se corre cuando el campo ya está plantado no aplasta matas: se arrancan las que quedan debajo."""
+    if not len(F): return 0
+    F = np.asarray(F, float).reshape(-1, 6); t = cKDTree(F[:, :2]); m = float(np.hypot(F[:, 4], F[:, 5]).max()) + 1.5; n = 0; blando = {}
+    for l, Q in W.items.items():
+        if l == "Marcas" or not Q: continue
+        for q in Q:
+            if q[0] not in blando: blando[q[0]] = kind(q[0]) == SUELO
+        I = [i for i, q in enumerate(Q) if blando[q[0]] and q[8] != "sobre"]
+        if not I: continue
+        d = t.query(np.array([Q[i][1:3] for i in I], float))[0]; fuera = set()
+        for i in (I[k] for k in np.nonzero(d < m)[0]):
+            f = foot(*Q[i][:5])[:6]; J = t.query_ball_point(f[:2], m)
+            if (pen(f, F[J]) > tol).any(): fuera.add(i)
+        if fuera: W.items[l] = [q for i, q in enumerate(Q) if i not in fuera]; n += len(fuera)
+    return n
+
+
 def umbrales(W):
     """Por la entrada de cada casa se pasa: lo que se plantó delante se corre a un lado y, si no tiene sitio, se va."""
     from .audit import table
     X = table(W); R, K, Y, N, T, L = X; C = cegados(W, X)
-    if not C: W.log["umbrales"] = [0, 0]; return
+    corridos = [foot(q[0], *q[1:5])[:6] for q in W.items.get("Militar", ()) if q[8].endswith(":poste")]          # el poste de una alambrada tampoco se clava encima de una mata
+    if not C: siega(W, corridos); W.log["umbrales"] = [0, 0]; return
     I = [("casa", i) for i in range(len(W.buildings))] + [("puente", i) for i in range(len(W.bridges))] + [(l, i) for l, Q in W.items.items() if l != "Marcas" for i in range(len(Q))]; duro = np.nonzero(np.isin(K, [EDIFICIO, CERCA, OBJETO, POSTE, TRONCO, ROCA]) & (T != "sobre"))[0]; t = cKDTree(R[duro, :2]); n = [0, 0]; fuera = {}; ya = set()
     for u, p, d, w, j in C:
         l, i = I[j]
@@ -547,10 +592,10 @@ def umbrales(W):
             for l_, Q in W.items.items():                      # con lo que lleve encima
                 for k, z in enumerate(Q):
                     if (l_ == l and k == i) or (z[8] == "sobre" and np.hypot(z[1] - c[0], z[2] - c[1]) < max(m, .6)): v = np.array(z[1:3]) + (c2 - c); Q[k] = (z[0], float(v[0]), float(v[1]), *z[3:])
-            R[j, :2] = c2; n[0] += 1; ok = True; break
+            R[j, :2] = c2; n[0] += 1; ok = True; corridos.append(R[j, :6].copy()); break
         if not ok: fuera.setdefault(l, set()).add(i); n[1] += 1
     for l, F in fuera.items(): W.items[l] = [q for i, q in enumerate(W.items[l]) if i not in F]
-    W.log["umbrales"] = n
+    siega(W, corridos); W.log["umbrales"] = n
 
 
 def sueltos(W, corto=26., t=10.):
@@ -586,6 +631,19 @@ def hueco(W, Q, R=None, m=.85, tierra=False):
 NATURAL = ("Rocas", "Restos"); OBJETOS = ("Detalle", "Monte", "Labranza", "Militar", "Parque", "Calle", "Cultivos", "Costa", "Infraestructura", "Señales")
 
 
+def _acuna(W, P, fuera, tope=.12):
+    """Un tronco largo atravesado sobre un hoyo toca en las puntas y vuela en medio: se gira hasta que descansa entero. El que no encuentra postura se quita."""
+    from .monte import acuesta
+    I = [i for i, q in enumerate(P) if i not in fuera and q[8] == "" and (b := pf(q[0]).get("bb")) and max(b[3] - b[0], b[5] - b[2]) * q[4] > 2.5]
+    if not I: return set()
+    X = np.array([P[i][1:3] for i in I], float); vuela = np.array([P[i][5] + pf(P[i][0])["bb"][1] * P[i][4] for i in I]); no = set()
+    for k in np.nonzero(vuela > tope)[0]:
+        i = I[k]; q = P[i]; o = acuesta(W.site, q[0], q[1:3], q[3], q[4], (0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90)) if (X[k] > 16).all() and (X[k] < W.cfg.size - 16).all() else None
+        if o is None or bil(W.site.edge, X[k][None])[0] < 2.: no.add(i)
+        else: P[i] = (*q[:3], float(o[0]) % 360, q[4], o[3], o[1], o[2], q[8])
+    return no
+
+
 def asienta(W):
     """Nada flota en una ladera: rocas y troncos se tumban con la pendiente y se hincan; los objetos sueltos se inclinan lo justo y los postes se clavan más."""
     log = {}
@@ -601,6 +659,7 @@ def asienta(W):
             T = [(k, q) for k in W.items for q in W.items[k] if q[8] == "sobre"]; tt = cKDTree(np.array([q[1:3] for _, q in T], float)) if T else None; c = np.nonzero(mueve)[0]; carga = [k for k in c if tt is not None and tt.query(R[k, :2])[0] < max(np.abs(B[k, [0, 2, 3, 5]]).max() * R[k, 3], .3)]; N[carga] = R[carga]; mueve[carga] = False
         else: fuera = {I[k] for k in np.nonzero(mueve & (baja > np.where(risco, .55, .72) * alto))[0]}          # habría que enterrarla casi entera: ahí no hay roca
         for k in np.nonzero(mueve)[0]: q = P[I[k]]; P[I[k]] = (*q[:5], float(N[k, 4]), float(N[k, 5]), float(N[k, 6]), q[8])
+        if l == "Restos": fuera |= _acuna(W, P, fuera)
         if fuera: W.items[l] = [q for i, q in enumerate(P) if i not in fuera]
         if mueve.any(): log[l] = [int(mueve.sum()), len(fuera)]
     W.log["asentadas"] = log
@@ -663,6 +722,7 @@ def follow(S, q, names, layer="Cercados", pitch=None, top=None, road=.15, up=Non
             o = S.sol.near(f, (k,)); o = o[S.sol.g[o] == g]
             hol = 1.35 * np.arccos(np.clip(np.abs(S.sol.B[o][:, 2:4] @ f[2:4]).min(), 0, 1)) if len(o) and "Retaining" in nm else 0.          # un muro de contención se cierra por la cara vista y se monta por detrás, enterrado
             if len(o) and pen(f, S.sol.B[o]).max() > max((bb[3] - bb[0]) - l, 0) + .015 + min(hol, .3): s += .06; continue
+        if layer == "Contención" and base is None and k == CERCA and S.doble(f, g): s += .5; continue          # un bancal no levanta un segundo muro pegado al que ya hay
         if (road is None or bil(S.edge, C_).min() > road) and (C_ > 4).all() and (C_ < W.cfg.size - 4).all() and not (base is None and "Retaining" in nm and _en_acera(W, f)) and (dry is None or bil(W.H, C_).min() > dry) and not len(S.sol.hits(f, CHOCA[k] if base is None else (EDIFICIO,) if sigue and "Retaining" in nm else (EDIFICIO, OBJETO, POSTE, TRONCO), g)):
             if base is not None and sigue:                     # la pieza toma la pendiente de lo que lleva encima o debajo
                 o_ = at(s); w_ = at(s + l) - o_; w_ = w_ / max(np.linalg.norm(w_), 1e-6); g_ = (base(s + l) - base(s)) / l; W.add(layer, nm, *p, yaw, 1., dy=float(base(s) + g_ * ((p - o_) @ w_) - bil(W.H, p)[0]), roll=float(-np.degrees(np.arctan(g_ * np.sign(v @ w_)))), tag="sobre"); S.sol.add(f, k, g); n += 1; out.append(s + l / 2); s += l; continue
@@ -683,9 +743,37 @@ def _fondo(S, P, a, b, s, w):
     return min([float(d) for q in (-.45, 0, .45) for d in t if any(cv2.pointPolygonTest(K, tuple(float(x) for x in c + u * w * q + v * d), False) >= 0 for K in B)], default=7.)
 
 
-def _con_fondo(S, P, a, b, G, chica):
+def _miran(u, a, b, lejos=12.):
+    """Puertas de la casa y de sus anexos que dan a la linde ab: [(metros hasta ella, a qué altura de la linde, clase, medio ancho)], de la más cercana a la más lejana."""
+    L = np.linalg.norm(b - a); v = (b - a) / L; n = np.array([-v[1], v[0]]); n = n if (a - u["P"].mean(0)) @ n > 0 else -n; o = []
+    for x in u["builds"]:
+        for c, p, d, w, y, e in umbral.salidas(x):
+            m, s = float((a - p) @ n), float((p - a) @ v)
+            if d @ n > .8 and 0 < m < lejos and .6 < s < L - .6: o.append((m - e, s, c if y < .15 or c == "puerta" else "puerta", w))
+    return sorted(o)
+
+
+def _enfrenta(u, a, b, G, chica, grande, r):
+    """El portón de la cerca, delante del garaje; la cancela, delante de la puerta de casa: siempre si están a cuatro pasos, y casi siempre si hay jardín por medio. Devuelve (los que ya tienen su sitio, los demás)."""
+    L = np.linalg.norm(b - a); D = _miran(u, a, b); ya = []; coche = [q for q in G if q[1] > 2.5]; pie = [q for q in G if q[1] <= 2.5]; cabe = lambda s, w: all(abs(s - q[0]) >= (w + q[1]) / 2 + .15 for q in ya)
+    for m, s, c, w in [q for q in D if q[2] == "portón" and q[0] < 9.]:
+        g = max(4.4, 2 * w + .3)
+        if L < g + 1. or any(q[1] > 2.5 for q in ya): continue
+        if not coche and m > 4.5 and r.random() < .4: continue          # el que no tiene coche no abre un portón para él
+        ya.append((float(np.clip(s, g / 2 + .5, L - g / 2 - .5)), g, grande)); coche = []
+    for m, s, c, w in [q for q in D if q[2] == "puerta"]:
+        if any(abs(s - q[0]) < q[1] / 2 - .5 for q in ya): continue          # por el portón ya se llega a ella
+        if m > 2.6 and (not pie or r.random() < .25 or any(q[1] <= 2.5 for q in ya)): continue
+        x = float(np.clip(s, 1.4, L - 1.4)) if L > 2.8 else L / 2; k = next((q for q in ya if abs(x - q[0]) < (1.8 + q[1]) / 2 + .15), None)
+        if k: x = k[0] + (np.sign(s - k[0]) or 1.) * ((1.8 + k[1]) / 2 + .15)
+        if abs(x - s) > max(w, .8) + .3 or not .9 < x < L - .9 or not cabe(x, 1.8): continue
+        ya.append((float(x), 1.8, chica)); pie = pie[1:]
+    return ya, [q for q in coche + pie if cabe(q[0], q[1] + 1.1)]
+
+
+def _con_fondo(S, P, a, b, G, chica, ya=()):
     """Un portón de coches que da a una pared no sirve de entrada: se corre por la fachada hasta donde haya patio detrás; si no lo hay en ningún sitio, queda en puerta de a pie."""
-    L = np.linalg.norm(b - a); out = []
+    L = np.linalg.norm(b - a); out = list(ya)
     for s, w, n in G:
         pide = 3.8 if w > 2.5 else 1.3; libre = lambda x, w_: all(abs(x - q[0]) > (w_ + q[1]) / 2 + .7 for q in out)
         if _fondo(S, P, a, b, s, w) < pide or not libre(s, w):
@@ -705,7 +793,10 @@ def portones(S, units):
         r = S.dado("portón", u["c"]); u["puertas"] = []; u["huecos"] = {}; u["principal"] = -1; P, E = u["P"], u["E"]
         if len(P) < 3 or u.get("abierto") or u.get("mal"): continue
         cand = [(np.linalg.norm(P[(k + 1) % len(P)] - P[k]), k) for k, e in enumerate(E) if e[0] in ("vía", "frente")]; k = u["principal"] = max((c for c in cand if c[0] > 5), default=(0, -1), key=lambda t: t[0] * (1.6 if E[t[1]][0] == "vía" and E[t[1]][1] == u.get("via") else 1))[1]
-        if k < 0: continue
+        if k < 0:                                              # casa de fondo, sin calle delante: se entra andando por el lado que da al campo
+            lado = [(e[0] == "libre", np.linalg.norm(P[(j + 1) % len(P)] - P[j]), j) for j, e in enumerate(E) if e[0] in ("libre", "fondo") and np.linalg.norm(P[(j + 1) % len(P)] - P[j]) > 5]; u["interior"] = not lado
+            if lado: _, L, j = max(lado); st = acento.cerca(S, u, u["fondo"] if E[j][0] == "fondo" else u["lado"]); u["huecos"][j] = [(L / 2, 1.8, entrada(S.W, st, u["c"])[1])] if st else []
+            continue
         a, b = P[k], P[(k + 1) % len(P)]; L = np.linalg.norm(b - a); st = acento.cerca(S, u, u["frente"]); ent = entrada(S.W, st, u["c"]); G = []
         if u.get("entrada") is not None and st: gw = u.get("paso", 0) or 4.4; G = [(float(np.clip((u["entrada"] - a) @ (b - a) / L, gw / 2 + .5, max(L - gw / 2 - .5, gw / 2 + .5))), gw, ent[0])]
         elif st is None: G = [(L / 2, 3., None)]
@@ -713,7 +804,11 @@ def portones(S, units):
             gw = u.get("paso", 0) or (4.4 if L > 11 and r.random() < .75 else 0); s = L / 2 if u.get("centro") else L * (r.uniform(.12, .3) if r.random() < .5 else r.uniform(.7, .88)); s = float(np.clip(s, gw / 2 + .5, L - gw / 2 - .5)) if L > gw + 1 else L / 2
             if gw: G.append((s, gw, ent[0]))
             if (L > gw + 7 or not gw) and not u.get("centro"): q = L * .5 if abs(s - L * .5) > gw / 2 + 1.6 else (L * .22 if s > L / 2 else L * .78); G.append((q, 1.8, ent[1]))
-        if st is not None and u.get("entrada") is None: G = _con_fondo(S, P, a, b, G, ent[1])
+        if st is not None and u.get("entrada") is None: ya, G = _enfrenta(u, a, b, G, ent[1], ent[0], r); G = _con_fondo(S, P, a, b, G, ent[1], ya)
+        for j, e in enumerate(E):                              # en la esquina, la puerta que da a la otra calle también tiene su cancela
+            if j == k or e[0] not in ("vía", "frente"): continue
+            p, q = P[j], P[(j + 1) % len(P)]; st_ = acento.cerca(S, u, u["frente"]) if np.linalg.norm(q - p) > 4 else None; H = [t for t in _miran(u, p, q, 6.) if t[0] < (6. if t[2] == "portón" else 2.6)] if st_ is not None else []
+            if H: ent_ = entrada(S.W, st_, u["c"]); u["huecos"][j] = _enfrenta(u, p, q, [], ent_[1], ent_[0], r)[0]
         u["huecos"][k] = G; u["puertas"] = [(a + (b - a) * s_ / L, w, "Brick" in str(n)) for s_, w, n in G]
 
 
@@ -732,15 +827,23 @@ def trace(S, units, shared=None):
             else: m.append([p, q])
         st = next((acento.cerca(S, x, x["lado"]) for x in (units[i], units[j]) if x["lado"]), None)
         S.dado("linde", a)
-        for p, q in m: chain(S, a + v * p, a + v * q, st)
+        dentro = [x for x in (units[i], units[j]) if x.get("interior") and not x["pasos"]]          # rodeada de vecinos por todas partes: tiene paso por el patio de uno de ellos
+        for p, q in sorted(m, key=lambda t: t[0] - t[1]):
+            o = chain(S, a + v * p, a + v * q, st, [((q - p) / 2, 1.8, entrada(S.W, st, dentro[0]["c"])[1])] if dentro and st and q - p > 5 else ()); [x["pasos"].append((*z, v)) for x in dentro for z in o]; dentro = [] if o else dentro
     for u in units:
         P, E = u["P"], u["E"]
         if len(P) < 3 or u.get("abierto") or u.get("mal"): continue
         main = u["principal"]; S.dado("cerca", u["c"])
-        for k, e in enumerate(E):
+        for k, e in sorted(enumerate(E), key=lambda t: t[0] == main):          # la fachada, la última: su portón ya encuentra en pie los muros de los que se cuelga
             if e[0] == "vecino": continue
             a, b = P[k], P[(k + 1) % len(P)]; L = np.linalg.norm(b - a); st = u["frente"] if e[0] in ("vía", "frente") else u["fondo"] if e[0] == "fondo" else u["lado"]
             if k == main and u.get("frente") is None: u["pasos"].append(((a + b) / 2, 3., (b - a) / L)); continue
             if st is None: continue
             st = acento.cerca(S, u, st); G = u["huecos"].get(k, [])
             for p, w in chain(S, a, b, st, G): u["pasos"].append((p, w, (b - a) / L))
+    for u in units:                                            # a la casa sin cerca se entra por donde nadie más ha puesto la suya
+        k = u.get("principal", -1); P = u["P"]
+        if k < 0 or len(P) < 3 or u.get("frente") is not None or len(u["pasos"]) != 1: continue
+        a, b = P[k], P[(k + 1) % len(P)]; L = np.linalg.norm(b - a); v = (b - a) / L; p, w, d = u["pasos"][0]; s0 = float((p - a) @ v)
+        for s in sorted(np.arange(min(w / 2, L / 2), max(L - w / 2, L / 2) + .01, .5), key=lambda s: abs(s - s0)):
+            if not len(S.sol.hits(np.array([*(a + v * s), *v, w / 2 + .1, .5]), (EDIFICIO, CERCA, POSTE))): u["pasos"] = [(a + v * s, w, d)]; break

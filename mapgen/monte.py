@@ -9,6 +9,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from .core import has, near, noise, rng, smooth01
+from .solid import box
 
 EDAD = ("repoblado", "latizal", "maduro", "viejo"); CORTE = (.17, .40, .73)
 DENSIDAD = {"grande": (.14, 1.2, 1., .62), "joven": (2.3, .9, .85, .7), "arbusto": (.55, .5, 1.05, 1.5), "resto": (.4, .6, 1., 2.2), "roca": (1., 1., 1., 1.2)}
@@ -34,10 +35,20 @@ def tallas(q, ed, r):
 
 
 def tumba(S, n, p, y, sc, capa="Restos"):
-    """Un tronco en el suelo, acostado sobre la pendiente que tiene debajo."""
-    if (np.asarray(p) < 16).any() or (np.asarray(p) > S.W.cfg.size - 16).any(): return
-    a, b, dy = S.seat(n, *p, y, sc)
-    if max(abs(a), abs(b)) < 26: S.W.add(capa, n, *p, y, sc, dy=dy - .06, pitch=a, roll=b, tr=False)
+    """Un tronco en el suelo, acostado sobre la pendiente que tiene debajo. Si queda como un puente sobre una hondonada gira hasta apoyarse; si no hay postura buena, ahí no cae."""
+    if (np.asarray(p) < 16).any() or (np.asarray(p) > S.W.cfg.size - 16).any(): return False
+    q = acuesta(S, n, p, y, sc, (0, 8, -8, 16, -16, 24, -24, 34, -34))
+    if q is None: return False
+    S.W.add(capa, n, *p, q[0], sc, dy=q[3], pitch=q[1], roll=q[2], tr=False); return True
+
+
+def acuesta(S, n, p, y, sc, giros, tope=.1):
+    """Rumbo, cabeceo, balanceo y cota con los que un tronco descansa en el suelo a todo lo largo, probando los giros por orden. None si en todos queda en vilo."""
+    b1 = box(n)[1] * sc
+    for g in giros:
+        a, b, dy = S.seat(n, *p, y + g, sc)
+        if max(abs(a), abs(b)) < 26 and dy - .06 + b1 < tope: return y + g, a, b, dy - .06
+    return None
 
 
 def viste(W, st, ed, c):
@@ -61,7 +72,8 @@ def viste(W, st, ed, c):
         if not k or i in cambia: continue
         nm = str(r.choice(k)); y = viento + r.normal(0, 24) + (180 if r.random() < .1 else 0); p = P[i]; from_ = _tendido(nm, p, y); J = [j for j in t.query_ball_point(from_[0], from_[2] + 1.) if j not in cambia and abs((P[j] - from_[0]) @ from_[1]) < from_[2] + .5 and abs((P[j] - from_[0]) @ np.array([-from_[1][1], from_[1][0]])) < 1.5]
         if near(W.road_d, from_[0][None])[0] < near(W.road_w, from_[0][None])[0] + from_[2] + 2 or near(W.keep_d, from_[0][None])[0] < from_[2] + 5: continue
-        fuera[J] = True; fuera[i] = True; tumba(S, nm, p, y, float(r.uniform(.85, 1.1))); n["caídos"] += 1; V.append((from_[0], from_[2]))
+        if not tumba(S, nm, p, y, float(r.uniform(.85, 1.1))): continue
+        fuera[J] = True; fuera[i] = True; n["caídos"] += 1; V.append((from_[0], from_[2]))
         if RAICES and from_[2] > 3.5 and r.random() < .6: z = from_[0] - from_[1] * (from_[2] + .4); tumba(S, str(r.choice(RAICES)), z, y + r.uniform(-30, 30), float(r.uniform(.7, 1.)))
         rt = RETOÑO.get(sp[i]) or []
         for _ in range(int(r.poisson(7)) if rt else 0):          # el claro se repuebla solo

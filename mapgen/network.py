@@ -777,7 +777,7 @@ def firmes(W, net, vueltas=3):
     for _ in range(vueltas):
         F = malas(); B = [np.array(f[3:5], float) for f in F if f[0] in ("rampa impracticable", "quiebro en la calzada", "zanja o dique")]
         if not B: break
-        E = jerarquia.grafo(W); jerarquia._destinos(W, E); s = jerarquia.sobrantes(W, E, B)
+        E = jerarquia.grafo(W); jerarquia._destinos(W, E); s = jerarquia.sobrantes(W, E, B) or jerarquia.atajos(W, H0, E, B)
         if s: W.H = H0.copy(); jerarquia.aplica(W, net, E, set(s)); n += len(s); H0 = W.H.copy(); rodadura(W, net); continue
         mejor = None; hay = len(F)
         for L, q in [c for b in B[:3] for c in desliza(W, net, b)]:

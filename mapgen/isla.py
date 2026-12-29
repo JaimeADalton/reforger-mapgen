@@ -108,12 +108,12 @@ def ocupa(W, isla, r, bando, partido=False):
     n = len(P1); mid = (P1 + np.roll(P1, -1, 0)) / 2; v = np.roll(P1, -1, 0) - P1; ll = np.linalg.norm(v, axis=1); nn = np.c_[v[:, 1], -v[:, 0]] / ll[:, None]; s3 = S.dentro(P3)[0] if P3 is not None else np.full(H.shape, 99.); dm = np.minimum.reduce([s1, s2, s3]); best = None
     pisa = np.any([(s < ANCHO + 9.) & (H > y_ + T_.REALCE - 1.6) for s, y_ in ((s1, y1), (s2, y2), (s3, y3)) if y_ is not None], 0)          # un camino más alto que la ronda no pasa pegado a ella: se saltaría el pretil
     for t in D[:2]:
-        e, u = t[1], t[2]; atras = e - u * 11.
+        e, u = t[1], t[2]; atras = e - u * 11.; dx_, dz_ = S.X - e[0] - u[0], S.Z - e[1] - u[1]; lx_, lz_ = np.abs(dx_ * u[1] - dz_ * u[0]), dx_ * u[0] + dz_ * u[1]; cava = (lx_ < 52.) & (lz_ > -1.5) | (lx_ < 25.) & (lz_ > -10.8)          # la orilla que se lleva la dársena y la explanada, que es llana: se sale por detrás
         for i in sorted(range(n), key=lambda i: np.linalg.norm(mid[i] + nn[i] * 14 - atras))[:6]:
             sale = mid[i] + nn[i] * (ANCHO + 9.); dh = abs(S.at(sale)[0] - y1)
             if ll[i] < 15. or dh > 6.5 or S.at(sale, dt)[0] < 7. or min(S.at(mid[i] + nn[i] * d, np.minimum(s2, s3))[0] for d in (6., 12., 18., 24.)) < ANCHO + 4.: continue
-            veto = ((dm < ANCHO + 3.4) | pisa) & (np.hypot(S.X - sale[0], S.Z - sale[1]) > 9.); q = ruta(S, H, atras, sale, veto, dt)
-            if q is None: continue
+            veto = ((dm < ANCHO + 3.4) | pisa | cava) & (np.hypot(S.X - sale[0], S.Z - sale[1]) > 9.); q = ruta(S, H, atras, sale, veto, dt)
+            if q is None or pide(q[0], BAJO, y1, 27.) > RAMPA: continue          # sin sitio para subir rodando, ese portón no vale
             s = q[1] + 26. * dh + 45. * t[0] + 5. * max(26. - ll[i], 0.) + 6. * max((y1 - BAJO) / .13 - resample(q[0], 2.).shape[0] * 2., 0.)
             if best is None or s < best[0]: best = (s, i, e, u, q[0], sale)
     if best is None: no("sin subida"); return None
@@ -123,28 +123,33 @@ def ocupa(W, isla, r, bando, partido=False):
     if area_(P) < 2300: no("planta corta"); return None
     F = bases.elige(r, "fob", bando, "muralla", area_(P), n=3, oficio="artillería", programa="isla", forma=(P, ()))
     if F is None: no("sin proyecto"); return None
-    O = F["obra"]; O.llano = True; solar(O, P, r); F.update(contorno=P, zona=P, pav=[], líneas=[], números=[], guia=[], tipo_isla=1, alto=y1); V = [T_.muralla(M.mun(P), y1, "patio")]; V[0]["abre"].append((M.mun([0., 0.]), M.R @ np.array([0., -1.]), U)); ramales = []; tronco = resample(Q, 2.)
+    O = F["obra"]; O.llano = True; solar(O, P, r); F.update(contorno=P, zona=P, pav=[], líneas=[], números=[], guia=[], tipo_isla=1, alto=y1); V = [T_.muralla(M.mun(P), y1, "patio")]; V[0]["abre"].append((M.mun([0., 0.]), M.R @ np.array([0., -1.]), U)); ramales = []; tronco = resample(Q, 2.); red = [(tronco, _alzado(S, tronco, BAJO, y1))]          # lo ya trazado, con la cota que llevará
 
     def anejo(nombre, P_, y_, programa, cose):
         """Un recinto menor en su propio nivel. Si va cosido al patio no tiene portón: se entra por la ronda. Si no, mira al vial y, si no pasa por delante, se le lleva un ramal."""
-        u3 = 6.2; mi = (P_ + np.roll(P_, -1, 0)) / 2; vv = np.roll(P_, -1, 0) - P_; l3 = np.linalg.norm(vv, axis=1); n3 = np.c_[vv[:, 1], -vv[:, 0]] / l3[:, None]; via = cKDTree(tronco); s0 = S.dentro(V[0]["P"])[0]
+        u3 = 6.2; mi = (P_ + np.roll(P_, -1, 0)) / 2; vv = np.roll(P_, -1, 0) - P_; l3 = np.linalg.norm(vv, axis=1); n3 = np.c_[vv[:, 1], -vv[:, 0]] / l3[:, None]; via = cKDTree(np.vstack([q_ for q_, _ in red])); cota = np.concatenate([h_ for _, h_ in red]); s0 = S.dentro(V[0]["P"])[0]
         for j in sorted((j for j in range(len(P_)) if l3[j] > (9. if cose else 12.)), key=lambda j: float(S.at(mi[j] + n3[j] * 9., s0)[0]) - .1 * l3[j] if cose else float(via.query(mi[j] + n3[j] * 13.)[0]) + 7. * abs(float(S.at(mi[j] + n3[j] * 13.)[0]) - y_) - .6 * l3[j])[:4]:
             p3, a3, g3, _ = planta(P_, j, u3, (), 4.)
             if area_(p3) < 330: no(nombre + ": corto"); continue
             m3 = T_.Marco(a3, g3); v3 = T_.muralla(m3.mun(p3), y_, nombre); tr = None; borde = resample(np.vstack([v3["E"], v3["E"][:1]]), 2.)
             if any(float(S.at(borde, S.dentro(w["E"])[0]).min()) < -1.6 or float(S.at(resample(np.vstack([w["E"], w["E"][:1]]), 2.), S.dentro(v3["E"])[0]).min()) < -1.6 for w in V): no(nombre + ": se cruza"); continue          # dos murallas se pueden tocar, no atravesarse
             if not cose:
-                sal = m3.mun([0., -ANCHO - 10.]); d3, k_ = via.query(sal); junto = np.any([(d_ < 3.2) | (d_ < 9.) & (H > w["c"] - 1.6) for w in (*V, v3) for d_ in [S.dentro(w["E"])[0]]], 0); junto &= (np.hypot(S.X - sal[0], S.Z - sal[1]) > 7.) & (np.hypot(S.X - via.data[k_][0], S.Z - via.data[k_][1]) > 9.); t = ruta(S, H, via.data[k_], sal, junto, dt, .26) if d3 > 9. else None
+                sal = m3.mun([0., -ANCHO - 10.]); d_ = np.linalg.norm(via.data - sal, axis=1); d_ = np.where(1.1 * np.abs(cota - y_) <= RAMPA * np.maximum(d_ - 4., 0.), d_, 1e9); k_ = int(d_.argmin()); d3 = float(d_[k_])          # nace del punto más cercano desde el que se puede llegar rodando
+                if d3 > 1e8: no(nombre + ": sin rampa"); continue
+                junto = np.any([(d_ < 3.2) | (d_ < 9.) & (H > w["c"] - 1.6) for w in (*V, v3) for d_ in [S.dentro(w["E"])[0]]], 0); junto &= (np.hypot(S.X - sal[0], S.Z - sal[1]) > 7.) & (np.hypot(S.X - via.data[k_][0], S.Z - via.data[k_][1]) > 9.); t = ruta(S, H, via.data[k_], sal, junto, dt, .26) if d3 > 9. else None
                 if t is None and d3 > 9.: no(nombre + ": sin ramal"); continue
-                tr = np.vstack([t[0][:-1] if t is not None else via.data[k_][None], sal[None], m3.mun([0., -ANCHO - 1.])[None]])
+                t_ = resample(np.vstack([t[0][:-1] if t is not None else via.data[k_][None], sal[None]]), 2.); i_ = np.nonzero(via.query(t_)[0] < 6.4)[0]          # mientras va pegado a lo ya trazado, es el mismo camino: se separa donde de verdad se va
+                if len(i_) and i_[-1] < len(t_) - 1: k_ = int(via.query(t_[i_[-1]])[1]); t_ = np.vstack([via.data[k_][None], t_[i_[-1] + 1:]])
+                if pide(t_, float(cota[k_]), y_, 9.) > RAMPA: no(nombre + ": ramal pino"); continue
+                tr = np.vstack([t_, m3.mun([0., -ANCHO - 1.])[None]])
             sk = np.linspace(0, 1, len(tronco)); sobre = [(tronco, np.clip(S.at(tronco, H), y1 - .15 * (1 - sk) * len(tronco) * 2., np.minimum(BAJO + .15 * sk * len(tronco) * 2., y1 + .15 * (1 - sk) * len(tronco) * 2.)))]
-            if tr is not None: t_ = resample(tr, 2.); st = np.linspace(0, 1, len(t_)); y0_ = float(sobre[0][1][k_]); sobre.append((t_, np.clip(S.at(t_, H), np.maximum(y0_ - .16 * st * len(t_) * 2., y_ - .16 * (1 - st) * len(t_) * 2.), np.minimum(y0_ + .16 * st * len(t_) * 2., y_ + .16 * (1 - st) * len(t_) * 2.))))
+            if tr is not None: t_ = resample(tr, 2.); st = np.linspace(0, 1, len(t_)); y0_ = float(cota[k_]); sobre.append((t_, np.clip(S.at(t_, H), np.maximum(y0_ - .16 * st * len(t_) * 2., y_ - .16 * (1 - st) * len(t_) * 2.), np.minimum(y0_ + .16 * st * len(t_) * 2., y_ + .16 * (1 - st) * len(t_) * 2.))))
             if any(((S.at(t_, S.dentro(w["E"])[0]) < 7.) & (h_ > w["c"] - .7)).any() for w in (*V, v3) for t_, h_ in sobre): no(nombre + ": camino por encima"); continue
             f3 = bases.elige(r, "cop", bando, "muralla", area_(p3), n=2, oficio="guarnición", programa=programa, forma=(p3, (), "cerrada" if cose else "portón", u3))
             if f3 is None or not cose and not bases.limpia(f3, 3.): no(nombre + ": sin proyecto"); continue
             nor = m3.R @ np.array([0., -1.])
             if cose: v3["sube"].append((m3.mun([0., 0.]) + nor * (ANCHO - T_.CORONA), 2.3)); v3["mira"] = nor
-            else: v3["abre"].append((m3.mun([0., 0.]), nor, u3)); ramales.append((tr, y_))
+            else: v3["abre"].append((m3.mun([0., 0.]), nor, u3)); ramales.append((tr, y_)); t_ = resample(tr, 2.); red.append((t_, _alzado(S, t_, y0_, y_, .16)))
             V.append(v3); F[nombre] = {"F": f3, "a": a3 - a, "c": M.loc(g3), "mundo": m3.mun(p3), "P": v3["P"]}; return
     no(f"niveles: {'alto ' if P2 is not None else ''}{'cosido ' if cosida else ''}{'bajo' if P3 is not None else ''}")
     if P2 is not None: anejo("ciudadela", P2, y2, "ciudadela", cosida)
@@ -155,9 +160,11 @@ def ocupa(W, isla, r, bando, partido=False):
     ll_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; Q = np.vstack([c - u * 7., c - u * 11., Q[(ll_ > 7.) & (ll_ < ll_[-1] - 8.)], M.mun([0., -ANCHO - 9.]), M.mun([0., -ANCHO - 1.])]); q = resample(Q, 2.); q = np.c_[nd.gaussian_filter1d(q[:, 0], 3., mode="nearest"), nd.gaussian_filter1d(q[:, 1], 3., mode="nearest")]; q[0], q[-1] = Q[0], Q[-1]; q = resample(q, 2.); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; hn = nd.gaussian_filter1d(S.at(q), 6., mode="nearest"); y = perfil(s, hn, BAJO, y1); T_.vial(S, q, y); F["vial_isla"] = M.loc(q); F["rampa_máx"] = float(np.abs(np.diff(y) / np.maximum(np.diff(s), .1)).max()); F["camino"] = np.vstack([[[0., 0.]], F["vial_isla"][::-1][::3][:16]])
     F["ramales"] = []; qs, ys = [q], [y]
     for R_, y_ in ramales:
-        t = resample(R_, 2.); t = np.c_[nd.gaussian_filter1d(t[:, 0], 3.2, mode="nearest"), nd.gaussian_filter1d(t[:, 1], 3.2, mode="nearest")]; t[-1] = R_[-1]; k_ = np.linalg.norm(q - R_[0], axis=1).argmin(); t[0] = q[k_]; sr = np.r_[0, np.cumsum(np.linalg.norm(np.diff(t, axis=0), axis=1))]; yr = perfil(sr, nd.gaussian_filter1d(S.at(t), 4., mode="nearest"), float(y[k_]), y_, .16); T_.vial(S, t, yr, 4.4); F["ramales"].append(M.loc(t)); qs.append(t); ys.append(yr)
+        t = resample(R_, 2.); t = np.c_[nd.gaussian_filter1d(t[:, 0], 3.2, mode="nearest"), nd.gaussian_filter1d(t[:, 1], 3.2, mode="nearest")]; t[-1] = R_[-1]; ya_ = np.vstack(qs); k_ = np.linalg.norm(ya_ - R_[0], axis=1).argmin(); t[0] = ya_[k_]; sr = np.r_[0, np.cumsum(np.linalg.norm(np.diff(t, axis=0), axis=1))]; yr = perfil(sr, nd.gaussian_filter1d(S.at(t), 4., mode="nearest"), float(np.concatenate(ys)[k_]), y_, .16); T_.vial(S, t, yr, 4.4); F["ramales"].append(M.loc(t)); qs.append(t); ys.append(yr)
     for q_, y_ in zip(qs, ys): T_.vial(S, q_, y_, 5.6 if q_ is q else 4.4, 1.4, 1.) if len(qs) > 1 else None
-    T_.respeta(S); muelle(S, X, Z, l, h); S.guarda("isla"); W.land = W.H > 0
+    T_.respeta(S); muelle(S, X, Z, l, h)
+    if (g_ := max(rampa(q_, S.at) for q_ in qs)) > ROTO: no(f"vial quebrado: {g_:.2f}"); return None          # dos caminos a distinta cota o uno que pisa una muralla: por ahí no se sube
+    S.guarda("isla"); W.land = W.H > 0
     # 6. lo que se levanta
     for nom in ("ciudadela", "arsenal"):
         if nom in F: C_ = F[nom]; T_.une(O, C_["F"]["obra"], C_["a"], C_["c"]); O.manchas.append(([M.loc(p) for p in C_["P"]], "hormigón"))
@@ -166,8 +173,8 @@ def ocupa(W, isla, r, bando, partido=False):
     for v_ in V: T_.escalas(O, M, v_, r)
     T_.levanta_muralla(O, M, S, V, r, r.random() < .5); adarve(O, M, V, r)
     for t in F["ramales"]: F["pav"].append(("RG_Runway_10m", t, 4.2)); O.rodadas += [(p_, q_, 3.) for p_, q_ in zip(t, t[1:])]
-    poda(S, M, O); embarcadero(r, F); F["vial_mundo"] = q; F["viales_mundo"] = qs; F["pav"].append(("RG_Runway_10m", F["vial_isla"], 5.2)); O.rodadas += [(p_, q_, 3.6) for p_, q_ in zip(F["vial_isla"], F["vial_isla"][1:])]
-    F["murallas"] = V; F["derrame"] = S.derrame; puntas(S, M, F, V, q, dt, L, tierra, r); playa(S, M, F, dt, r); caja = lambda x0, x1, z0, z1: np.array([c + w_ * x_ + u * z_ for x_, z_ in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]); F["obras"] = [caja(-l / 2, l / 2, -h, h)]; F["anexos"] = [caja(-l / 2 - 4, l / 2 + 4, -h - 3, h + 48)] + [T_.lados(v_["E"], 1.2) for v_ in V] + F.pop("sitios", []) + [np.array([p_ + w__ * 5., q_ + w__ * 5., q_ - w__ * 5., p_ - w__ * 5.]) for p_, q_ in (t_ for q__ in qs for t_ in zip(q__[::6], np.vstack([q__[6::6], q__[-1:]]))) for w__ in [np.array([-(q_ - p_)[1], (q_ - p_)[0]]) / max(np.linalg.norm(q_ - p_), 1e-6)]]; F["rellanos"] = [(v_["nombre"], round(v_["y"], 1), round(area_(v_["P"]))) for v_ in V if v_["nombre"] != "batería"]; return F, S, a, g
+    poda(S, M, O); embarcadero(r, F); F["vial_mundo"] = q; F["viales_mundo"] = qs; F["cotas"] = ys; F["pav"].append(("RG_Runway_10m", F["vial_isla"], 5.2)); O.rodadas += [(p_, q_, 3.6) for p_, q_ in zip(F["vial_isla"], F["vial_isla"][1:])]
+    F["murallas"] = V; F["derrame"] = S.derrame; puntas(S, M, F, V, np.vstack(qs), dt, L, tierra, r); playa(S, M, F, dt, r); caja = lambda x0, x1, z0, z1: np.array([c + w_ * x_ + u * z_ for x_, z_ in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]); F["obras"] = [caja(-l / 2, l / 2, -h, h)]; F["anexos"] = [caja(-l / 2 - 4, l / 2 + 4, -h - 3, h + 48)] + [T_.lados(v_["E"], 1.2) for v_ in V] + F.pop("sitios", []) + [np.array([p_ + w__ * 5., q_ + w__ * 5., q_ - w__ * 5., p_ - w__ * 5.]) for p_, q_ in (t_ for q__ in qs for t_ in zip(q__[::6], np.vstack([q__[6::6], q__[-1:]]))) for w__ in [np.array([-(q_ - p_)[1], (q_ - p_)[0]]) / max(np.linalg.norm(q_ - p_), 1e-6)]]; F["rellanos"] = [(v_["nombre"], round(v_["y"], 1), round(area_(v_["P"]))) for v_ in V if v_["nombre"] != "batería"]; return F, S, a, g
 
 
 def corta(P, n, d):
@@ -278,6 +285,22 @@ def perfil(s, h, y0, y1, g=.135):
     return y
 
 
+RAMPA, ROTO = .24, .34          # lo que sube un camión cargado, y lo que ya no sube nadie
+
+
+def _alzado(S, t, y0, y1, g=.135): return perfil(np.r_[0, np.cumsum(np.linalg.norm(np.diff(t, axis=0), axis=1))], nd.gaussian_filter1d(S.at(t), 4., mode="nearest"), y0, y1, g)
+
+
+def pide(t, y0, y1, mas=0.):
+    """La rampa que pediría ese camino, descontado lo llano de sus dos cabos."""
+    return abs(y1 - y0) * 1.05 / max(float(np.linalg.norm(np.diff(t, axis=0), axis=1).sum()) + mas - 14., 1.)
+
+
+def rampa(q, h):
+    """La mayor cuesta que de verdad queda en un camino, medida cada cuatro metros."""
+    q = resample(np.asarray(q, float), 2.); y = h(q); return float(np.abs(y[2:] - y[:-2]).max() / 4.) if len(q) > 2 else 0.
+
+
 def muelle(S, x, z, l, h):
     """Explanada a cota de muelle, cantil a plomo bajo los cajones y la dársena dragada delante."""
     H = S.N; f = np.hypot(np.maximum(np.abs(x) - l / 2 - .6, 0.), np.maximum(-h - z, 0.)); baja = BAJO - np.interp(f, [0., 1.5, 8., 40., 90.], [0., .2, 6., 22., 44.]); sube_ = BAJO + np.interp(f, [0., 1.5, 8., 60.], [0., .2, 8.5, 86.]); T = z < h - 5.6; N = np.where(T, np.minimum(np.maximum(H, np.where(f < 9., baja, -99.)), sube_), H); N = np.where(T & (f <= 0.), BAJO - .02, N)
@@ -340,7 +363,7 @@ def puntas(S, M, F, V, via, dt, L, tierra, r):
         if N and d[i] < 48.: break
         N.append(C[i])
     for p in N:
-        d = np.hypot(S.X - p[0], S.Z - p[1]); y = float(np.median(S.N[d < 4.2])); t = .04 * np.minimum(d, 4.4) + .75 * np.maximum(d - 4.4, 0.); S.N = np.where(d < 14., np.clip(S.N, y - t, y + t), S.N)          # cada centinela cava su rellano: un nido en cuesta se vence
+        d = np.hypot(S.X - p[0], S.Z - p[1]); y = float(np.median(S.N[d < 4.2])); t = .04 * np.minimum(d, 4.4) + .75 * np.maximum(d - 4.4, 0.); S.N = np.where((d < 14.) & (dv > 4.2), np.clip(S.N, y - t, y + t), S.N)          # cada centinela cava su rellano: un nido en cuesta se vence
         i = tuple(np.clip(np.rint(p / CELL - S.lo).astype(int)[::-1], 0, np.array(dt.shape) - 1)); u = uno(np.array([-gx[i], -gz[i]]) + 1e-6); puestos.nido(O, M.loc(p), bear(u) - M.a, float(r.uniform(2.2, 2.9)), 140., "curvo", r.random() < .7, r.random() < .4); sitios.append(p + 5. * np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]])); puertas.append(p - u * 3.6)
     if N: S.guarda("centinela")
     via = cKDTree(np.vstack([resample(np.asarray(q, float), 1.) for q in F["viales_mundo"]])); pisan = {k for k, q in enumerate(O.Q) if q[5].get("tag") == "erizo" and via.query(M.mun(np.array([q[1], q[2]])))[0] < 3.9}
@@ -370,9 +393,9 @@ def trazar(W):
     b = W.mil["bando"] if r.random() < .7 else W.mil["otro"]; V = [np.asarray(q, float) for f in W.reservas for q in (f["todo"], *f.get("anexos", []))]; I = [q for q in naturales(W) if all(fuera(v, q[2])[0] > np.sqrt(q[3] * 1e4 / np.pi) + 90. for v in V)]
     if not I: W.log["isla fortificada"] = "no hay isla donde quepa"; return
     mejor = None; W.log["isla_no"] = []
-    for q in I[:3]:                                            # cuatro planteamientos por isla: vale el que mejor la escalona, y ninguno con un hueco en la muralla
-        for k in range(4):
-            H0 = W.H.copy(); n0 = len(W.cortes); X = ocupa(W, q, r, b, k > 0); mal = X is not None and ([] if bases.limpia(X[0]) else ["muro o portón mal"]) + [h[0] for h in T_.huecos(W, X[0]["murallas"])] + ["tierra derramada"] * (X[0].get("derrame", 0.) > 40.) + ["terreno cortado"] * (len(W.cortes) > n0); del W.cortes[n0:]          # lo que se descarta no deja rastro
+    for q in I[:3]:                                            # seis planteamientos por isla: vale el que mejor la escalona, y ninguno con un hueco en la muralla
+        for k in range(6):
+            H0 = W.H.copy(); n0 = len(W.cortes); X = ocupa(W, q, r, b, k > 0); mal = X is not None and ([] if bases.limpia(X[0]) else ["muro o portón mal"]) + [h[0] for h in T_.huecos(W, X[0]["murallas"])] + ["tierra derramada"] * (X[0].get("derrame", 0.) > 40.) + ["terreno cortado"] * (len(W.cortes) > n0) + ["vial quebrado"] * (max(rampa(v, lambda p: bil(W.H, p)) for v in X[0]["viales_mundo"]) > ROTO); del W.cortes[n0:]          # lo que se descarta no deja rastro
             if X is not None and not mal:
                 n = len(X[0]["rellanos"]) + ("ciudadela" in X[0])
                 if mejor is None or n > mejor[0]: mejor = (n, X, W.H.copy(), q)

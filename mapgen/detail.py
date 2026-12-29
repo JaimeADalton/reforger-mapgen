@@ -30,11 +30,6 @@ def rocks(W):
     for p in sample(np.where(ok, (.55 + 2.1 * smooth01((s - 6) / 30)) * m, 0), r):       # corrillos de 3 a 8; la talla crece con la pendiente
         t = float(near(s, p)[0]); cluster(p, int(r.integers(3, 9)), big + small if r.random() < .15 + smooth01((t - 12) / 25) * .6 else small, 1.7 + t / 22, .3, 1.35)
     for p in sample(np.where((W.river_d < 7) & (H > -.4) & (W.road_d > W.road_w + 3.4), 15. * m, 0), r): cluster(p, int(r.integers(2, 6)), small[:3] + ["Granite_BeachStone_01", "Granite_BeachStone_03"], 1.3, .3, 1.1)
-    for L in W.rivers:                                         # nacimiento: el agua brota entre bloques, no de un corte limpio
-        q = L.p[0]; o = np.vstack([M.p for M in W.rivers if M is not L] + [np.full((1, 2), -1e4)])
-        if min(q.min(), cfg.size - q.max()) < 25 or np.linalg.norm(o - q, axis=1).min() < 15: continue
-        t = tangents(L.p)[0]; a0 = np.arctan2(-t[1], -t[0])
-        for a in np.linspace(-1.9, 1.9, 9): cluster(q + 4.6 * np.array([np.cos(a0 + a), np.sin(a0 + a)]), int(r.integers(2, 4)), big[:2] + small if abs(a) > .6 else big, .9, .5, 1.3)
     for p in sample(np.where((coast < 26) & (H > .15) & (W.road_d > W.road_w + 3.4), 9. * m * smooth01(up(noise(n, c, 300, r, 2.4)) + .1), 0), r): cluster(p, int(r.integers(2, 5)), ["Granite_BeachCluster_02", "Granite_BeachStone_01", "Granite_BeachStone_03"], 2.6, .4, 1.2)
     rk = W.surf_rock if hasattr(W, "surf_rock") else smooth01((s - 34) / 8); down = lambda p: ang((-near(gx, p)[0], -near(gz, p)[0]))
     for names, lam, dmin in ((["GraniteSurfaceStone_01", "GraniteSurfaceStone_02", "GraniteSurfaceStone_03", "GraniteSurfaceStone_05"], np.where(ok, .9 * smooth01((s - 20) / 12) * m, 0), 12), (ROCAS["lienzo"], np.where(ok & (H > 3), 5.5 * smooth01((s - 37) / 6) * m, 0), 9), (["GraniteRock_01", "GraniteRock_02", "GraniteRock_03"], np.where(ok & (W.road_d > 14), .5 * smooth01((s - 28) / 10) * m, 0), 14)):

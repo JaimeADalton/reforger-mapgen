@@ -10,6 +10,15 @@ import numpy as np
 from .core import has, trad
 from .solid import box
 
+AIRE = (("(TrashBin_01|TrashBin_03|BinStreet)", 14.), ("TrashBin_02", 9.), ("PhoneBooth", 160.), ("PosterColumn", 85.), ("PostOfficeBox", 90.), ("HydrantStreet", 48.), ("MessageBoard", 34.), ("AshtrayStreet", 40.), ("SignHeritage", 90.))          # metros que se guardan entre sí dos piezas públicas de la misma clase, aunque las pongan escenas distintas
+_AIRE = {}
+
+
+def guarda(name):
+    """(familia, metros) de una pieza que no se pone dos veces en el mismo sitio, o None. El cubo de cada casa solo se aparta del de al lado."""
+    if name not in _AIRE: _AIRE[name] = next(((f, 4. if f == "TrashBin_02" else d) for f, d in AIRE if re.match(f, name)), None)
+    return _AIRE[name]
+
 COLA = re.compile(r"(_(US|USSR|FIA|EP1|E|V?\d+|v\d+|\dx\d+x\d+|blue|red|green|yellow|white|grey|brown|orange|pink|rust|rusty|rusted|purple|ivory|black|dst|old|open|closed|empty|full|patched|plain|base|small|medium|large|long|short|Worn|Painted|Wood|wood|[A-Z]))+$")
 NATURAL = re.compile(r"^([ptbcgs]_|T_|Vegetable|Hotbed|\w*Crop_|Grave|Hay|Manure|Gravel|Sand|Net|Clothes)")
 familia = lambda n: COLA.sub("", n)

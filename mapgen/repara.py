@@ -8,7 +8,7 @@ import re
 import numpy as np
 
 from .audit import audit
-from . import aceras, castillo, ferro, ladera, militar, network, relieve, ribera
+from . import aceras, castillo, electrica, ferro, ladera, militar, network, relieve, ribera
 from .core import bil
 from .lots import asienta, cose, reasienta, recimenta, restos
 from .solid import CERCA, EDIFICIO, LOSA, OBJETO, POSTE, ROCA, SUELO, TRONCO, foot
@@ -82,6 +82,7 @@ def repara(W, say=lambda *a: None, vueltas=8):
             if v: s_ = {I[i]: k for k, i, j in F if k in ASIENTO and i is not None}; porque.update(s_); fuera |= set(s_)
         fuera = sorted(fuera); n = len(fuera); W.log["reparado"].append({"fallos": dict(A["detalle"]), "retiradas": n, "piezas": [_ficha(W, q, porque.get(q, "")) for q in fuera[:60]]}); say(f"reparación {v + 1}: {A['detalle']}, {n} piezas retiradas")
         if "acera que no llega al cruce" in A["detalle"] and aceras.continua(W): base = True
+        if "hilo sin apoyo" in A["detalle"] and electrica.recoge(W): base = True
         if "muro militar con rendija" in A["detalle"] and militar.cose(W): base = True
         if (s_ := [e for k in ("muro militar en el aire", "muro militar enterrado", "muro militar vencido", "muro militar volcado") for e in (A.get("ejemplos") or {}).get(k, ())]) and militar.allana(W, solo=s_): militar.posa(W); base = True          # la hilada que quedó sobre un hoyo o en una cuesta que no aguanta: se le hace la cama y se vuelve a posar
         if not n and not base: break

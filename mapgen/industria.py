@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 from scipy import ndimage as nd
 
-from . import bases
+from . import bases, umbral
 from .core import DATA, rng, ACTIVOS, permitidos
 from .obra import JUEGO, MURO, Obra, mio, piezas, uno
 from .site import bear
@@ -53,7 +53,7 @@ def puertas(n):
     """Puertas y portones de un edificio en ejes propios: [(clase, x, z, rumbo hacia fuera, metros hasta el borde de su caja)]. Si no se conocen, el centro de su fachada."""
     if not _E: _E.update(json.loads((DATA / "enchufes.json").read_text("utf8")))
     B = box(n); out = []
-    for c, x, z, g, *_ in PORTONES.get(n) or [q for q in _E.get(n, ()) if q[0] != "entrada"]:
+    for c, x, z, g, *_ in PORTONES.get(n) or umbral.vanos(n) or [q for q in _E.get(n, ()) if q[0] != "entrada"]:
         D = {0: B[5] - z, 180: z - B[2], 90: B[3] - x, 270: x - B[0]}; g = round(g / 90) * 90 % 360; g = min((g, (g + 180) % 360), key=lambda q: D[q])
         if D[g] < 6.5: out.append((c, float(x), float(z), float(g), max(float(D[g]), 0.)))
     if not out: g = frente(n); d = np.array([np.sin(np.radians(g)), np.cos(np.radians(g))]); m = np.array([(B[0] + B[3]) / 2, (B[2] + B[5]) / 2]); h = np.array([B[3] - B[0], B[5] - B[2]]) / 2; q = m + d * h; out = [("portón" if min(h) > 4.5 else "puerta", *q, g % 360, 0.)]

@@ -9,7 +9,7 @@ from .core import bil, has, near, suerte, tangents, trad
 from .lots import inside
 from .network import rural
 from .site import bear
-from .solid import EDIFICIO, ROCA, box, foot, quad, rot
+from .solid import EDIFICIO, LOSA, ROCA, box, foot, quad, rot
 
 TEMPLO = re.compile("Church|A_Mosque|CongoCathedral|Mission")
 
@@ -305,7 +305,8 @@ def finish(S):
     for p, t in J:                                             # cruces y crucifijos en los empalmes
         if r.random() < .16:
             q = p + np.array([t[1], -t[0]]) * 6.5 * r.choice([-1, 1]) + t * r.choice([-7, 7])
-            if not near(S.occ, q)[0] and S.spot("Detalle", str(r.choice(["CalvarySmall_01", "CalvarySmall_02", "Calvary_01"])), *q, bear(p - q), tilt=False) is not None: S.spot("Detalle", "FlowerpotFlowers_01_begonia_red", *(q + (p - q) / np.linalg.norm(p - q) * .8), 0.); S.spot("Detalle", "BenchWooden_03", *(q + rot(bear(p - q)) @ np.array([1.7, .2])), bear(p - q))
+            cruz = str(r.choice(["CalvarySmall_01", "CalvarySmall_02", "Calvary_01"]))
+            if not near(S.occ, q)[0] and not len(S.sol.hits(foot(cruz, *q, bear(p - q)), (LOSA,))) and S.spot("Detalle", cruz, *q, bear(p - q), tilt=False) is not None: S.spot("Detalle", "FlowerpotFlowers_01_begonia_red", *(q + (p - q) / np.linalg.norm(p - q) * .8), 0.); S.spot("Detalle", "BenchWooden_03", *(q + rot(bear(p - q)) @ np.array([1.7, .2])), bear(p - q))
     H = W.H; z, x = np.nonzero((H[::4, ::4] > .5) & (H[::4, ::4] < 1.7)); n = int(len(z) * 64 / 1e4 * 1.3 * W.cfg.detail)
     for j in r.choice(len(z), min(n, len(z)), False) if len(z) else []:          # playa: barcas viejas, nasas, algas
         q = np.array([x[j], z[j]]) * 8. + r.uniform(-3, 3, 2); u = r.random()

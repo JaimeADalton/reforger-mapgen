@@ -1,4 +1,6 @@
 """La calle: aceras, mobiliario urbano, servicios, árboles de alineación, desgaste y suciedad."""
+import re
+
 import numpy as np
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
@@ -8,6 +10,7 @@ from .core import CELL, azar, bil, has, near, smooth01, tangents
 from .network import SPEC
 from .site import bear
 from .solid import box, rot
+from .surtido import AIRE
 
 BALDOSA = [n for n in ("TilePavement_01_Narrow_4m_A", "TilePavement_01_Narrow_4m_B", "TilePavement_01_Narrow_4m_C", "TilePavement_01_Narrow_4m_D") if has(n)]
 ASFALTO = [n for n in ("AsphaltPavement_01_Narrow_4m_A", "AsphaltPavement_01_Narrow_4m_B", "AsphaltPavement_01_Narrow_4m_C", "AsphaltPavement_01_Narrow_4m_D", "AsphaltPavement_01_Narrow_4m_E") if has(n)]
@@ -80,20 +83,19 @@ def alleys(S):
 
 
 SEPARA = {"marquesina": 120., "servicios públicos": 170., "quiosco de prensa": 150., "contenedor": 70., "cuadro": 60., "avería en la calle": 200.}
-AIRE = (("BinStreet", 13.), ("TrashBin_02", 9.), ("PhoneBooth", 160.), ("PosterColumn", 85.), ("PostOfficeBox", 90.), ("HydrantStreet", 48.), ("MessageBoard", 34.), ("AshtrayStreet", 40.), ("SignHeritage", 90.))
 
 
 def airy(W):
-    """Repaso del vecindario: papeleras, buzones, hidrantes o cabinas que han caído juntos por venir de escenas distintas se quedan en uno."""
+    """Repaso del vecindario, para lo que no pasa por el tablero: papeleras, buzones, hidrantes o cabinas que han caído juntos por venir de escenas distintas se quedan en uno."""
     from scipy.spatial import cKDTree
     drop = {}; n = 0
     for fam, d in AIRE:
-        Q = [(l, k, q) for l in ("Calle", "Parque", "Muelle", "Detalle") for k, q in enumerate(W.items.get(l, ())) if q[0].startswith(fam)]
+        Q = [(l, k, q) for l in ("Calle", "Parque", "Muelle", "Detalle") for k, q in enumerate(W.items.get(l, ())) if re.match(fam, q[0])]
         if len(Q) < 2: continue
         P = np.array([q[2][1:3] for q in Q]); out = set()
         for a, b in sorted(cKDTree(P).query_pairs(d)):
             if a in out or b in out: continue
-            if fam.startswith("TrashBin") and Q[a][0] == Q[b][0] == "Detalle": continue      # los cubos de cada casa son suyos
+            if fam == "TrashBin_02" and Q[a][0] == Q[b][0] == "Detalle": continue      # los cubos de cada casa son suyos
             out.add(b); drop.setdefault(Q[b][0], set()).add(Q[b][1]); n += 1
     for l, K in drop.items(): W.items[l] = [q for k, q in enumerate(W.items[l]) if k not in K]
     W.log["mobiliario_aclarado"] = n

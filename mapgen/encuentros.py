@@ -3,6 +3,7 @@
 `montadas` mide el defecto y `separa` lo evita al dar de alta cada vía: quita el tramo que iría encima de otra y une los extremos por el lateral."""
 from itertools import chain
 
+import cv2
 import numpy as np
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
@@ -349,6 +350,7 @@ def muros_en_calzada(W, aire=.2):
     """Muros, vallas y cancelas que pisan una calzada, o que quedan plantados en mitad del adoquín, con pavimento a los dos lados: [(capa, índice, cuánto)]."""
     from .site import REAL
     from .solid import foot, quad
+    from .lots import PORTÓN
     P, T, O, K = _field(W.roads, lambda L: REAL[L.kind]); ok = np.ones(len(O), bool); R = W.roads; D = [(l, i) for l in ("Cercados", "Lindes") for i, e in enumerate(W.items.get(l, [])) if e[8] != "sobre" and e[0][:2] not in ("b_", "t_", "p_")]; Q = [W.items[l][i] for l, i in D]; bad = []
     if not Q: return bad
     for i, L in enumerate(R):                                  # sobre un puente o en un tramo que no se dibuja no hay calzada
@@ -356,7 +358,13 @@ def muros_en_calzada(W, aire=.2):
     t = cKDTree(P[ok]); F = [foot(e[0], *e[1:4], e[4]) for e in Q]; C = np.array([quad(f) for f in F]); U = np.concatenate([C, (C + np.roll(C, -1, 1)) / 2], 1); d, j = t.query(U.reshape(-1, 2)); d = (d - K[ok][j]).reshape(len(Q), -1).min(1); [bad.append((*D[i], float(aire - d[i]))) for i in np.nonzero(d < aire)[0]]
     a = (getattr(W, "surf", None) or {}).get("Cobblestone_01_Wave")
     if a is not None:
-        f = np.array([q[:6] for q in F]); u = np.where((f[:, 4] > f[:, 5])[:, None], f[:, 2:4], np.c_[-f[:, 3], f[:, 2]]); n = np.c_[-u[:, 1], u[:, 0]] * 2.; v = np.minimum(bil(a.astype(np.float32) / 255, f[:, :2] + n), bil(a.astype(np.float32) / 255, f[:, :2] - n)); [bad.append((*D[i], float(v[i]))) for i in np.nonzero(v > .6)[0]]
+        f = np.array([q[:6] for q in F]); u = np.where((f[:, 4] > f[:, 5])[:, None], f[:, 2:4], np.c_[-f[:, 3], f[:, 2]]); n = np.c_[-u[:, 1], u[:, 0]] * 2.; v = np.minimum(bil(a.astype(np.float32) / 255, f[:, :2] + n), bil(a.astype(np.float32) / 255, f[:, :2] - n)); V = [(np.asarray(p, np.float32), np.min(p, 0) - 6., np.max(p, 0) + 6.) for p, k in getattr(W, "paved", ()) if k.lstrip("=") == "Cobblestone_01_Wave" and len(p) > 2 and np.isfinite(p).all()]
+        def cruza(i):                                          # el patio adoquinado de una casa llega hasta su tapia y la acera de fuera también: eso no es un muro en mitad de la calle. Lo es si un mismo pavimento pasa de un lado al otro
+            c, m, l = f[i, :2], n[i] / 2, max(f[i, 4], f[i, 5]); g = min(f[i, 4], f[i, 5]) + .45
+            for p, a, b in V:
+                if (c > a).all() and (c < b).all() and any(all(cv2.pointPolygonTest(p, tuple(float(x) for x in c + u[i] * l * k + m * g * s), False) >= 0 for s in (-1, 1)) for k in (0., .7, -.7)): return True
+            return False
+        [bad.append((*D[i], float(v[i]))) for i in np.nonzero(v > .6)[0] if not PORTÓN.search(Q[i][0]) and cruza(i)]          # el portón de un parque sí va sobre su paseo
     return bad
 
 

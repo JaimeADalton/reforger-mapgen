@@ -4,6 +4,7 @@ Uso:  python -m unittest tests.test_pasos
 Un brazo de mar estrecho da sitios de puente, también si una orilla es un risco; una vía que lo cierra con un terraplén se denuncia; una horquilla más
 cerrada que la calzada se abre sin mover sus cabos; y la calle que trepa más de lo que se rueda se rebaja. El estribo sigue la rasante de su vía; el tramo que
 no admite ninguna rasante y sobra, se quita; el banco que sigue una fila de la malla se reparte; y la pared que no se puede tender se sujeta con un muro.
+Los hilos de la luz se apoyan donde toca: ni salvan un brazo de mar ni rozan una loma.
 También se cruza un estrecho pegado al borde o de playas bajas, el puente mide el agua que de verdad hay, la isla fortificada es suya entera y el ramal que se queda corto llega."""
 import sys
 import unittest
@@ -14,7 +15,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mapgen import aceras, cruces, detail, encuentros, export, jerarquia, militar, network, niveles, relieve, ribera, terrain
+from mapgen import aceras, cruces, detail, electrica, encuentros, export, jerarquia, militar, network, niveles, relieve, ribera, terrain
 from mapgen.core import CELL, Config, Line, _racha, abre, bil, desalinea, radio, resample
 from mapgen.solid import Solids
 
@@ -32,6 +33,27 @@ def canal(ancho, alta=3., fondo=-3.):
 
 def via(p, kind="tierra"):
     L = Line(kind, resample(np.asarray(p, float), 5.), None, False, "camino"); L.h = np.zeros(len(L.p)); L.bridge = np.zeros(len(L.p), bool); L.x = []; return L
+
+
+class Tendido(unittest.TestCase):
+    """Un hilo eléctrico se apoya donde toca: ni salva un kilómetro de mar ni roza la loma."""
+    poste = "PowerLine_EHV_01_pole"
+
+    def linea(self, H, a, b, no=lambda x, z: False):
+        W = mundo(H); S = SimpleNamespace(ok=lambda n, x, z, g, **k: None if no(x, z) else (0., 0.)); return W, electrica._postes(W, S, self.poste, np.array([a, b], float), np.random.default_rng(1))
+
+    def test_no_hay_hilo_sobre_un_brazo_de_mar(self):
+        z = N * CELL / 2; W, T = self.linea(canal(620.), (40., z), ((N - 1) * CELL - 40., z)); self.assertFalse(electrica._entera(W, self.poste, T))
+        W, T = self.linea(canal(150.), (40., z), ((N - 1) * CELL - 40., z)); self.assertTrue(electrica._entera(W, self.poste, T))
+        W.hilos = []; W.hilos.append((np.array([100., z]), np.array([900., z]), [(np.zeros(2), 13., np.zeros(2), 13.)], "alta")); self.assertEqual([0], [i for i, *_ in electrica.sin_poste(W)]); electrica.recoge(W); self.assertFalse(W.hilos)
+
+    def test_la_loma_lleva_su_poste(self):
+        x = np.arange(N) * CELL; m = (N - 1) * CELL / 2; loma = lambda c: np.tile(5. + 26. * np.exp(-((x - c) / 26.) ** 2), (N, 1)); z = m
+        W, T = self.linea(loma(m + 60.), (m - 60., z), (m + 196., z)); self.assertTrue(all(electrica._luz(W, self.poste, a[0], b[0])[0] >= electrica.LUZ - .01 for a, b in zip(T, T[1:])))
+
+    def test_si_en_la_recta_no_cabe_se_aparta(self):
+        z = (N - 1) * CELL / 2; W, T = self.linea(np.full((N, N), 5.), (60., z), (960., z), lambda x, y: 300. < x < 720. and abs(y - z) < 5.); d = [float(np.linalg.norm(b[0] - a[0])) for a, b in zip(T, T[1:])]
+        self.assertLess(max(d), 128. * 1.6); self.assertTrue(any(abs(p[1] - z) > 5. for p, _ in T))
 
 
 class Pasos(unittest.TestCase):

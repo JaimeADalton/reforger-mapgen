@@ -112,6 +112,7 @@ Estas reglas no salen de contar objetos en las referencias. Son condiciones de c
 | Regla | Valor |
 |---|---|
 | La ladera se derrumba hasta su ángulo de reposo. Lo que queda más empinado es roca vista. | Reposo medio de 34,5° ± 5,5°, entre 25° y 68° |
+| Una ladera que se derrumba no deja un montón de arena. Cae hacia sus barrancos, que ahondan y le dejan estribos, y la cresta que queda en filo se gasta hasta ser un lomo. | Ni conos ni pirámides: en una sierra de 1050 m pedidos, de 17 cumbres en punta a ninguna. Pierde entre un 2 y un 4 % de altura |
 | Todo cortado se viste de roca, salvo junto a una vía. | Desnivel de más de 5 m en 6 m |
 | Un mapa pequeño tiene menos desnivel, en proporción a su lado. | La mitad en un mapa de 2 km que en uno de 4 km |
 | Cada isla tiene planta propia. | Cinco tipos: espinazo, media luna, dos lóbulos con istmo, tres puntas y maciza con golfos |
@@ -154,6 +155,7 @@ El ángulo de reposo se ajustó con la parte de la tierra que supera cada pendie
 | Donde el ayuntamiento no pone hidrantes, buzones ni jardineras, la calle la amuebla la gente: carretón, té a la puerta, alfombras o vasijas en venta, coche viejo, tendedero, olla al fuego. | 15 escenas en lo árido y la montaña, 12 en el trópico (`street.VIDA`). Cada pueblo se inclina por unas |
 | Las tiendas, las fincas, el hospital y la fonda del puerto son de la región: soportales y tiendas con balcón en el trópico, bloques con toldos y ambulatorio en lo árido y la montaña. | Ningún comercio centroeuropeo fuera de Europa salvo con `--solo-base` |
 | Una escena de calle no se monta en un talud. | Pendiente máxima del 11 % |
+| Dos papeleras no están una al lado de otra, aunque las pongan escenas distintas. Una casa saca un cubo, no tres. | 14 m entre papeleras; 4 m entre un cubo y cualquier otro |
 | Lo que va encima de una mesa, un palé o una caja descansa en ella, no a la altura del terreno. La auditoría señala lo «apilado sin apoyo» y la reparación lo quita. | 12 cm de holgura |
 | En un país seco, la huerta verde está pegada al agua; lejos quedan secano, barbecho y rastrojo. | El verde pierde fuerza en unos 85 m desde la orilla (`huertas.REGADÍO`) |
 
@@ -177,6 +179,7 @@ El ángulo de reposo se ajustó con la parte de la tierra que supera cada pendie
 | El ramal que acaba a unos metros de otra vía se alarga hasta su eje, para que las dos calzadas se toquen y compartan cota. | A menos de 7 m, salvo que ya la haya cruzado |
 | Dos caminos que se siguen de frente y solo separa un sendero se encuentran en medio de él, sin quiebro. | — |
 | Un camino no sale y vuelve al mismo punto sin servir a nadie. Antes de darlo por malo se prueban otras salidas. | Hasta cuatro salidas; entre la ida y la vuelta, 46 m de media |
+| Si una carretera sube a una horquilla dando la vuelta, ninguna otra la ataja de brazo a brazo monte arriba. | Se quita el tramo de asfalto de menos de 70 m y más del 20 % de cuesta que hunde a la que sigue, si por la horquilla se llega con menos de 420 m de rodeo (`jerarquia.atajos`) |
 | Toda la red está unida. Una orilla que separa el mar sale del mapa por su lado o tiene embarcadero. | Cero vías sueltas |
 | La clase de una vía no se interrumpe: desde cualquier asfalto se llega a la carretera por asfalto, desde cualquier camino por camino o mejor, y desde cualquier pista por pista o mejor. | Cero tramos sueltos de su clase |
 | Cada destino pide una vía. Si no la tiene, el trecho que falta sube de clase; solo ese trecho, no la vía entera. | Polígono, puerto y estación, asfalto; granja, cantera y faro, camino; aserradero y repetidor, pista. Se busca hasta 1.100 m por asfalto y 900 m por camino o pista |
@@ -278,6 +281,8 @@ En la franja de la acera manda la cota de la losa: la explanada de la casa se co
 | Deja de correr al lado del río mayor en cuanto se le acerca. | Más de 55 m con una franja de tierra de menos de 9 m entre los dos es defecto |
 | Las dos láminas se encuentran a la misma cota. El río mayor remansa a su afluente. | Más de 20 cm de diferencia es defecto |
 | Las orillas se funden en curva, el espolón se redondea en una lengua baja de grava y el agua se abre en abanico. | Radio de 11 a 30 m según los dos anchos |
+| Un río no empieza en un corte recto: mana al pie de unos bloques, en un regato que tarda unos pasos en ganar su ancho. La lámina de agua sale de debajo del terreno. | 38 m hasta el ancho entero; la lámina entra 4,6 m bajo la ladera (`mapgen/cauce.py`) |
+| Lo que hay en la orilla lo decide el agua: bloques donde baja deprisa; carrizo, helecho y sauce donde se remansa; y tramos limpios entre medias. Cada margen va por su cuenta. | Rápido a partir del 6–20 % de pendiente. Unas 45–90 piedras por cada 100 m de río |
 | Todo río acaba en otro río, en el mar, en un lago o en el borde del mapa. Un brazo de delta termina al salir a mar abierto: no excava el fondo ni parte los islotes. | Sin excepciones. Al mar llega enrasado: más de 35 cm de escalón es defecto |
 | Entre los brazos de un delta corren caños, no canales trazados a regla. Cada uno va de un cauce al siguiente, o de un cauce al mar, y serpentea. | A más de 110 m de la costa, salvo en su boca. Ningún río ni caño corre recto más de unos 300 m |
 | El agua llega casi llana a su boca y se empina hacia la cabecera, como un torrente. Un arroyo nace en su ladera, no en el fondo de un pozo. | Del 2 % junto al mar al 13 % a los 900 m; en un afluente, del 3 % al 15 % a los 600 |
@@ -345,13 +350,21 @@ En la franja de la acera manda la cota de la losa: la explanada de la casa se co
 | Las rocas grandes se tumban contra el monte y se hunden hasta que su espalda queda dentro de la tierra: solo asoma la cara. Donde no lo consigue ninguna inclinación, no se pone roca. | De 0 a 72° de vuelco. Más de 1 m de espalda al aire es defecto |
 | Un cercado es de un solo material de punta a punta, y también el solar entero. El frente solo cambia si casa con el resto, como la reja sobre muro. | Los vecinos copian el material en 3 de cada 4 casos: cambia por grupos de casas |
 | Un portón de coches tiene sitio detrás para que entre un coche. Si da contra una casa, se corre por la fachada o pasa a ser una puerta de peatones. | 3,8 m libres detrás; 1,3 m en la de peatones |
+| De cada edificio se sabe dónde tiene las puertas, hacia dónde abren y si pasa un coche. | Leído de los modelos: 486 edificios (`mapgen/data/vanos.json`, que hace `analysis/vanos.py`) |
+| Delante de una puerta no se pone nada, ni una maceta ni una mata, y lo mismo en la senda que va de ella a la calle. El sitio se reserva al levantar la casa. | 1,5 m ante una puerta; 3,4 m ante un garaje; senda de 0,9 m a pie y de 2 m para el coche |
+| El portón de la cerca se abre enfrente del garaje, y la cancela enfrente de la puerta de casa: siempre si están a menos de 2,6 m, y tres de cada cuatro veces si hay jardín por medio. | Entre 0 y 5 puertas tapadas por mapa donde había de 25 a 317, y ninguna por muebles ni plantas. Lo que se cuele es defecto: «puerta tapada» |
 | Una farola no se planta contra un tronco, ni un columpio junto a una hoguera. | 1,4 m y 5 m |
+| Un tronco caído descansa en el suelo a todo lo largo. Si queda como un puente sobre una hondonada, gira hasta apoyarse; si no hay postura buena, ahí no cae. | Ningún punto de apoyo a más de 10 cm del suelo |
+| Cuando el pueblo cambia sus bancos por los de otro modelo, el nuevo solo entra si cabe donde estaba el viejo. | Se mide su planta contra casas, muros y todo lo que tenga alrededor |
+| Lo que se pone o se corre con el campo ya plantado no aplasta matas: se arrancan las que quedan debajo. | Bancos, postes y lo que se aparta de una entrada |
 | Un cercado no deja rendijas. En cuesta, cada paño se alarga lo que la inclinación le quita en planta. | Medido en el motor: ningún hueco de más de 15 cm en tramos rectos hasta 22° en los 17 tipos de cerca, salvo uno de 20 cm en la reja de forja a 22° |
 | Una farola, una señal o un poste no parten un muro: se apartan a un lado y el muro sigue. | Repaso final de cada cercado: cierra los huecos de 12 cm a 1,95 m alargando los paños vecinos, con una pieza corta o con una mata |
 | El último paño, si no cabe justo, se monta sobre el anterior. En las esquinas, un muro entra hasta el centro del otro. | 3,5 cm por la cara de dentro |
 | El portón mide lo que su hueco. | Una o dos hojas, según el paso |
 | El portón y la puerta de peatones son de la misma hechura que su cercado: madera con madera, malla con malla de su color, chapa vieja con chapa vieja, y en un muro de obra, un arco o unos pilares de su mismo revoco o una cancela de reja. Si el ancho no cabe, se pone el estrecho de la misma familia. Una verja de medio metro o un muro de piedra caído se cruzan por un claro, sin hojas. | Las parejas salen de los mapas oficiales y se han visto una a una en el motor. La auditoría cuenta como fallo un portón de otra hechura |
-| Un portón va entre muros y los toca por los dos lados. Vale para todos, también los metálicos y los que dan a una calle. | Si le falta menos de un palmo se ensancha, hasta un 20 %. Si no llega, se retira y queda la entrada abierta |
+| Un portón va entre muros y los toca por los dos lados. Vale para todos, también los metálicos y los que dan a una calle. Se decide antes de ponerlo: se prueba el sitio, y si un lado quedaría suelto se corre por la fachada o se pone el modelo estrecho de la misma familia. | Hasta 2,4 m el de coches y 5 m el de peatones, de 10 en 10 cm. Si no hay sitio, la entrada queda abierta |
+| Una puerta no se abre contra una pared ni contra una farola, y la fachada se cierra la última, con los muros de los lados ya en pie. | 95 cm libres delante de una pared; 50 cm de un poste |
+| Dos cercas no corren pegadas: ni la de un parque junto a la de la casa, ni un bancal junto a otro muro, ni un remate. | Menos de 1,85 m de separación durante más de 1,45 m |
 | Donde la reparación quita un paño que chocaba, los muros vecinos se prolongan hasta el obstáculo. Si vuelve a chocar, ahí no se pone nada más. | A menos de 3 m del centro o de los cabos del paño quitado |
 | Un muro empieza donde empieza su cuerpo, no el zócalo que vuela por la base. | Medido con rayos en el motor (`analysis/cercas.py`): en el muro alto afgano son 64 cm de diferencia |
 | Dos cercados vecinos se tocan: cuando se siguen, en una T y en las esquinas. | Se cierran los huecos de hasta 1,95 m, salvo donde pasa una calle o un camino |
@@ -366,11 +379,14 @@ En la franja de la acera manda la cota de la losa: la explanada de la casa se co
 | El muro de bancal corona a ras de la tierra que sostiene y sus extremos mueren en el ribazo. Junto a él no se labra: queda una franja de hierba. | 7 cm sobre el bancal; los últimos 7 m bajan 75 cm |
 | El pavimento cubre solo suelo tendido. | Pendiente menor de unos 19° |
 | Dos farolas no se pegan, ni una farola a un poste del tendido. | 6,5 m y 6 m como mínimo |
+| Un hilo eléctrico se apoya donde toca. En una loma lleva su poste, y si en la recta no cabe, se pone algo apartado. Un río o un barranco se salvan; un brazo de mar no: la línea viene por otro lado. | 5 m libres sobre el suelo; 370 m de vano como mucho en alta tensión y 220 m en media |
 | En una calle o un muelle, palmeras derechas y de una sola especie por pueblo. Las de tronco tumbado, solo en orilla natural y vencidas hacia el agua, o sueltas en el palmeral. | Tumbada: copa desplazada más del 20 % de la altura. Derecha a menos de 9 m de la calzada |
 | El nivel del mar no deja llanuras a ras de agua. | Lo llano a menos de 0,35 m sobre el mar y mayor de 1,5 ha pasa a ser mar |
 
 | Una tapia fina no sostiene tierra: detrás de ella el desnivel se tiende en talud. Si no hay sitio para el talud, va un muro de contención. | Asoma de 1,2 a 2,2 m sobre el suelo de delante, con la coronación seguida. Menos de 50 cm a la vista es defecto |
 | Ningún solar se queda sin entrada: lo que tape el paso se aparta. | Se mira cada portón y cada hueco de cada solar |
+| Un solar rodeado de vecinos, o que no da a ninguna calle, tiene su puerta en una cerca medianera o por el lado del campo. Una entrada abierta nunca se cierra: si no cabe donde estaba, se corre o se estrecha. | Se corre hasta 5 m; no baja de 1,3 m |
+| A la isla se sube rodando. El camino sale del muelle por detrás, no por la explanada ni por la orilla que se draga; un ramal nace donde de verdad se separa del camino principal; y si no hay longitud para la subida, se elige otro portón. | 24 % de rampa como mucho en el proyecto; con más del 34 % ya construido, se elige otro trazado |
 | Entre dos murallas de una isla se rellena solo donde las dos se miran. Tierra sin muro que la sujete es defecto. | 40 m² como mucho; con más, se elige otra isla |
 | El suelo que se ve es el que toca: ni pavimento en recta por el campo, ni nieve sobre las huertas, ni fondo del mar en una ladera seca. | Más de 120 m² es defecto. Se mira lo pintado, no lo previsto |
 | Una calleja no puede estropear el cruce de otra que ya estaba bien. | Al trazarla se vuelven a medir los encuentros vecinos |

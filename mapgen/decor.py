@@ -10,7 +10,8 @@ import numpy as np
 
 from .core import bil, has, near
 from .lots import inside
-from .solid import CERCA, EDIFICIO, OBJETO, SUELO, TRONCO, box, fachada, foot, kind, quad, rot
+from . import umbral
+from .solid import CERCA, EDIFICIO, OBJETO, POSTE, ROCA, SUELO, TRONCO, box, fachada, foot, kind, quad, rot
 from .site import bear
 
 TEXTO = """
@@ -31,7 +32,7 @@ macetas C=red,pink,white | FlowerpotPelargonia_01_%C 0 .06 180; FlowerpotPelargo
 aperos | Wheelbarrow_01 0 .15 270; RakeManure_01 1.9 .3 0 /9; Broom_01 2.7 .3 0 /9 ?.7; Bucket_01 1.5 .8 r; SackUniversal_01 -1.7 .1 0; WoodenBoxCluttered_04/WoodenBoxCluttered_05 -2.6 .15 r; WateringCan_01 -2.5 .75 r ?.6; LawnMower_01 3.9 .1 0 ?.35
 escalera | LadderWooden_01 0 .5 0 /9; PaintCan_01 .7 .2 r; PaintCan_01 1. .35 r ?.6; Bucket_02 -.7 .3 r; Cardboard_02 .2 1.5 r
 pintura | StepladderWooden_01_Open 0 .3 0; PaintCan_01 .75 .3 r; PaintCan_01 1. .6 r; Crate_Paint_01 -.8 .3 r; Bucket_01 -.85 .85 r; Cardboard_01 0 1.6 r; PaintCan_01 .1 2.3 r ?.5
-cubos | TrashBin_02 0 .1 0; TrashBin_02_patched/TrashBin_03_full .75 .12 0 ?.75; TrashBin_03_full/TrashBin_01 -.75 .1 0 ?.5; Litter_01_small .3 1. r; GarbageGeneric_01_sparse -.8 1.1 r ?.6; CardboardBox_05 1.5 .15 r ?.4
+cubos | TrashBin_02 0 .1 0; BoxWooden_01/Bucket_01 .8 .15 r ?.4; Bucket_02/BasketLaundry_01 -.72 .15 r ?.35; Litter_01_small .3 1. r; GarbageGeneric_01_sparse -.8 1.1 r ?.6; CardboardBox_05 1.5 .15 r ?.4
 butano | GasTank_01_red 0 .08 r; GasTank_01_blue .42 .08 r; GasTank_01_rusty .84 .1 r ?.7; BoxWooden_01 -.65 .1 0; BasketWicker_01_wood -1.3 .12 r ?.5
 cacharros | FridgeSmall_01 0 .12 0; WashingMachine_01 .95 .12 0; Stove_01 -1. .12 0; Bathtub_02/Bathtub_01 .1 1.6 80; Cardboard_Pile_05 2. 1.4 r; Bucket_01 1.8 .3 r; Tire_Stack_USSR_02 -2. .3 r
 tertulia vieja | Sofa_01 0 .2 0; BoxWooden_01 0 1.7 r; LitterInterior_01_vodka_V1 0 0 r ^; ChairOld_02 1.6 1.7 200; BarrelMetal_01_rust 2.2 .2 r; BeerBottle_01_group -.7 1.6 r; LitterInterior_USSR_01_newspaper_V1 -1.6 1.4 r; GarbageGeneric_01_sparse 1.2 2.7 r
@@ -304,14 +305,21 @@ def orchard(S, u, k):
 
 def prep(S, u, doors=True):
     """Agrupa las paredes por papel y reserva los pasos: de la cancela a la puerta y del portón al garaje."""
-    W = S.W; b0 = u["builds"][0]; H = walls(b0, -u["e2"]); by = {c: [q for q in H if q[4] == c] for c in "FSB"}; by["A"] = []; front = by["F"][0]; door = front[0] + front[3] * .4; S.cam.add(np.array([*(front[0] + front[3] * .9), *rot(front[1])[:, 0], .8, .95]), OBJETO)
-    if not u["pasos"]: u["pasos"].append((front[0] + front[3] * 3, 1.8, front[3]))
+    W = S.W; b0 = u["builds"][0]; H = walls(b0, -u["e2"]); by = {c: [q for q in H if q[4] == c] for c in "FSB"}; by["A"] = []; front = by["F"][0]; door = front[0] + front[3] * .4; T_ = umbral.salidas(b0)
+    if not T_: f_ = np.array([*(front[0] + front[3] * .9), *rot(front[1])[:, 0], .8, .95]); S.cam.add(f_, OBJETO)          # de esta casa no se sabe dónde tiene la puerta: se supone en medio de su fachada
+    if not u["pasos"]:                                         # sin cancela, la senda sale de la puerta hasta donde el patio esté libre
+        t = rot(front[1])[:, 0]; x = next((x for x in (3., 2.6, 2.2, 1.8, 1.4) if not len(S.sol.hits(np.array([*(front[0] + front[3] * x), *t, 1.35, .45]), (EDIFICIO, CERCA, OBJETO, POSTE, TRONCO, ROCA)))), 1.4); u["pasos"].append((front[0] + front[3] * x, 1.8, t))
     g = max(u["pasos"], key=lambda t: t[1]); small = min(u["pasos"], key=lambda t: t[1])
-    if doors: S.path(door, small[0], 1.4); W.wear.append((door, small[0], 1.3))
+    ruta = [door, small[0]]
+    if T_:
+        ruta = umbral.ruta(T_, front, small[0]); door = ruta[0]
+        for c, p, d, w, y, e in T_:                            # el coche sale del garaje sin rozar nada
+            if c == "portón" and d @ (g[0] - p) > .5 * np.linalg.norm(g[0] - p) and g[1] > 2.4: S.senda([p + d * .4, g[0]], 2.7, 2.); W.wear.append((p, g[0], 2.6))
+    if doors: S.senda(ruta, 1.4); [W.wear.append((a, b, 1.3)) for a, b in zip(ruta[:-1], ruta[1:])]
     for b in u["builds"][1:]:
         Q = walls(b, -u["e2"]); big = b["pf"].startswith(("Garage", "Barn", "CowShed", "Hayloft", "Workshop", "Warehouse")) or b["pf"] == "Shed_02_big_V1"
         if big:
-            q = max(Q, key=lambda t: (g[0] - t[0]) @ t[3] / max(np.linalg.norm(g[0] - t[0]), 1e-6)); w = 2.7 if b["type"] == "anexo" else 4.; e = q[0] + q[3] * (w + 1.6); S.path(q[0], e, w); S.path(e, g[0], w); W.wear.append((q[0], g[0], w)); Q = [t for t in Q if t is not q] if b["type"] == "anexo" else Q
+            q = max(Q, key=lambda t: (g[0] - t[0]) @ t[3] / max(np.linalg.norm(g[0] - t[0]), 1e-6)); V_ = [v for v in umbral.salidas(b) if v[0] == "portón"]; q = max(Q, key=lambda t: max(v[2] @ t[3] for v in V_) + .01 * ((g[0] - t[0]) @ t[3] > 0)) if V_ else q; w = 2.7 if b["type"] == "anexo" else 4.; e = q[0] + q[3] * (w + 1.6); S.path(q[0], e, w); S.path(e, g[0], w); W.wear.append((q[0], g[0], w)); Q = [t for t in Q if t is not q] if b["type"] == "anexo" else Q
         else: W.wear.append((door, b["f"][:2], 1.))
         by["A"] += Q
     return by

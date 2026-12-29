@@ -131,6 +131,10 @@ La casilla de la malla de la IA hace que los soldados sepan por dónde andar. La
 - [Reglas de diseño](docs/REGLAS.md) e [instalaciones militares, aeropuertos y puertos](docs/INSTALACIONES.md).
 - Más fotos: [bases](fotos/instalaciones_militares.jpg), [plantas de aeropuerto](fotos/aeropuertos.jpg), [puertos e industria](fotos/grandes_obras_civiles.jpg), [plazas y mercados](fotos/sitios_publicos.jpg), [estaciones del año](fotos/estaciones.jpg), [castillos](fotos/castillos.jpg), [horas del día](fotos/horas_del_dia.jpg) y [planos de 27 paisajes](fotos/planos_27_variantes.jpg).
 
+## Licencia
+
+El código es libre, con [licencia MIT](LICENSE): puedes usarlo, modificarlo y compartirlo si conservas el aviso de autoría. La licencia no alcanza a las piezas del juego ni a las de los paquetes de Workshop, que siguen las condiciones de sus autores.
+
 ---
 
 Proyecto de aficionado, sin relación con Bohemia Interactive. Arma Reforger y sus piezas son de Bohemia Interactive, y las de los paquetes de Workshop, de sus autores. Este repositorio no incluye modelos ni mapas de nadie: solo cita las piezas por su nombre e identificador.

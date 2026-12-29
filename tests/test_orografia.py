@@ -52,8 +52,18 @@ def levanta(q):
     return q, o
 
 
+def altas():
+    """Una sierra de mucho desnivel llega cerca de lo pedido con laderas de montaña de verdad, y sin pedirlo nadie toca la erosión."""
+    import numpy as np
+    from mapgen import entornos, terrain
+    from mapgen.core import Config
+    c = Config(seed=7, size=3072, entorno="montana", variante="alpino", relief=950., fijos=("relief",)); entornos.aplica(c); H = terrain.build(c).H[::4, ::4]; g = np.degrees(np.arctan(np.hypot(*np.gradient(H, 8.)))); q = np.percentile(g, (50, 80, 95))
+    d = Config(seed=7, size=3072, entorno="montana", variante="alpino"); entornos.aplica(d)
+    return [f"montañas altas: {t}" for t, mal in ((f"{H.max():.0f} m de 950", not 800 < H.max() < 1100), (f"laderas de {q.round()}", q[0] > 36 or q[1] > 43 or q[2] > 53), ("la erosión cambia sin pedirlo", terrain.porte(d) != 1.)) if mal]
+
+
 def main():
-    mal = []; R = []
+    mal = altas(); R = []
     with ProcessPoolExecutor(4) as X:
         for (e, v, s, t, k), o in X.map(levanta, PEDIDOS):
             n = f"{e}, {v}, {s}, {t / 1024:g} km, {k or 'sin pedir nada'}"; R.append(o); mal += [f"{n}: {x}" for x in o["mal"]]; print(n, {a: (round(b, 2) if isinstance(b, float) else b) for a, b in o.items() if a != "mal"}, flush=True)

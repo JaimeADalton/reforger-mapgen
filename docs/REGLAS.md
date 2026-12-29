@@ -493,7 +493,11 @@ Un puerto pedido podía quedarse sin sitio porque lo había ocupado antes algo q
 
 ### Mirar no es tocar
 
-La obra en directo la cuenta un observador aparte, que mira el mapa cada cuatro décimas sin escribir en él ni gastar un solo número del azar. Es la condición para poder enseñarla: si verla cambiara el resultado, la misma semilla dejaría de dar el mismo mapa. `test_vivo` lo comprueba fichero a fichero.
+La obra en directo la cuenta un observador aparte, que mira el mapa cada cuatro décimas sin escribir en él ni gastar un solo número del azar. Es la condición para poder enseñarla: si verla cambiara el resultado, la misma semilla dejaría de dar el mismo mapa. `test_vivo` lo comprueba fichero a fichero. El relieve a medio tallar se enseña con su altura verdadera y con las laderas que se tendrían en pie (40°): estirado hasta el desnivel pedido, como se hacía, un mapa de 1200 m sacaba agujas que el acabado no tiene. Además solo crece: sale de una mesa llana y la cumbre enseñada nunca baja ni pasa de la definitiva.
+
+Montañas altas (`terrain.porte`). La altura de una cresta es su media anchura por la pendiente que aguanta, así que estirar una sierra muy troceada solo da paredes que luego se derrumban: pidiendo 1200 m en 4 km salían 703. Cuando se pide más desnivel del que alcanza la sierra de siempre (450 m en 4 km), los ríos muerden menos, hasta la quinta parte, y los macizos salen más anchos: 940-1040 m pidiendo 1050 con las mismas pendientes (p80 39°, p95 48°; Kunar, 38° y 50°). Por debajo de esa quinta parte las laderas salen lisas como tejados. Solo actúa si el desnivel se ha fijado, y el mando ofrece hasta donde se llega en cada tamaño (650 m en 2 km, 1050 en 4, 1200 desde 8).
+
+ Si la cumbre se queda corta de lo pedido, el boceto lo dice.
 
 ### Lo anunciado se cumple
 

@@ -85,10 +85,10 @@ export class Maqueta {
 
   /* ── datos ── */
   alturas(q, dur, crudo) {
-    const u = new Uint16Array(b64(q.h).buffer), n = q.n, k = (q.max - q.min) / 65535, f = crudo ? this.relief * 1.06 / Math.max(q.max, 1) : 1, H = new Float32Array(N * N);
+    const u = new Uint16Array(b64(q.h).buffer), n = q.n, k = (q.max - q.min) / 65535, f = crudo ? Math.min(1, this.relief * 1.06 / Math.max(q.max, 1)) : 1, /* a medio tallar, el terreno se enseña con su altura: encogerlo si se pasa de lo pedido, sí; estirarlo hasta lo pedido saca picos que no existen */ H = new Float32Array(N * N);
     for (let j = 0; j < N; j++) { const y = j * (n - 1) / (N - 1), y0 = Math.min(y | 0, n - 2), fy = y - y0; for (let i = 0; i < N; i++) { const x = i * (n - 1) / (N - 1), x0 = Math.min(x | 0, n - 2), fx = x - x0, p = y0 * n + x0; const v = (u[p] * (1 - fx) + u[p + 1] * fx) * (1 - fy) + (u[p + n] * (1 - fx) + u[p + n + 1] * fx) * fy, h = q.min + v * k; H[j * N + i] = crudo && h < .02 ? -7 : h * f; } }
     const m = this.md ? suave((this.ya - this.mt) / this.md) : 1; for (let i = 0; i < H.length; i++) this.act[i] += (this.des[i] - this.act[i]) * m; if (!this.hayRelieve) this.act.fill(.5);
-    this.des = H; this.hayRelieve = true; this.mt = this.ya; this.md = corto.matches ? 0 : dur; this.sucia = true; if (!crudo) { let a = 0; for (const h of H) if (h > a) a = h; this.alto = Math.max(a, 30); } this.sube();
+    this.des = H; this.hayRelieve = true; this.mt = this.ya; this.md = corto.matches ? 0 : dur; this.sucia = true; let a = 0; for (const h of H) if (h > a) a = h; this.alto = Math.max(a, 30); this.sube();
   }
   sube() { const g = this.g; if (!g || !this.hA) return; for (const [t, d] of [[this.hA, this.act], [this.hB, this.des]]) { g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texImage2D(g.TEXTURE_2D, 0, g.R16F, N, N, 0, g.RED, g.FLOAT, d); } }
 

@@ -104,6 +104,15 @@ def evolve(h, U, K, base, dx, steps, dt, talus, diff):
     return h
 
 
+def porte(cfg):
+    """Cuánto muerden los ríos cuando se pide más desnivel del que la sierra de siempre alcanza.
+
+    Una cresta no sube más que su media anchura por la pendiente que aguanta: para ganar altura sin empinar las laderas, los macizos han de ser más anchos y
+    estar menos troceados. Con menos de la quinta parte del mordisco las laderas salen lisas como tejados; ahí se para. Solo cuando el desnivel se ha pedido."""
+    if "relief" not in cfg.fijos: return 1.
+    return float(np.clip((cfg.relief / (450. * (cfg.size / 4096) ** .4)) ** -1.5, .2, 1.))
+
+
 def build(cfg) -> World:
     G = formas.geologia(cfg); r = rng(cfg, "relieve"); M = 1024.; L = cfg.size + 2 * M; dx = 16.; n = int(L / dx) + 1; w = (n, n)
     X = (np.arange(n) * dx - M) / cfg.size; gx, gz = np.meshgrid(X, X)
@@ -121,11 +130,12 @@ def build(cfg) -> World:
     sal = G.get("salida") if not cfg.sea_side else None
     if sal is not None and sal.any(): base = sal
     K = 4.2e-2 * G["K"] * np.exp(.5 * noise(w, dx, 900, r, 2.6, 60))      # litología: roca blanda y dura
+    K = K * porte(cfg)
     t_ = G["tal"]; tal = np.tan(np.radians(np.clip(t_[0] + t_[1] * noise(w, dx, 800, r, 2.5), t_[2], t_[3])))
     h = np.where(base, 0, 4 + 3 * np.abs(noise(w, dx, 1500, r, 3)) + r.random(w)).astype(np.float64)
     h = evolve(h, up, K, base, dx, 110, 12., tal, .11)
     W_raw = float(np.percentile(h[~base], 99.5))
-    c = slice(int(M / dx), int((M + cfg.size) / dx) + 1); q = h[c, c]; k = (cfg.relief + G["nivel"]) / max(1, np.percentile(q[q > 0], 99.5)); h *= k
+    c = slice(int(M / dx), int((M + cfg.size) / dx) + 1); q = h[c, c]; k = (cfg.relief * (1 + .2 * (1 - porte(cfg))) + G["nivel"]) / max(1, np.percentile(q[q > 0], 99.5)); h *= k
     # segunda escala, 8 m: afina barrancos sin perder los valles
     z = 2; h8 = nd.zoom(h, ((n - 1) * z + 1) / n, order=3); m8 = h8.shape
     up8 = nd.zoom(up, m8[0] / n, order=1); K8 = nd.zoom(K, m8[0] / n, order=1); t8 = nd.zoom(tal, m8[0] / n, order=1); sea8 = nd.zoom(np.where(sea, np.minimum(d_sea, -.002), np.maximum(d_sea, .002)), m8[0] / n, order=1) < 0
@@ -372,11 +382,18 @@ def tiende_saltos(H, antes, D, Z, S, dique=None, tope=1.4, cerca=30.):
 
 
 def paredones(W):
-    """El paredón se busca al tallar el valle, pero solo cuenta si sigue ahí cuando las motas, las orillas y las confluencias ya están hechas."""
+    """El paredón se busca al tallar el valle, pero solo cuenta si sigue ahí cuando las motas, las orillas y las confluencias ya están hechas. El que
+    queda, al pie de una sierra muy alta, se desmorona como lo haría la ladera; si aun así sigue en pie, la auditoría lo da por fallo."""
     if getattr(W, "saltos", None) is None: return
-    H, q = W.H, W.saltos; del W.saltos; f = np.zeros(H.shape, np.float32)
-    for u, v in ((np.s_[:-1], np.s_[1:]), (np.s_[:, :-1], np.s_[:, 1:])): d = np.abs(H[u] - H[v]); f[u] = np.maximum(f[u], d); f[v] = np.maximum(f[v], d)
-    q = np.where(f > np.minimum(.8 * q, 2.4), q, 0)
+    q0 = W.saltos; del W.saltos
+    def quedan():
+        H = W.H; f = np.zeros(H.shape, np.float32)
+        for u, v in ((np.s_[:-1], np.s_[1:]), (np.s_[:, :-1], np.s_[:, 1:])): d = np.abs(H[u] - H[v]); f[u] = np.maximum(f[u], d); f[v] = np.maximum(f[v], d)
+        return np.where(f > np.minimum(.8 * q0, 2.4), q0, 0)
+    q = quedan()
+    if q.max(initial=0) > .5:
+        d = nd.distance_transform_edt(q <= .5) * CELL; t = np.minimum(2.2 + .06 * np.maximum(d - 10., 0) ** 1.5, 400.)          # lejos del paredón no se toca nada
+        antes = W.H; W.H = _derrumbe(W.H.astype(np.float32).copy(), t.astype(np.float32)).astype(antes.dtype); W.log["paredones_desmoronados"] = int((antes - W.H > .05).sum()); q = quedan()
     if q.max(initial=0) > .5: z, x = np.unravel_index(int(q.argmax()), q.shape); W.cortes.append(("valle", int(x * CELL), int(z * CELL), round(float(q[z, x]), 2)))
 
 

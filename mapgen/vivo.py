@@ -175,7 +175,21 @@ def empieza(cfg, ent, traza=0):
     """Un mapa nuevo, u otra variación del mismo: la mesa se despeja."""
     O = _obra()
     if O:
-        with O.c: O.vuelta(True); O.limpia(); O.lado = cfg.size; O.di("mapa", lado=cfg.size, entorno=cfg.entorno, variante=ent["variante"], caracter=ent["carácter"]["nombre"], estacion=ent["estación"]["nombre"], semilla=cfg.seed, traza=traza, relief=round(float(cfg.relief), 1))
+        with O.c: O.vuelta(True); O.limpia(); O.lado = cfg.size; O.talla = O.desde = O.cima = 0.; O.pide = float(cfg.relief); O.di("mapa", lado=cfg.size, entorno=cfg.entorno, variante=ent["variante"], caracter=ent["carácter"]["nombre"], estacion=ent["estación"]["nombre"], semilla=cfg.seed, traza=traza, relief=round(float(cfg.relief), 1))
+
+
+def sostenido(h, dx, grados=40.):
+    """Lo que de esas laderas se tendría en pie. A media talla el cálculo lleva paredes de 80° que el reposo derrumba al acabar: enseñarlas sería prometer picos que el mapa no va a tener."""
+    from .terrain import _derrumbe
+    h = np.array(h, np.float32); return _derrumbe(h, np.full(h.shape, np.tan(np.radians(grados)) * dx, np.float32))
+
+
+def crece(O, h, dx, v):
+    """De la mesa llana al relieve acabado, siempre hacia arriba. La primera pasada sale del llano y la segunda parte de donde quedó la primera: la cumbre enseñada nunca baja ni pasa de lo pedido."""
+    import cv2
+    h = cv2.resize(h, (257, 257), interpolation=cv2.INTER_AREA if h.shape[0] > 257 else cv2.INTER_LINEAR); a = max(float(h.max()), .1)          # con los puntos que se van a ver
+    if O.talla != dx: O.talla = dx; O.desde = O.cima
+    z = a * v ** .5 if not O.desde else O.desde + (.92 * a - O.desde) * v; O.cima = max(O.cima, min(z, .92 * O.pide)); return h * (O.cima / a)
 
 
 def erosion(h, dx, paso, de):
@@ -185,7 +199,7 @@ def erosion(h, dx, paso, de):
     if O.basta and O.basta(): raise Basta
     m = int(1024 / dx); n = int(O.lado / dx) + 1
     if h.shape[0] != int((O.lado + 2048) / dx) + 1 or paso < de - 1 and time.time() - O.ult < .16: return
-    O.ult = time.time(); O.di("erosion", paso=paso + 1, de=de, **alturas(h[m:m + n, m:m + n], 256))
+    O.ult = time.time(); O.di("erosion", paso=paso + 1, de=de, **alturas(crece(O, sostenido(h[m:m + n, m:m + n], dx), dx, (paso + 1) / de), 256))
 
 
 def mira(W, tanteo=False):

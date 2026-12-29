@@ -27,6 +27,21 @@ def variaciones():
     assert r(m(1, "casas", "reparo") + m(1, "vias", "fin", z=1)) == ["mapa", "vias", "fin"], "otra traza de la misma semilla es otro mapa"; assert r(m(1, "casas") + m(1, "vias", "reparo", z=1) + m(1, "arboles", z=2) + m(1, "fin", z=1)) == ["mapa", "vias", "reparo", "fase", "fin"]
 
 
+def picos():
+    """Con el desnivel al máximo, lo que se enseña a medio tallar nunca promete cumbres ni paredes que el mapa acabado no tenga."""
+    import base64
+
+    import numpy as np
+    from mapgen import entornos, terrain, vivo
+    from mapgen.core import Config
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as T:
+        f = Path(T) / "o.jsonl"; F = {"relief": 1200., "montanas": "8"}; c = Config(seed=7, size=2048, entorno="montana", variante="alpino", fijos=tuple(F), **F); vivo.abre(str(f)); vivo.empieza(c, entornos.aplica(c)); H = terrain.build(c).H
+        E = [q for q in map(json.loads, f.read_text("utf8").splitlines()) if q["k"] == "erosion"]; assert len(E) > 5; alto = float(H.max()); C = [q["max"] for q in E]; assert C[0] < .2 * alto and all(b >= a - .1 for a, b in zip(C, C[1:])) and .8 * alto < C[-1] <= alto, (alto, C)
+        for q in E:
+            h = np.frombuffer(base64.b64decode(q["h"]), np.uint16).reshape(q["n"], -1) * (q["max"] - q["min"]) / 65535; g = np.hypot(*np.gradient(h, 2048 / (q["n"] - 1))); assert np.degrees(np.arctan(np.percentile(g, 99))) < 50, q["paso"]
+        vivo._O.f.close(); vivo._O = None
+
+
 def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as T:
         T = Path(T); P = []
@@ -51,4 +66,4 @@ def main():
     print("vivo: correcto")
 
 
-if __name__ == "__main__": variaciones(); main()
+if __name__ == "__main__": variaciones(); picos(); main()

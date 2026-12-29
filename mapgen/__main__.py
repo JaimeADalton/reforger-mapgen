@@ -52,6 +52,7 @@ def fijar(textos):
             out[k] = f"x{x:g}"; continue
         try: out[k] = v.lower() in ("1", "si", "sí", "true") if isinstance(d, bool) else type(d)(v)
         except ValueError: raise SystemExit(f"«{v}» no vale para «{k}»: se esperaba algo como {d!r}")
+        if k == "suelos" and not 3 <= out[k] <= 7: raise SystemExit(f"«{v}» no vale para «suelos»: en un bloque de terreno caben de 3 a 7")
     return out
 
 
@@ -68,21 +69,18 @@ def opciones():
     q = s.add_parser("malla", help="calcula la malla de navegación de la IA de un mapa ya hecho, con el Workbench del juego"); q.add_argument("mapa", nargs="+", help="carpeta del mapa")
     l = s.add_parser("lote", help="genera varios mapas en paralelo"); l.add_argument("--entornos", default="todos", help="lista separada por comas, o «todos»"); l.add_argument("--semillas", default="1", help="por ejemplo 1-4 o 2,5,9"); l.add_argument("--a-la-vez", type=int, default=3); l.add_argument("--variantes", default="", help="lista separada por comas, o «todas»; vacío: la elige la semilla")
     for p in (n, l):
-        p.add_argument("--tamano", type=int, default=4096, help="lado en metros, múltiplo de 256"); p.add_argument("--salida", default="salida"); p.add_argument("--solo-base", action="store_true", help="sin paquetes de piezas de Workshop"); p.add_argument("--fijar", nargs="*", default=[], metavar="PARAMETRO=VALOR"); p.add_argument("--malla", action="store_true", help="al terminar, calcula también la malla de navegación de la IA"); p.add_argument("--intentos", type=int, default=0, help="trazados que se prueban si queda un fallo que no se puede corregir; si no se dice, 5 hasta 4 km de lado, 3 hasta 6 y 2 en los mayores")
+        p.add_argument("--tamano", type=int, default=4096, help="lado en metros, múltiplo de 256"); p.add_argument("--salida", default="salida"); p.add_argument("--solo-base", action="store_true", help="sin paquetes de piezas de Workshop"); p.add_argument("--fijar", nargs="*", default=[], metavar="PARAMETRO=VALOR"); p.add_argument("--malla", action="store_true", help="al terminar, calcula también la malla de navegación de la IA"); p.add_argument("--intentos", type=int, default=1, help="variaciones de la semilla que se admiten si quedara un fallo; de fábrica, una: los fallos se corrigen en su sitio")
     return a
 
 
 def nombre(o): return o.nombre or "_".join(x for x in (o.entorno.capitalize(), "".join(p.capitalize() for p in o.variante.split()), str(o.semilla)) if x)
 
 
-def intentos(o): return max(o.intentos or (5 if o.tamano <= 4096 else 3 if o.tamano <= 6144 else 2), 1)          # un mapa de 10 km cuesta casi una hora: antes que cinco, mejor dos y decir dónde quedó el defecto
-
-
 def nuevo(o, say=print):
     """Genera, audita, repara y exporta un mapa. Devuelve (carpeta, informe)."""
     from . import castillo, generate, militar, orografia, plano, vivo
     from .audit import richness
-    from .core import Config, NoCabe
+    from .core import Config
     from .entornos import ENTORNOS
     from .export import export, strip
     from .repara import repara
@@ -91,30 +89,21 @@ def nuevo(o, say=print):
     if o.variante and o.variante not in V: raise SystemExit(f"«{o.entorno}» no tiene la variante «{o.variante}». Hay: {', '.join(V)}")
     if o.tamano % 256 or o.tamano < 2048: raise SystemExit("El tamaño debe ser múltiplo de 256 y de 2048 m o más")
     fijo = fijar(o.fijar); clase = {}; t0 = time.time(); log = lambda s: say(f"[{time.time() - t0:5.0f} s] {s}"); mejor = None; n = strip(nombre(o))
-    otra = False          # el relieve anunciado se respeta mientras se pueda: solo cambia si el fallo está en él o si tres trazados no han bastado
-    peor, hechas, exige = {}, set(), bool(fijo) and o.tamano <= 4096          # en un mapa mayor siempre queda dónde ponerlo, y repetir el relieve cuesta minutos
-
-    def elige():
-        """El trazado que toca: uno sin probar o, si en ninguno cupo todo lo pedido, aquel en que faltó menos."""
-        q = [t for t in range(4) if t not in peor and t not in hechas]
-        return (q[0], exige) if q else next(((t, False) for t in sorted(peor, key=lambda t: (peor[t], t)) if t not in hechas), None)
-    for k in range(intentos(o)):                       # un fallo de estructura no se tapa: se vuelve a trazar con otra variación de la semilla
-        q = None if otra else elige(); otra = q is None; t, x = q or (0, False); hechas.add(t); cfg = lambda: Config(seed=o.semilla if not otra else zlib.crc32(f"{o.semilla}/{k}".encode()) % 2 ** 31, size=o.tamano, name=n, entorno=o.entorno, variante=o.variante, solo_base=o.solo_base, **{**clase, **ajuste(fijo)})          # otra variación es otro trazado, no otra comarca: la ciudad densísima no se vuelve un puñado de villas
-        try:
-            while True:
-                try: W = generate(cfg(), log, t, x); break
-                except NoCabe as e: hechas.discard(t); peor[t] = len(e.args[0]); log(f"con estos pueblos no cabe lo pedido ({', '.join(e.args[0])}): se prueba otro reparto en el mismo relieve"); t, x = elige(); hechas.add(t)
-            clase = clase or {"caracter": W.cfg.caracter}; A = repara(W, log)
+    n_ = max(o.intentos, 1); k = -1; caidas = 0
+    while n_ > 0:                                              # un solo trazado: lo que la auditoría encuentra mal se arregla en su sitio, no se vuelve a tirar el dado
+        k += 1; cfg = Config(seed=o.semilla if k < 4 else zlib.crc32(f"{o.semilla}/{k}".encode()) % 2 ** 31, size=o.tamano, name=n, entorno=o.entorno, variante=o.variante, solo_base=o.solo_base, **{**clase, **ajuste(fijo)})
+        try: W = generate(cfg, log, k if k < 4 else 0, bool(fijo)); clase = clase or {"caracter": W.cfg.caracter}; A = repara(W, log)
         except Exception:                                      # un tropiezo del programa queda anotado, pero no deja sin mapa a quien lo pidió
-            log("intento interrumpido por un error del programa:\n" + traceback.format_exc())
-            if k + 1 >= intentos(o) and mejor is None: raise
-            continue
-        log(f"auditoría: {A['piezas']} piezas, {A['parejas']} parejas comprobadas, {A['fallos']} fallos {A['detalle'] or ''}")
-        if mejor is None or A["fallos"] < mejor[1]["fallos"]: mejor = (W, A, k if otra else t)
+            caidas += 1
+            if mejor is None and caidas > 2: raise
+            if mejor is not None: log("error del programa:\n" + traceback.format_exc()); break
+            log("intento interrumpido por un error del programa:\n" + traceback.format_exc()); continue
+        n_ -= 1; log(f"auditoría: {A['piezas']} piezas, {A['parejas']} parejas comprobadas, {A['fallos']} fallos {A['detalle'] or ''}")
+        if mejor is None or A["fallos"] < mejor[1]["fallos"]: mejor = (W, A, W.cfg.traza if k < 4 else k)
         if not A["fallos"]: break
-        otra = otra or any("río" in q for q in A["detalle"]); log("queda un fallo de trazado: se prueba otra variación de la misma semilla")
+        if n_: log("queda un fallo de trazado: se prueba otra variación de la misma semilla, como se ha pedido")
     W, A, k = mejor; vivo.vuelve(W); vivo.fase("escribe"); d = export(W, o.salida, n, log); plano.guarda(W, Path(d) / "plano.jpg"); vivo.acaba(d)
-    I = {"nombre": n, "programa": programa(), "entorno": W.ent["nombre"], "variante": W.ent["variante"], "semilla": o.semilla, "variacion": k, "lado_m": o.tamano, "fijado": fijo, "orden": " ".join(["python -m mapgen nuevo", f"--entorno {o.entorno}", f"--variante \"{W.ent['variante']}\"", f"--semilla {o.semilla}", f"--tamano {o.tamano}"] + [f"--intentos {o.intentos}"] * bool(o.intentos) + ["--solo-base"] * o.solo_base + ["--fijar " + " ".join(f"{a}={b}" for a, b in fijo.items())] * bool(fijo)), "parametros": {f.name: getattr(W.cfg, f.name) for f in dataclasses.fields(W.cfg) if f.name not in ("name", "fijos", "forma")}, "paquetes": W.log.get("paquetes", []), "auditoria": {q: A[q] for q in ("piezas", "parejas", "fallos", "detalle", "ejemplos")}, "balance": balance(W), "reparado": W.log.get("reparado", []), "estacion": W.log["estación"]["nombre"], "orografia": orografia.recuento(W), "castillo": {"x": c[0], "z": c[1], "uso": next((t for t in c if t in castillo.USO), None)} if (c := W.log.get("castillo")) else None, "presa": W.log.get("presa") if isinstance(W.log.get("presa"), dict) else None, "instalaciones": militar.inventario(W), "edificios": len(W.buildings), "puentes": len(W.bridges), "km_de_via": round(sum(float(((L.p[1:] - L.p[:-1]) ** 2).sum(1).__pow__(.5).sum()) for L in W.roads) / 1000, 1), "riqueza": richness(W), "segundos": round(time.time() - t0)}
+    I = {"nombre": n, "programa": programa(), "entorno": W.ent["nombre"], "variante": W.ent["variante"], "semilla": o.semilla, "variacion": k, "lado_m": o.tamano, "fijado": fijo, "orden": " ".join(["python -m mapgen nuevo", f"--entorno {o.entorno}", f"--variante \"{W.ent['variante']}\"", f"--semilla {o.semilla}", f"--tamano {o.tamano}"] + [f"--intentos {o.intentos}"] * (o.intentos > 1) + ["--solo-base"] * o.solo_base + ["--fijar " + " ".join(f"{a}={b}" for a, b in fijo.items())] * bool(fijo)), "parametros": {f.name: getattr(W.cfg, f.name) for f in dataclasses.fields(W.cfg) if f.name not in ("name", "fijos", "forma")}, "paquetes": W.log.get("paquetes", []), "auditoria": {q: A[q] for q in ("piezas", "parejas", "fallos", "detalle", "ejemplos")}, "balance": balance(W), "reparado": W.log.get("reparado", []), "estacion": W.log["estación"]["nombre"], "orografia": orografia.recuento(W), "castillo": {"x": c[0], "z": c[1], "uso": next((t for t in c if t in castillo.USO), None)} if (c := W.log.get("castillo")) else None, "presa": W.log.get("presa") if isinstance(W.log.get("presa"), dict) else None, "instalaciones": militar.inventario(W), "edificios": len(W.buildings), "puentes": len(W.bridges), "km_de_via": round(sum(float(((L.p[1:] - L.p[:-1]) ** 2).sum(1).__pow__(.5).sum()) for L in W.roads) / 1000, 1), "riqueza": richness(W), "segundos": round(time.time() - t0)}
     (Path(d) / "informe.json").write_text(json.dumps(I, ensure_ascii=False, indent=1, default=str), "utf8"); plano.registro(o.salida) if not os.environ.get("MAPGEN_LOTE") else None; log(f"listo: {d}"); return d, I
 
 

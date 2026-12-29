@@ -166,19 +166,28 @@ El ángulo de reposo se ajustó con la parte de la tierra que supera cada pendie
 | Desmonte o terraplén máximo en el eje. Un camino que pide más no se hace: se busca otro sitio. | Asfalto 7 m, camino 5 m, pista 4,5 m, calle 4 m, sendero 2,5 m |
 | La rasante reparte la obra por igual entre cortar y rellenar. | Media de las dos envolventes de rampa máxima |
 | Donde el trazo pide zanja, la vía se corre hacia la curva de nivel. | Hasta 45 correcciones de 3 m como mucho |
-| Una vía no cruza el mar sobre un dique largo o profundo. | La profundidad y los metros de más de 40 cuentan como obra |
+| Una vía no cierra un brazo de agua con un terraplén: o lo cruza por un puente o lo rodea. | Un dique con agua a los dos lados es defecto |
+| Por mar abierto no se tiende una carretera. Las salidas del mapa se eligen donde se llega por tierra o por un puente posible. | Más de 90 m de agua seguidos sin sitio de puente |
+| Una vía principal que trazada de ida pide zanja se traza también de vuelta: las curvas entran por otro lado. | — |
+| Una revuelta no se cierra más que la calzada que lleva: por debajo de su radio el borde interior se dobla sobre sí mismo. La horquilla se abre en su sitio, sin mover los cabos. | Radio mínimo: 9,5 m en asfalto, 6 m en pista, 5,5 m en calle y camino, 2,4 m en sendero |
 | Si no hay otra traza, se admite una rampa fuerte con la obra justa. | Asfalto y calle 24 %, camino 34 %, pista 38 % |
 | Una vía que se quita se lleva su zanja: el terreno vuelve a su estado natural. | — |
 | Ninguna calzada va encima de otra: la menor cede y se une por el lateral. | Contacto máximo, el de un cruce bien hecho |
 | Un camino de labor va de una vía a otra o acaba en un sitio: granja, cabaña, ermita, mirador. Si no hay sitio al que llegar, no se hace, y lo que sobra tras el último cruce se recorta. | Cero cabos sin destino |
+| El ramal que acaba a unos metros de otra vía se alarga hasta su eje, para que las dos calzadas se toquen y compartan cota. | A menos de 7 m, salvo que ya la haya cruzado |
+| Dos caminos que se siguen de frente y solo separa un sendero se encuentran en medio de él, sin quiebro. | — |
 | Un camino no sale y vuelve al mismo punto sin servir a nadie. Antes de darlo por malo se prueban otras salidas. | Hasta cuatro salidas; entre la ida y la vuelta, 46 m de media |
 | Toda la red está unida. Una orilla que separa el mar sale del mapa por su lado o tiene embarcadero. | Cero vías sueltas |
 | La clase de una vía no se interrumpe: desde cualquier asfalto se llega a la carretera por asfalto, desde cualquier camino por camino o mejor, y desde cualquier pista por pista o mejor. | Cero tramos sueltos de su clase |
 | Cada destino pide una vía. Si no la tiene, el trecho que falta sube de clase; solo ese trecho, no la vía entera. | Polígono, puerto y estación, asfalto; granja, cantera y faro, camino; aserradero y repetidor, pista. Se busca hasta 1.100 m por asfalto y 900 m por camino o pista |
+| Para subir de clase cuenta la cuesta que quedará con el firme hecho, no la del monte. | Vale el repecho que se salva moviendo hasta 2,5 m de tierra |
 | Un camino que no sirve a nadie toma la clase de lo que lo rodea, y el que acaba en un mirador, una ruina o un puesto de caza no pasa de pista. | — |
 | Un sendero que cruza el agua o el tren a pie, sin puente ni paso, no sube nunca de clase. | — |
 | Un ramal corto que rodea un trozo de campo y vuelve a la red sin servir a nadie se quita. | Vuelta entera de menos de 430 m, fuera de los pueblos |
 | Entre dos cruces muy juntos y a cota muy distinta no se traza una calle: se quita si la red sigue unida sin ella. | Rampa de más del 27 % en calle, 36 % en camino y 41 % en pista |
+| Dos calzadas que corren pegadas van casi a la misma cota: entre ellas no caben ni el talud ni el muro. En plena ladera se quedan a dos alturas, con su muro. | Hueco de menos de 8 m; la menor se mueve hasta 2,4 m, y a partir de 4 m se deja a dos alturas |
+| Con el firme ya hecho se repasa toda la red. El tramo entre dos cruces que no admite ninguna rasante buena se quita, si por otra vía de su clase se llega a los dos cabos. | Tramo de hasta 120 m; rodeo de hasta 420 m |
+| Si el que sube a plomo hasta otra vía hace falta, se une a ella más allá, donde pasa a una altura a la que se llega rodando. Conserva sus cruces, su puente y el resto del trazo, y solo se cambia si deja menos defectos que antes. | Hasta 170 m más allá; curvas de 9,5 m de radio como poco |
 | Dos vías que se quedaron a unos pasos se unen, si entre ellas cabe el empalme. | Entre 9 y 34 m |
 | El firme se rehace con la red ya cerrada, sin mover ningún trazo. La rasante une las cuestas con curvas suaves, sin escalones. | Ondas de más de 130 m en asfalto, 75–80 m en calle y camino, 70 m en pista y 28 m en sendero |
 | La calzada es llana de lado a lado, con su arcén. | Arcén de 1,8 m; más de un 20 % de caída lateral a lo largo de 8 m es un fallo |
@@ -194,8 +203,13 @@ El ángulo de reposo se ajustó con la parte de la tierra que supera cada pendie
 | El puente es perpendicular a la corriente y apoya los dos estribos en tierra. | Desvío máximo del eje de la vía, 4,2 m |
 | No quedan medios puentes. La vía que muere encima de uno retrocede hasta la orilla y el puente desaparece. | — |
 | Dos puentes no se amontonan. | 85 m entre sitios |
+| Un brazo de mar estrecho también se cruza, con un puente de varios vanos. Vale la garganta corta entre dos bahías, y una orilla con risco: el tablero sale a la cota de la baja y la vía sube enfrente en desmonte. Vale también el estrecho pegado al borde del mapa, si se cruza a lo largo de él, y a falta de otra cosa el de playas bajas. | Hasta 130 m de agua y 12 m del tablero al fondo; a más de 20 m del borde |
+| El puente mide el agua que hay de verdad, no el ancho teórico del cauce: a la salida de un lago el río es más ancho. | Se mide en el relieve, de orilla a orilla |
+| En un puente, en su cabeza o al borde del agua no se monta ningún control militar: su patio cegaría el cauce. | 38 m |
+| La isla fortificada es suya entera: se llega por su muelle, y ningún puente, camino o paraje ajeno la pisa. | 24 m de agua alrededor |
+| Un sendero cruza por una pasarela de madera sobre pilotes. | Hasta 46 m |
 | Si la entrada pide zanja o queda pegada a una cuesta, se prueba otro sitio. | Hasta 7 intentos |
-| El estribo solo mueve la tierra de su propia vía. | Rampa de 25 m |
+| El estribo solo mueve la tierra de su propia vía y sigue su rasante: no añade una rampa encima de la cuesta. | Rampa de 25 m si la vía no trae cota; en un arroyo empieza donde acaba el agua |
 
 ### Muelles y embarcaderos
 
@@ -243,13 +257,13 @@ Cada tramo, de cruce a cruce, elige su solución según la pendiente, los acceso
 | Andén elevado sobre muro | Donde el suelo del lado de las casas está alto losa a losa, no solo de media; rampa en los dos cabos |
 | Rebaje | En el cabo que da a un cruce |
 
-En una curva cerrada, la acera usa las losas curvas del juego y el bordillo no hace pico. En las esquinas, el pavimento que cierra la cuña también es redondeado. La acera termina a la altura del cruce, sin tierra encima del remate, y un árbol que ya estuviera en su sitio se quita.
+En una curva cerrada, la acera usa las losas curvas del juego y el bordillo no hace pico. Por dentro de una curva tan cerrada que ninguna losa la dobla, la acera acaba antes de la esquina, con su remate, y sigue pasada. En las esquinas, el pavimento que cierra la cuña también es redondeado. La acera termina a la altura del cruce, sin tierra encima del remate, y un árbol que ya estuviera en su sitio se quita.
 
 La acera llega hasta la calle que la corta. Todas las losas de un tramo se alargan o se encogen lo mismo para que los dos cabos caigan en su sitio, sin una losa de otra medida al final. El margen es de un 18 % a la baja y un 20 % al alza. Un cabo que se queda a más de 1,7 m de la calle, sin nada que lo impida, es un defecto. Donde un objeto se llevó las últimas losas, el hueco se pavimenta como la calle hasta la esquina: antes ese cabo suelto obligaba a trazar de nuevo el mapa entero.
 
 Un salto entre losas sin una de estas causas es un defecto. También lo es una losa con más de 20 cm de aire debajo: donde dos calles se bifurcan a distinta cota, cada acera excava solo la tierra que le queda más cerca, y el hueco que quede bajo una losa se rellena. Si no se puede rellenar, la losa no se pone.
 
-El arco del remate de una acera sale siempre de la calzada y se va hacia atrás, como en 9 de cada 10 remates de los 9 mapas de referencia. La cuña que queda entre el arco y la calzada se pavimenta como la calle, para que la acera no parezca suelta. Ese pavimento tiene prioridad en su bloque de terreno, que solo admite cinco materiales. Con `--fijar remate_recto=si` se usa la pieza espejo: canto recto junto a la calzada y arco por detrás.
+El arco del remate de una acera sale siempre de la calzada y se va hacia atrás, como en 9 de cada 10 remates de los 9 mapas de referencia. La cuña que queda entre el arco y la calzada se pavimenta como la calle, para que la acera no parezca suelta. Ese pavimento tiene prioridad en su bloque de terreno, que solo admite siete suelos. Con `--fijar remate_recto=si` se usa la pieza espejo: canto recto junto a la calzada y arco por detrás.
 
 Las losas se tocan. En curva se abren solo lo justo para no montarse, y el remate se arrima a la última. En Gran Valle 3, 375 de 383 juntas miden menos de 12 cm y solo 4 quedan entre 12 cm y 1,9 m; el resto son pasos.
 
@@ -273,11 +287,13 @@ En la franja de la acera manda la cota de la losa: la explanada de la casa se co
 | Regla | Valor |
 |---|---|
 | La ladera que talla un río se empina al alejarse del agua hasta encontrar la montaña. Ningún valle acaba en un paredón. | Pendiente de 66 % al empezar y 300 % desde unos 74 m de la vega; el alcance crece con el río |
+| Al pie de una montaña tan alta que la ladera tallada no la alcanza, la talla muere antes del límite, con el grano del monte. | Pendiente máxima de esa franja: 340 % más la del propio monte |
 | La ladera tallada conserva parte del grano de la montaña y no corre paralela al agua. | 60 % del relieve menudo, ±3,5 m; el ancho varía entre −24 % y +34 % |
-| Entre dos ríos, y entre dos tramos de un recodo empinado, manda el valle más bajo. El suelo no salta de una vega a la otra. | Se compara por tramos de 25 m de río; un escalón de más de 2,5 m en la talla obliga a trazar de nuevo |
+| Entre dos ríos, y entre dos tramos de un recodo empinado, manda el valle más bajo. El suelo no salta de una vega a la otra. | Se compara por tramos de 25 m de río; un escalón de más de 2,5 m en la talla es defecto |
+| Donde dos brazos de un recodo van tan juntos que cada uno guarda su orilla, el desnivel se reparte en una cuesta por los dos lados. | Hasta 30 m a cada lado; ni el lecho ni la orilla se mueven, y la mota conserva la altura que sujeta el agua |
 | El río que corre más alto que el llano vecino va entre motas. La mota nace siempre en la ribera y muere pronto: no rellena la ladera de otra vertiente ni la que hay detrás de una loma. En un mapa con lagos las motas siguen ahí: el fondo del lago solo manda dentro del lago. | Cae un 9 % los primeros 20 m y cada vez más deprisa: 34 m a los 130. Ninguna orilla queda por debajo del agua |
 | Todo lo que se aplana (bases, casas en terraza, canteras) usa un talud que arranca tendido y se empina. | A 7 m empieza a empinarse; a 25 m ya es casi vertical, así que un cantil sigue siendo cantil |
-| Ninguna obra deja el terreno cortado a escuadra. Todas escriben el relieve por la misma función, que mide el salto en el borde de lo que toca. | Más de 25 cm es defecto y obliga a trazar de nuevo. Además se repasa el relieve terminado: un escalón de más de 80 cm que siga la misma fila de la malla 90 m también lo es |
+| Ninguna obra deja el terreno cortado a escuadra. Todas escriben el relieve por la misma función, que mide el salto en el borde de lo que toca. | Más de 25 cm es defecto. Además se repasa el relieve terminado: un escalón de más de 80 cm que siga la misma fila de la malla 90 m también lo es, y el banco menor que deja un derrumbe se reparte en la ladera |
 | Ninguna vía pasa por dentro de una cantera, un corral o un aserradero, tampoco las que se trazan después. | 46 m alrededor del centro del tajo |
 | Un camino de labor que vuelve pegado a sí mismo, o que solo cabe cruzando un tajo, no se da de alta: se prueba otro. | Separación mínima entre la ida y la vuelta: 1,7 anchos de vía |
 | Lo que una vía asoma tras cruzar a otra no lleva a nada y se recorta en el cruce. | Hasta 16 m, salvo que haya un destino |
@@ -285,11 +301,13 @@ En la franja de la acera manda la cota de la losa: la explanada de la casa se co
 | Ninguna vía entra torcida en un puente. | En todo el largo del vano, a menos de 2,8 m de su eje |
 | La explanación de la vía llega hasta el tablero, sin mella entre el último punto del camino y el estribo. | Escalón medido: 0–1 cm |
 | Una vía nueva no obliga a otra a meterse en el agua para cederle el paso. | Se busca otro trazado |
+| Una vía que se vuelve a trazar llega adonde iba la anterior: si acababa en la puerta de una instalación, hasta la puerta. Una obra grande, pero dentro de lo admitido, no es motivo para quitar un camino. | A menos de 8 m del cabo original; se quita solo si pasa del 97 % del límite |
 | Al unir una vía con otra o soldar dos tramos, no puede salirse de su puente: el camino se traza por otro sitio y la carretera principal conserva sus tramos originales. | Ningún punto a menos de 6,5 m del agua fuera de un puente |
 | El talud de una vía sigue la ladera por la que pasa hasta encontrar el terreno. No se corta a unos metros con una pared de tierra. | Algo más tendido o más empinado según la ladera, hasta 135 %, con el pie redondeado |
 | La tierra junto a casas, calles y trincheras se tiende hasta un talud que se sostiene, salvo que la sujete un muro. En los bancales sin muro, el escalón es un ribazo. | Un corte de más de 1,6 m en una sola casilla, a lo largo de 6 casillas, es defecto |
 | Un arrozal en cuesta baja en bandas que siguen la curva de nivel, cada una con su lámina de agua. En llano se reparte en tablas rectas. | Escalón de 50 a 95 cm, con una mota de 34 cm |
 | Las instalaciones tienen su propio relieve: el suavizado de taludes no entra en ellas ni junto a la muralla de una isla, y el suelo de su ciudadela tampoco se mueve al rematar un talud vecino. | A 12 m de su recinto y a 30 m de una muralla |
+| Al pie de una muralla, por fuera, la tierra no rebosa la coronación: el talud de la ladera empieza más atrás. | 2,4 m de franja, 10 cm por encima de la coronación como mucho |
 | Un muro militar que queda en vilo o hundido se arregla con el suelo, no quitándolo: se le tiende una cama y se vuelve a posar. | Solo bajo las piezas señaladas, con 2,5 m de transición; después se repasa todo otra vez |
 | Una senda que cruza un terraplén se amolda al talud; no lo corta. | No tiene firme que guardar: si estorba para tender la tierra, se mueve con ella |
 | El camino que sube por una isla muerde el monte sin dejar un diente de tierra. | Un corte de menos de 2,4 m se tiende en dos casillas; de 4,4 m en adelante sube a 140 % |
@@ -301,11 +319,16 @@ En la franja de la acera manda la cota de la losa: la explanada de la casa se co
 | Un muro de contención no pisa una acera ya trazada, y junto al tren no se hacen bancales. | — |
 | La estación de viajeros se arrima al andén. Si el edificio grande no cabe, se prueba con uno menor, una taquilla o una marquesina. | — |
 | La cantera excava hacia el monte. Cerca de una vía ajena conserva su talud y solo rellena un poco por debajo. | Relleno máximo: 3,2 m |
+| La cuesta de un acceso se mide desde la carretera de la que sale, no solo en su propia rasante. Si no se sube, la instalación busca otra entrada u otro sitio. | 36 % como mucho en un camino de tierra y 28 % en asfalto |
 | La explanada de una instalación manda sobre su acceso: el camino llega a la cota de la explanada, no al revés. | La puerta y los sacos terreros quedan sobre suelo llano |
 | Un muro de sacos o de hormigón militar sigue la cuesta suave, pero no se vence. Cada nido de centinela tiene su propio rellano. | Más de 11° de inclinación es defecto. La reparación le hace la cama con la pala y lo vuelve a posar, sea cual sea la cuesta |
 | Bajo una acera elevada, junto a la calzada no se rellena, pero la tierra del lado de las casas sí se rebaja: si no, taparía la losa. | Franja de 2,4 m desde el borde de la calzada |
 | Un peñasco es un frente de roca con lomo redondeado: es más alto en el centro, muere en sus dos puntas y sus costados se recogen hacia atrás. | La altura sube a lo largo del 42 % del frente desde cada punta |
 | Un corte del terreno que no contiene un muro se tiende. | Hasta que la ladera queda en 49° o menos, sin mover vías, casas ni muros |
+| Donde no cabe el talud, porque arriba y abajo hay calzada, acera o casa, se levanta un muro de contención que sigue el escalón, con baranda si por arriba pasa gente. Entre dos aceras que se juntan va en cuña con ellas y, si no cabe, la de arriba se apoya en él. | Desde 1,3 m de escalón; dos hiladas si pasa de lo que da una pieza |
+| Si la vía va pegada al mar y en tierra no cabe el talud, el pie del terraplén entra en el agua, como una escollera. | Solo rellena; no baja el fondo |
+| La cuenca de un lago pedido muere en la ladera: lo rebajado y lo recrecido se van perdiendo hasta que no cambia nada. | 60 celdas alrededor de la orilla |
+| El foso que queda tras un paseo se rellena resolviendo a la vez la altura de todos los nudos de la malla. Donde la malla no llega, una segunda hilada de muro enterrada lo cierra. | La tierra no asoma por encima de la coronación |
 
 ### Edificios, fachadas y conjuntos
 
@@ -350,6 +373,7 @@ En la franja de la acera manda la cota de la losa: la explanada de la casa se co
 | Entre dos murallas de una isla se rellena solo donde las dos se miran. Tierra sin muro que la sujete es defecto. | 40 m² como mucho; con más, se elige otra isla |
 | El suelo que se ve es el que toca: ni pavimento en recta por el campo, ni nieve sobre las huertas, ni fondo del mar en una ladera seca. | Más de 120 m² es defecto. Se mira lo pintado, no lo previsto |
 | Una calleja no puede estropear el cruce de otra que ya estaba bien. | Al trazarla se vuelven a medir los encuentros vecinos |
+| Una calleja no mueve tierra: va por encima de lo que allanaron los solares. Se le mide la pendiente, no la obra. | Pendiente hasta el 34 % |
 | Lo que está suelto por fuera de una base no pisa el arcén de una vía ajena, aunque la vía se trace después. | 90 cm desde la calzada |
 
 ### Estaciones y clima
@@ -472,11 +496,30 @@ La obra en directo la cuenta un observador aparte, que mira el mapa cada cuatro 
 
 ### Lo anunciado se cumple
 
-La maqueta enseña el relieve antes de generar. Si el trazado salía con un defecto sin arreglo, el segundo intento cambiaba la semilla entera y el mapa acababa siendo otro: en `mapas_v3`, 18 de 33. Ahora el azar del relieve y el de los caminos van por separado. Los cuatro primeros intentos conservan el relieve, la costa y el carácter, y solo mueven caminos y pueblos. El último cambia también el relieve, y uno que falle en el río va directo a eso.
+La maqueta enseña el relieve antes de generar. Si el trazado salía con un defecto sin arreglo, el segundo intento cambiaba la semilla entera y el mapa acababa siendo otro: en `mapas_v3`, 18 de 33. Ahora el azar del relieve y el de los caminos van por separado, así que otro trazado conserva el relieve, la costa y el carácter.
+
+### Se arregla, no se repite
+
+Volver a tirar los dados arreglaba un fallo sin entenderlo: el mapa entero se tiraba por una rampa o por un puente que faltaba, y el siguiente podía salir con otro. Con un solo trazado fallaba uno de cada cinco. Se buscó la causa de cada fallo y ahora cada uno tiene su arreglo en el sitio donde aparece. Ningún umbral de la auditoría se ha aflojado para conseguirlo; al contrario, vigila dos cosas más: la calzada plegada y el terraplén que cierra un brazo de agua. Solo se afinó una excepción que ya existía: el escalón que queda bajo la fachada de una casa lo sujeta su zócalo, y ahora se mira con la planta entera de la casa y no solo con su centro.
 
 ### Los suelos se mezclan por franjas
 
 Pintar los suelos era el momento de más memoria: todas las capas del mapa a la vez, varias veces repetidas. Ahora se mezclan por franjas y se suelta lo que ya no hace falta. En cuatro paisajes el resultado es el mismo celda a celda con la mitad de memoria, y es lo que permite los mapas de 10 km con el juego instalado en el mismo equipo.
+
+### Un suelo no se corta: se deshace
+
+El terreno se guarda en bloques de 64 m, y cada bloque lleva una lista corta de suelos. Cada uno elegía los suyos sin mirar al de al lado: el que estaba en uno y faltaba en el otro acababa en línea recta, y eso pasaba en 7 de cada 100 téxeles de borde. En los mapas oficiales, en ninguno.
+
+| Regla | Cómo |
+|---|---|
+| Caben siete suelos por bloque, no cinco | El Workbench ofrece dos formatos: 8 bits por suelo (cinco) o 5 bits (siete). Se usa el segundo, como tres de los mapas de referencia. Con `--fijar suelos=5` se vuelve al primero, algo más ligero de pintar |
+| Los bloques eligen mirando a sus vecinos | Se queda fuera lo que menos se nota, contando lo que hay que deshacer en cada borde. Donde se juntan cuatro bloques, al menos un suelo es de los cuatro |
+| Lo que el vecino no lleva se deshace antes de llegar | Deja paso a su pariente más cercano en un frente irregular de 3 a 14 m |
+| El borde es de los dos | La última fila de téxeles de un bloque y la primera del siguiente son el mismo sitio y dicen lo mismo |
+| La frontera es dibujo, no degradado | Un suelo entra en otro a manchas de uno a varios metros: matas en la hierba, grano en la tierra, grietas en la piedra. En cuesta las manchas se estiran ladera abajo |
+| Lo pavimentado no se toca | Ni el asfalto, ni el hormigón, ni el adoquín, ni el firme de un camino: solo cambia su orilla |
+
+La auditoría da por defecto cualquier corte recto de 8 m o más.
 
 ### Malla de navegación
 

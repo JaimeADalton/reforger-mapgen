@@ -22,6 +22,11 @@ def movida(q, dx, dz, giro=0., marca="x"):
     o = rot(q[3]) @ np.array([dx, dz]); return (q[0], q[1] + o[0], q[2] + o[1], q[3] + giro, *q[4:8], marca)
 
 
+def en_planta(W, p):
+    """¿Está dentro del rectángulo de una casa? Será un porche o un entrante: al apartarlo de su pared puede quedar contra otra, y entonces no hay defecto que ver."""
+    return any(abs((p[0] - f[0]) * f[2] + (p[1] - f[1]) * f[3]) < f[4] and abs((p[1] - f[1]) * f[2] - (p[0] - f[0]) * f[3]) < f[5] for f in (b["f"] for b in W.buildings))
+
+
 def siembras(W, r):
     I = W.items; C = [q for q in I["Cercados"] if box(q[0])[3] - box(q[0])[0] > 2]; una = lambda Q: Q[r.integers(len(Q))]
     M = [q for q in I.get("Muelle", []) if q[0].startswith("PierWooden") and q[8] == "arrimado"]; R = [q for q in I.get("Rocas", []) if q[8] != "sobre" and box(q[0])[3] - box(q[0])[0] > .8]
@@ -46,7 +51,7 @@ def siembras(W, r):
     def alto(): i = una([i for i, q in enumerate(I["Muelle"]) if q[8] == "arrimado" and q in M]); q = I["Muelle"][i]; I["Muelle"][i] = (*q[:5], q[5] + 1.4, *q[6:])
     def seco(): b = una([b for b in W.buildings if bil(W.river_d, np.array([[b["x"] + 60., b["z"]]]))[0] > 30]); p = np.array(b["f"][:2]) + [60., 0]; I["Muelle"].append(("PierWooden_01_10m", *p, 0., 1., -.6, 0., 0., "arrimado"))
     def aire(): q = una([q for q in I["Detalle"] if q[8] != "sobre" and box(q[0])[4] > .3]); I["Detalle"].append((q[0], q[1], q[2], q[3], q[4], q[5] + 6., 0., 0., ""))
-    D = [i for i, q in enumerate(I.get("Rocas", [])) if q[8] == "ladera" and "Cliff" in q[0]]; Pa = [i for i, q in enumerate(I["Detalle"]) if q[8] == "pared"]; E = [i for i, q in enumerate(I.get("Aceras", [])) if "_End_" in q[0]]; cad = {}
+    D = [i for i, q in enumerate(I.get("Rocas", [])) if q[8] == "ladera" and "Cliff" in q[0]]; Pa = [i for i, q in enumerate(I["Detalle"]) if q[8] == "pared" and not en_planta(W, q[1:3])]; E = [i for i, q in enumerate(I.get("Aceras", [])) if "_End_" in q[0]]; cad = {}
     for i, q in enumerate(I["Cercados"]):
         if q[8].startswith("c") and not re.search("Gate|Door|Pole|pole", q[0]): cad.setdefault(q[8], []).append(i)
     cad = [v for v in cad.values() if len(v) > 3]
@@ -56,7 +61,7 @@ def siembras(W, r):
     al_reves = {i for i, _ in aceras.vueltos(W)}; E = [i for i in E if i not in al_reves]
     def cambia(l, i, **k): q = list(I[l][i]); [q.__setitem__({"n": 0, "x": 1, "z": 2, "yaw": 3, "sc": 4, "dy": 5, "pi": 6}[a], v) for a, v in k.items()]; I[l][i] = tuple(q)
     def zanja(): i = otra("Rocas", D); cambia("Rocas", i, dy=I["Rocas"][i][5] + 5.)          # laja levantada: deja ver el hueco que tiene detrás
-    def despega(): i = otra("Detalle", Pa); q = I["Detalle"][i]; o = rot(q[3])[:, 1] * 2.2; cambia("Detalle", i, x=q[1] + o[0], z=q[2] + o[1])
+    def despega(): i = otra("Detalle", Pa); q = I["Detalle"][i]; o = rot(q[3])[:, 1] * 3.; cambia("Detalle", i, x=q[1] + o[0], z=q[2] + o[1])
     def reves(): i = otra("Aceras", E); q = I["Aceras"][i]; R_ = rot(q[3]); c = np.array(q[1:3]) + R_[:, 0] * 2; n = c + R_[:, 0] * 2; cambia("Aceras", i, x=n[0], z=n[1], yaw=q[3] + 180)
     def mezcla(): i = otra("Cercados", [v[1] for v in cad]); cambia("Cercados", i, n="TinWall_01_3m_rusty" if "TinWall" not in I["Cercados"][i][0] else "WoodenFence_01_4m")
     Po = [i for i, q in enumerate(I["Cercados"]) if "Gate" in q[0] and q[8][:1] == "c"]
@@ -94,7 +99,7 @@ def huellas():
 
 
 def suelos(W):
-    """Defectos de lo pintado: un pavimento sin coordenadas, nieve donde no nieva y fondo del mar tierra adentro."""
+    """Defectos de lo pintado: un pavimento sin coordenadas, nieve donde no nieva, fondo del mar tierra adentro y un suelo cortado en el borde de un bloque."""
     mal = []; V = W.surf; forma = next(iter(V.values())); uno = 255 if forma.dtype == np.uint8 else 1.; r = np.nonzero((W.H > 4.) & (W.nieve < .05)) if getattr(W, "nieve", None) is not None else np.nonzero(W.H > 4.); j = len(r[0]) // 2; z, x = np.clip(r[0][j], 12, W.n - 12), np.clip(r[1][j], 12, W.n - 12); w = np.s_[z - 6:z + 6, x - 6:x + 6]; H = W.H[w].copy(); W.H[w] = np.maximum(H, 4.)
     def capa(nombre):
         copia = {k: v[w].copy() for k, v in V.items()}; nueva = nombre not in V; V.setdefault(nombre, np.zeros_like(forma)); [v[w].fill(0) for v in V.values()]; V[nombre][w] = uno; hay = audit(W)["detalle"]
@@ -105,6 +110,9 @@ def suelos(W):
     if getattr(W, "nieve", None) is not None: casos["nieve fuera de su sitio"] = lambda: capa("Dirt_Nieve")
     def pavimento(): W.paved.append((np.array([[np.nan, 5.], [9., 5.], [9., 9.]]), "Asphalt_01")); hay = audit(W)["detalle"]; W.paved.pop(); return hay
     casos["pavimento imposible"] = pavimento
+    def corte():          # un bloque se queda sin el suelo que comparte con el de al lado, y el vecino no se entera
+        k, z, x = max(((k, z, x) for k, K in W.surf_keep.items() for z, x in np.argwhere(K[1:] & K[:-1])[::7]), key=lambda q: int(V[q[0]][(q[1] + 1) * 32, q[2] * 32:q[2] * 32 + 33].astype(int).sum())); W.surf_keep[k][z, x] = False; hay = audit(W)["detalle"]; W.surf_keep[k][z, x] = True; return hay
+    casos["suelo cortado en línea recta"] = corte
     for k, f in casos.items(): hay = k in f(); print(f"{k:28} detectado {hay}"); hay or mal.append((k, "se escapa"))
     W.H[w] = H; return mal
 

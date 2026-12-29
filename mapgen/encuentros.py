@@ -1,6 +1,8 @@
 """Encuentros entre vías: dos calzadas nunca comparten trazado. Una vía o cruza a otra de frente o muere en su costado.
 
 `montadas` mide el defecto y `separa` lo evita al dar de alta cada vía: quita el tramo que iría encima de otra y une los extremos por el lateral."""
+from itertools import chain
+
 import numpy as np
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
@@ -21,7 +23,7 @@ def contact(p, h, F, tree, skip=None, air=1.5):
     P, T, O, K = F; t = tangents(p); R = K.max() + h + air + 1; m = np.zeros(len(p), bool); w = np.full(len(p), -1); si = np.ones(len(p))
     V = tree.query_ball_point(p, R); n = np.fromiter(map(len, V), int, len(V))
     if not n.sum(): return m, w, si
-    a = np.repeat(np.arange(len(p)), n); J = np.fromiter((j for v in V for j in v), int, int(n.sum()))          # todas las parejas a la vez: en un mapa de 10 km son millones
+    a = np.repeat(np.arange(len(p)), n); J = np.fromiter(chain.from_iterable(V), int, int(n.sum()))          # todas las parejas a la vez: en un mapa de 10 km son millones
     if skip is not None: k = O[J] != skip; a, J = a[k], J[k]
     d = np.linalg.norm(P[J] - p[a], axis=1); s = np.abs(T[J, 0] * t[a, 1] - T[J, 1] * t[a, 0]); over = d < np.where(s < .55, K[J] + h + air, K[J] + .35 * h); a, J, s, d = a[over], J[over], s[over], (d - K[J])[over]
     if len(a): o = np.lexsort((np.arange(len(a)), d, a)); _, i = np.unique(a[o], return_index=True); i = o[i]; m[a[i]] = True; w[a[i]] = O[J[i]]; si[a[i]] = s[i]          # de cada punto, la calzada que más pisa
@@ -42,11 +44,12 @@ def _boca(M, q, h, hw, si):
     return min(np.linalg.norm(q - M.p[e], axis=1).min() for e in (0, -1)) < h + 1.5 and fair(0, len(q), len(q) + 1, h, hw(M), si, 2.)
 
 
-def montadas(roads, hw):
-    """Tramos en los que una calzada va encima o pegada a otra más de lo que pide el encuentro."""
+def montadas(roads, hw, solo=None):
+    """Tramos en los que una calzada va encima o pegada a otra más de lo que pide el encuentro. solo: índices de las vías que se miran, contra todas."""
     if len(roads) < 2: return []
     F = _field(roads, hw); t = cKDTree(F[0]); out = []; de = np.r_[0, np.cumsum(np.bincount(F[2], minlength=len(roads)))]
     for i, L in enumerate(roads):
+        if solo is not None and i not in solo: continue
         p = F[0][de[i]:de[i + 1]]; h = hw(L); m, w, si = contact(p, h, F, t, i)
         ok = lambda a, b: fair(a, b, len(p), h, hw(roads[int(np.bincount(w[a:b]).argmax())]), float(np.median(si[a:b])), 2.)          # dos metros de más en una boca no son una calzada montada
         for a, b in runs(m):
@@ -264,6 +267,8 @@ def recorta(W, hw=None):
             if not len(J): continue
             d, j = cKDTree(P[J]).query(q); m = (d < borde(J[j], np.arange(len(q)))) & ~punta[J[j]]; mete = .95 if firme(L) in DURO else 0.; L.oculto += [(float(x[a_]) + mete, float(x[b_ - 1]) - mete) for a_, b_ in runs(m) if (b_ - a_) * .25 > max(.75, 2 * mete) and not (mete and (a_ < 3 and L.fin[0] > 0 or b_ > len(q) - 3 and L.fin[1] > 0))]
 
+    _aparta(W)
+
 
 DURO = {"adoquín": "=Cobblestone_01_Wave", "asfalto": "=Asphalt_01"}
 
@@ -309,7 +314,7 @@ def retira(L, emp, tope=9.):
 
 def visible(L, minimo=2.5):
     """Tramos de la vía que se dibujan: sin puentes, sin lo que tapa una plaza y sin lo que caería sobre otra calzada."""
-    p = np.asarray(L.p)[:, :2]; s = _eje(p)[0]; fin = getattr(L, "fin", (0., 0.)); quita = list(getattr(L, "oculto", ())); m = np.asarray(L.cut, bool).copy(); tp = getattr(L, "tapada", None)
+    p = np.asarray(L.p)[:, :2]; s = _eje(p)[0]; fin = getattr(L, "fin", (0., 0.)); quita = list(getattr(L, "oculto", ())); m = np.asarray(L.cut, bool).copy() if getattr(L, "cut", None) is not None else np.zeros(len(p), bool); tp = getattr(L, "tapada", None)
     if tp is not None and len(tp) == len(m): m |= tp
     quita += [(s[max(a - 1, 0)], s[min(b, len(s) - 1)]) for a, b in runs(m)]; T = [(fin[0], s[-1] - fin[1])]
     for a, b in quita: T = [(u, v) for c, d in T for u, v in ((c, min(d, a)), (max(c, b), d)) if v - u > .01]
@@ -317,15 +322,26 @@ def visible(L, minimo=2.5):
     return [corta(a, b) for a, b in T if b - a > minimo]
 
 
-def pisadas(W, tope=1.):
-    """Metros de una vía dibujados sobre la calzada de otra de distinto firme: [(vía, sobre, metros, x, z)]."""
+def _aparta(W, vueltas=24):
+    """Repaso de lo dibujado: en una horquilla, el cabo de la que sigue de frente aún puede rozar la calzada que se abre a su lado. Retrocede medio metro cada vez, lo justo para no pisarla."""
+    for i, j in {(i, j) for i, j, _ in pisadas(W, donde=True)}:
+        for _ in range(vueltas):
+            B = pisadas(W, donde=True, solo=(i, j))
+            if not B: break
+            L = W.roads[i]; s, x, q = _eje(L.p); u = float(x[int(np.argmin(np.linalg.norm(q - B[0][2], axis=1)))]); a, b = L.fin[0], float(s[-1]) - L.fin[1]
+            if min(u - a, b - u) > 9.: break
+            L.fin[0 if u - a <= b - u else 1] += .5
+
+
+def pisadas(W, tope=1., donde=False, solo=None):
+    """Metros de una vía dibujados sobre la calzada de otra de distinto firme: [(vía, sobre, metros, x, z)]. Con donde=True, [(índice de la vía, índice de la otra, punto)]; solo, una pareja."""
     from .site import REAL
-    V = [np.vstack([_eje(q, .5)[2] for q in v]) if (v := visible(L)) else np.zeros((0, 2)) for L in W.roads]; X = [[_eje(q, .5)[2][[0, -1]] for q in visible(L)] for L in W.roads]; X = [np.vstack(x) if x else np.zeros((0, 2)) for x in X]; bad = []
-    for i, L in enumerate(W.roads):
-        for j, M in enumerate(W.roads):
+    ve = [visible(L) if solo is None or i in solo else [] for i, L in enumerate(W.roads)]; V = [np.vstack([_eje(q, .5)[2] for q in v]) if v else np.zeros((0, 2)) for v in ve]; X = [[_eje(q, .5)[2][[0, -1]] for q in v] for v in ve]; X = [np.vstack(x) if x else np.zeros((0, 2)) for x in X]; bad = []
+    for i, L in enumerate(W.roads) if solo is None else [(solo[0], W.roads[solo[0]])]:
+        for j, M in enumerate(W.roads) if solo is None else [(solo[1], W.roads[solo[1]])]:
             if j == i or firme(M) == firme(L) or manda(M) < manda(L) or manda(M) == manda(L) and j < i or not len(V[i]) or not len(V[j]) or (V[i].min(0) > V[j].max(0) + 5).any() or (V[j].min(0) > V[i].max(0) + 5).any(): continue
             d, k = cKDTree(V[j]).query(V[i]); m = (d < .8 * REAL[M.kind]) & (np.linalg.norm(V[j][k][:, None] - X[j][None], axis=2).min(1) > 1.6)
-            if .5 * m.sum() > tope: bad.append((L.kind, M.kind, round(.5 * float(m.sum()), 1), *V[i][np.nonzero(m)[0][0]].round(1)))
+            if .5 * m.sum() > tope: bad.append((i, j, V[i][np.nonzero(m)[0][-1]]) if donde else (L.kind, M.kind, round(.5 * float(m.sum()), 1), *V[i][np.nonzero(m)[0][0]].round(1)))
     return bad
 
 

@@ -111,7 +111,7 @@ def lamps(W):
 
 
 def bridges(W):
-    """Levanta los puentes en los sitios elegidos al trazar la red. El sendero vadea."""
+    """Levanta los puentes en los sitios elegidos al trazar la red: de hormigón para los caminos, y una pasarela de madera sobre pilotes para el sendero."""
     W.bridges = []; cruces.vigentes(W)
     for L in W.roads: L.cut = np.zeros(len(L.p), bool)
     for i in sorted({i for L in W.roads for i in getattr(L, "x", [])}):
@@ -120,19 +120,27 @@ def bridges(W):
             for L in W.roads:
                 if i in getattr(L, "x", []): L.cut |= np.linalg.norm(L.p - s["c"], axis=1) < 2.4
             continue
-        for j in range(k): W.bridges.append((name, *(o + v * ln * j), yaw, h0 + .02 - cruces.TABLERO.get(name, 0.)))
-        for j in range(1, k): n_, du, dy = cruces.PILA; W.bridges.append((n_, *(o + v * (ln * j + du)), yaw, h0 + .02 - dy))          # una pila en cada junta
-        for g in (-1, 1): ramp(W, s["c"] + v * g * (ln * k / 2 + 2.5), v, h0, i)
+        gira, corre = cruces.EJE.get(name, (0., 0.))
+        for j in range(k): W.bridges.append((name, *(o + v * (ln * j + corre)), yaw + gira, h0 + .02 - cruces.TABLERO.get(name, 0.)))
+        for j in range(1, k) if name != cruces.SENDA[0] else (): n_, du, dy = cruces.PILA; W.bridges.append((n_, *(o + v * (ln * j + du)), yaw, h0 + .02 - dy))          # una pila en cada junta
+        for g in (-1, 1): ramp(W, s["c"] + v * g * (ln * k / 2 + 2.5), v, h0, i, *((4.5, 6.) if name != cruces.SENDA[0] else (1.5, 4.)))
         for L in W.roads:
             if i in getattr(L, "x", []): L.cut |= (np.linalg.norm(L.p - s["c"], axis=1) < ln * k / 2 - 1.5)
     W.log["puentes"] = sum(b[0] != cruces.PILA[0] for b in W.bridges); W.log["puentes_mal"] = cruces.check(W)
 
 
-def ramp(W, q, v, z, i):
-    """Estribo: sube el terreno hasta el tablero con una rampa de 25 m. Solo toca la vía del puente: otra que pase cerca conserva su rasante."""
-    c = CELL; R = 30; x0, z0 = np.maximum(((q - R) / c).astype(int), 0); w = (slice(z0, min(W.n, z0 + int(2 * R / c))), slice(x0, min(W.n, x0 + int(2 * R / c)))); Z, X = np.mgrid[w]; d = np.stack([X * c - q[0], Z * c - q[1]], -1); t = np.abs(d @ v); s = np.abs(d @ np.array([-v[1], v[0]])); f = (1 - smooth01((s - 4.5) / 6)) * (1 - smooth01((t - 3.5) / 20)); H = W.H[w]
-    xz = np.c_[X.ravel(), Z.ravel()] * c; cerca = [(i in getattr(L, "x", []), L.p[np.linalg.norm(L.p - q, axis=1) < 60]) for L in W.roads]; dist = lambda m: np.min([cKDTree(p).query(xz)[0] for o, p in cerca if o == m and len(p)] or [np.full(len(xz), 99.)], 0).reshape(H.shape)
-    f = np.where(dist(True) < dist(False) + 1., f, 0); pega(W, w, np.where(W.river_d[w] < 5.7, H, H + (z - H) * f), "estribo")
+def ramp(W, q, v, z, i, llano=4.5, cae=6.):
+    """Estribo: el terreno sube hasta el tablero y sigue la rasante de la vía, que ya llega a su cota; si la vía no la trae, una rampa de 25 m. Solo toca la vía del puente: otra que pase cerca conserva la suya."""
+    c = CELL; R = 30; x0, z0 = np.maximum(((q - R) / c).astype(int), 0); w = (slice(z0, min(W.n, z0 + int(2 * R / c))), slice(x0, min(W.n, x0 + int(2 * R / c)))); Z, X = np.mgrid[w]; d = np.stack([X * c - q[0], Z * c - q[1]], -1); t = np.abs(d @ v); s = np.abs(d @ np.array([-v[1], v[0]])); f = (1 - smooth01((s - llano) / cae)) * (1 - smooth01((t - 3.5) / 20)); H = W.H[w]
+    xz = np.c_[X.ravel(), Z.ravel()] * c; cerca = [(i in getattr(L, "x", []), L.p[np.linalg.norm(L.p - q, axis=1) < 60]) for L in W.roads]; dist = lambda m: np.min([cKDTree(p).query(xz)[0] for o, p in cerca if o == m and len(p)] or [np.full(len(xz), 99.)], 0).reshape(H.shape); S = W.sites[i]
+    P, Y = [], []
+    for L in W.roads:
+        if i not in getattr(L, "x", []) or getattr(L, "h", None) is None or len(L.h) != len(L.p): continue
+        l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L.p, axis=0), axis=1))]; x = np.arange(0, l[-1], 1.); p = np.c_[np.interp(x, l, L.p[:, 0]), np.interp(x, l, L.p[:, 1])]; y = np.interp(x, l, np.asarray(L.h, float)); k = np.linalg.norm(p - q, axis=1); m = k < 60.
+        if m.any() and abs(y[int(k.argmin())] - z) < .6: P.append(p[m]); Y.append(y[m])
+    T = np.full(H.shape, float(z))
+    if P: T = np.concatenate(Y)[cKDTree(np.vstack(P)).query(xz)[1]].reshape(H.shape); T = z + (T - z) * smooth01((t - 2.) / 5.)          # pegado al tablero, a ras de él
+    f = np.where(dist(True) < dist(False) + 1., f, 0); orilla = 5.7 if S.get("mar") else min(5.7, S["w"] + .7); pega(W, w, np.where(cruces.cauce(W, w) < orilla, H, H + (T - H) * f), "estribo")          # en un arroyo el agua acaba antes, y el estribo empieza donde acaba el agua
 
 
 def poles(W):

@@ -71,6 +71,7 @@ class Config:
     brazos: str = "auto"             # cuántas bifurcaciones: un río que se parte y vuelve a juntarse, o que llega al mar por dos bocas
     silueta: str = "auto"            # forma del relieve: auto, la del paisaje; o una de entornos.SILUETA
     playas: float = 1.               # anchura de las playas, sobre la que trae la costa
+    suelos: int = 7                  # suelos que caben en un bloque de 64 m, en los dos formatos del Workbench: hasta 7 (de 5 bits) o 5 (de 8 bits, algo más ligero de pintar)
     trazado: str = "auto"            # cómo crecen los pueblos: auto, según la región y el sitio; o una de poblados.FORMA, que entonces manda en casi todos
     separacion: float = 1.           # distancia entre casas: menos de 1 aprieta, más de 1 afloja
     plazas: float = 1.               # plazas, parques y mercados
@@ -275,6 +276,21 @@ def _racha(H, u):
     return b, bi, bj
 
 
+def desalinea(H, largo=70., salto=.7, tope=4.):
+    """La ladera que se desmorona lo hace nodo a nodo, y a veces deja un banco de un metro largo que sigue la misma fila de la malla: la naturaleza no
+    traza rectas de este a oeste. Ese banco se reparte en la ladera. Un cantil de verdad pasa de `tope` y no se toca. Devuelve (relieve, bancos repartidos)."""
+    n = 0; H = np.ascontiguousarray(H).copy()
+    for eje in (0, 1):
+        A = H if eje == 0 else np.ascontiguousarray(H.T)
+        for _ in range(40):
+            k, i, j = _racha(A, salto)
+            if k * CELL < largo or abs(float(A[i + 1, j - k // 2] - A[i, j - k // 2])) > tope: break
+            z0, z1, x0, x1 = max(i - 11, 0), min(i + 13, A.shape[0]), max(j - k - 11, 0), min(j + 13, A.shape[1]); V = A[z0:z1, x0:x1]; Z, X = np.mgrid[z0:z1, x0:x1]
+            w = smooth01((9. - np.abs(Z - i - .5)) / 6.) * smooth01((np.minimum(X - (j - k), j - X) + 10.) / 8.); A[z0:z1, x0:x1] = V + (nd.gaussian_filter(V, (2.2, 1.), mode="nearest") - V) * w; n += 1
+        H = A if eje == 0 else np.ascontiguousarray(A.T)
+    return H, n
+
+
 def escuadra(W, largo=90., salto=.8):
     """Repasa el relieve terminado: un cantil natural no sigue la malla. Noventa metros de escalón en la misma fila son el borde de una ventana mal cosida."""
     rd = getattr(W, "river_d", None); T = W.H if rd is None or np.shape(rd) != W.H.shape else np.where(rd < 14., np.nan, W.H).astype(W.H.dtype)          # la orilla de un cauce es un escalón natural
@@ -299,6 +315,38 @@ def resample(p, step):
     d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
     n = max(2, int(round(d[-1] / step)) + 1); s = np.linspace(0, d[-1], n)
     return np.c_[np.interp(s, d, p[:, 0]), np.interp(s, d, p[:, 1])]
+
+
+def radio(p):
+    """Radio de la circunferencia que pasa por cada punto y sus dos vecinos."""
+    a, b, c = p[:-2], p[1:-1], p[2:]; l = lambda u, v: np.linalg.norm(v - u, axis=1); S = np.abs((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0]) / 2; return np.r_[1e9, l(a, b) * l(b, c) * l(a, c) / np.maximum(4 * S, 1e-9), 1e9]
+
+
+@njit(cache=True)
+def _abre(p, w, l, R, vueltas):
+    n = len(p)
+    for it in range(vueltas):
+        peor = 0.
+        for m in (1, 2, 4):
+            tope = (m * l) ** 2 / R
+            for i in range(m, n - m):
+                a, b = i - m, i + m; dx = p[a, 0] + p[b, 0] - 2 * p[i, 0]; dy = p[a, 1] + p[b, 1] - 2 * p[i, 1]; d = np.sqrt(dx * dx + dy * dy); c = d - tope; s = w[a] + w[b] + 4 * w[i]
+                if c <= 0 or s < 1e-9: continue
+                if m == 1: peor = max(peor, c / tope)
+                k = .6 * c / (s * d); p[a, 0] -= w[a] * k * dx; p[a, 1] -= w[a] * k * dy; p[b, 0] -= w[b] * k * dx; p[b, 1] -= w[b] * k * dy; p[i, 0] += 2 * w[i] * k * dx; p[i, 1] += 2 * w[i] * k * dy
+        for i in range(n - 1):
+            dx = p[i + 1, 0] - p[i, 0]; dy = p[i + 1, 1] - p[i, 1]; d = np.sqrt(dx * dx + dy * dy); s = w[i] + w[i + 1]
+            if s < 1e-9 or d < 1e-9: continue
+            k = (d - l) / (s * d); p[i, 0] += w[i] * k * dx; p[i, 1] += w[i] * k * dy; p[i + 1, 0] -= w[i + 1] * k * dx; p[i + 1, 1] -= w[i + 1] * k * dy
+        if peor < .02 and it > 30: break
+
+
+def abre(p, R, donde, quietos=(), alcance=85., paso=2.):
+    """Abre una revuelta más cerrada que R. Alisarla no sirve: acerca el vértice a los brazos y la cierra más. Aquí el trazo se comporta como un alambre que no se deja doblar por debajo de R: conserva
+    su largo y los brazos se separan lo justo, como el ensanche de una horquilla de montaña. donde: puntos del trazo que giran de más; quietos: sitios que no se mueven."""
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; a = int(np.searchsorted(s, s[min(donde)] - alcance)); b = min(int(np.searchsorted(s, s[max(donde)] + alcance)) + 1, len(p)); q = resample(p[a:b], paso); l = float(np.linalg.norm(np.diff(q, axis=0), axis=1).mean()); w = np.ones(len(q)); w[:3] = w[-3:] = 0.
+    for c in quietos: w[np.linalg.norm(q - c, axis=1) < 16.] = 0.
+    q = np.ascontiguousarray(q, float); _abre(q, w, l, R, 3000); d = np.linalg.norm(np.diff(p, axis=0), axis=1).mean(); return np.vstack([p[:a], resample(q, d), p[b:]])
 
 
 def calca(p, moldes, corre=12, tol=.35):

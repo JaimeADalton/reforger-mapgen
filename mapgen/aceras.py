@@ -21,6 +21,7 @@ import numpy as np
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 
+from . import tapiz
 from .core import CELL, bil, has, near, pf, resample, rng, smooth01, tangents, pega
 from .site import bear
 from .solid import CERCA, CONTIENE, CURVA, EDIFICIO, LOSA, OBJETO, TRONCO, box, foot, pen, quad, rot
@@ -173,6 +174,26 @@ def _reparte(q, g, i0, i1, name, ya_, fijo0, fijo1, curvo=None):
     return *pon(PASO, 1., i0 + (0 if fijo0 else max(L - 1, 0) % PASO // 2)), PASO, 1.
 
 
+def _abiertas(q, g, I, P, K, curvo, tope=20., luz=1.2):
+    """Juntas en que dos losas seguidas quedan abiertas por el lado de la calle: posición en la línea."""
+    b = CURVA[curvo][1] if curvo in CURVA else 0.; o = []; antes = None
+    for i, p, c in zip(I, P, K):
+        d = q[min(i + p, len(q) - 1)] - q[i]; d = d / max(np.linalg.norm(d), 1e-9); a, z = (_hacia(d, g, -b), _hacia(d, g, 30. - b)) if c else (d, d)
+        if antes is not None and i - antes[0] < luz / FINO and _doblez(antes[1], a, g) > tope: o.append(int(i))
+        antes = i + p, z
+    return o
+
+
+def _acompasa(q, g, J, eje, o):
+    """Donde el eje de la calle da un quiebro corto, la línea de la acera no lo copia: lo salva con una curva suave por el lado de las casas, y ninguna junta se abre. J: dónde."""
+    k = np.zeros(len(q)); s = np.arange(len(q)) * FINO
+    for j in J: k = np.maximum(k, 1 - smooth01((np.abs(s - s[j]) - 4.) / 4.))
+    k *= smooth01(s / 1.5) * smooth01((s[-1] - s) / 1.5)
+    for _ in range(12):
+        q = q + (nd.gaussian_filter1d(q, 1.6 / FINO, axis=0, mode="nearest") - q) * k[:, None]; t = tangents(q); n = np.c_[t[:, 1], -t[:, 0]] * g; falta = np.maximum(o - eje.query(q)[0], 0.) * (k > 0); q = q + n * nd.gaussian_filter1d(nd.maximum_filter1d(falta, int(1.5 / FINO)), .5 / FINO)[:, None]
+    return q
+
+
 def _entrega(W, y, q, n, i0, i1, c0, c1, w):
     """La calle que cruza suele ir algo más alta o más baja que la propia: los últimos metros de acera suben o bajan hasta ella, o la calzada taparía la última losa."""
     y = y.copy()
@@ -192,9 +213,18 @@ def plan(S):
         for g in (1, -1):
             o = h + .06 + w / 2; q, ix = along(L, o * g); q = _sin_picos(q, g); t = tangents(q); out = np.c_[t[:, 1], -t[:, 0]] * g; otra, cruza = _ajena(S, L, q, out, w); eje = cKDTree(resample(L.p, .5)); on = a[np.clip(np.rint(ix).astype(int), 0, len(a) - 1)]; on = _hasta_el_cruce(on & (otra > .32), cruza) & (otra > .32) & (eje.query(q)[0] > o - .3) & (near(W.river_d, q) > 7) & (libre := _libre_de(q, out, w, ya_))
             y = nd.gaussian_filter1d(np.interp(ix, k5, ax), 3.5 / FINO, mode="nearest"); back = nd.gaussian_filter1d(bil(W.H, q + out * (w / 2 + 3.2)) - y, 5. / FINO, mode="nearest"); y0 = y
-            for i0, i1 in runs(on):
+            todo = list(runs(on))[::-1]
+            while todo:
+                i0, i1 = todo.pop()
                 if i1 - i0 < 2 * PASO + 1: continue
                 c0, c1 = cruza[max(i0 - 12, 0):i0 + 2].any() or not libre[max(i0 - 12, 0):i0 + 1].all(), cruza[i1 - 2:i1 + 12].any() or not libre[i1 - 1:i1 + 12].all(); c0, c1 = c0 or not c1 and bocacalles(S, L, q[i0]) < 9, c1 or not c0 and bocacalles(S, L, q[i1 - 1]) < 9; I, P_, cur, Fs, paso, esc = _reparte(q, g, i0, i1, FAM[fam][0][0], ya_, c0, c1, CURVO[fam] if CURVO[fam] in CURVA else None)
+                for _ in range(3):
+                    if len(I) < 3 or not (J := _abiertas(q, g, I, P_, cur, CURVO[fam])): break
+                    q_ = _acompasa(q, g, J, eje, o); R_ = _reparte(q_, g, i0, i1, FAM[fam][0][0], ya_, c0, c1, CURVO[fam] if CURVO[fam] in CURVA else None)
+                    if len(R_[0]) < len(I) - 1 or len(_abiertas(q_, g, *R_[:3], CURVO[fam])) > len(J): break
+                    q = q_; t = tangents(q); out = np.c_[t[:, 1], -t[:, 0]] * g; I, P_, cur, Fs, paso, esc = R_; log["acompasadas"] = log.get("acompasadas", 0) + 1
+                if len(I) >= 3 and (J := _abiertas(q, g, I, P_, cur, CURVO[fam], 22., 4.8)):          # por dentro de una curva muy cerrada no hay losa que doble: la acera acaba antes de la esquina, con su remate, y sigue pasada
+                    todo += [(a_, b_) for a_, b_ in ((J[0] + int(2.2 / FINO), i1), (i0, J[0] - int(2.2 / FINO))) if b_ - a_ > 3 * PASO]; log["partidas"] = log.get("partidas", 0) + 1; continue
                 if len(I) < 3: continue
                 ya_ += Fs; W.losas_plan = np.array([tuple(x)[:6] for x in ya_], float); I = np.array(I); P_ = np.array(P_); cur = np.array(cur, bool); y = _entrega(W, y0, q, out, I[0], min(I[-1] + paso, len(q) - 1), c0, c1, w); T = Tramo(); T.L, T.g, T.q, T.ix, T.fam, T.o, T.w, T.id, T.esc, T.p, T.s = L, g, q, ix, fam, o, w, len(W.aceras), None, paso, esc; T.i = I; T.P = P_; T.cur = cur; F_ = np.minimum(I + P_, len(q) - 1); ya, yb = y[I], y[F_]; n = len(I); sl = (yb - ya) / (P_ * FINO); gr = np.degrees(np.arctan(np.abs(nd.uniform_filter1d(sl, 3, mode="nearest")))); mid = q[I + P_ // 2]
                 T.cabo = [bocacalles(S, L, q[k_]) for k_ in (I[0], F_[-1])]; T.vuelta = [W.cfg.remate_recto] * 2          # en todo remate el arco del bordillo sale de la calzada y se va hacia atrás
@@ -384,9 +414,9 @@ def _tala(S, F):
 
 
 def sin_moverse(W, obra):
-    """Hace una obra en el suelo sin que las losas suban ni bajen con él."""
-    Q = W.items.get("Aceras", []); P = np.array([q[1:3] for q in Q], float).reshape(-1, 2); a = bil(W.H, P) if len(P) else None; o = obra()
-    if a is not None:
+    """Hace una obra en el suelo sin que las losas de una acera, ni la obra de un muelle, suban ni bajen con él."""
+    A = [(Q, P, bil(W.H, P)) for l in ("Aceras", "Muelle") for Q in [W.items.get(l, [])] if len(Q) for P in [np.array([q[1:3] for q in Q], float)]]; o = obra()
+    for Q, P, a in A:
         d = a - bil(W.H, P)
         for i in np.nonzero(np.abs(d) > 1e-3)[0]: Q[i] = (*Q[i][:5], Q[i][5] + float(d[i]), *Q[i][6:])
     return o
@@ -424,12 +454,38 @@ def en_vilo(W, tope=.2):
     Q = [_recta(q) for q in W.items.get("Aceras", [])]; I = [i for i, q in enumerate(Q) if "Pavement" in q[0]]
     if not I: return []
     M = np.array([q[1:3] for q in W.items.get("Contención", ()) if CONTIENE.search(q[0])], float).reshape(-1, 2); t = cKDTree(M) if len(M) else None; B = np.array([box(Q[i][0]) for i in I]); R = np.array([Q[i][1:8] for i in I], float); a = np.radians(R[:, 2]); u = np.c_[np.cos(a), -np.sin(a)]; v = np.c_[-u[:, 1], u[:, 0]]; v = np.where(((v * np.c_[np.sin(a), np.cos(a)]).sum(1) < 0)[:, None], -v, v); m = np.tan(np.radians(-R[:, 6])); y = bil(W.H, R[:, :2]) + R[:, 4] + B[:, 1]; o = {}
+    zocalo = {}
+    for q in W.items.get("Contención", ()):
+        if "Pavement" in q[0]: k = (q[0], round(float(q[1]), 2), round(float(q[2]), 2)); zocalo[k] = min(zocalo.get(k, 9.), float(q[5]))
+    bajo = np.array([max(0., float(q[5]) - zocalo.get((q[0], round(float(q[1]), 2), round(float(q[2]), 2)), 9.)) for q in (W.items["Aceras"][i] for i in I)])
     for z, calle in ((B[:, 5] - .08, False), (B[:, 2] + .08, True)):
-        g = np.max([y + m * x - bil(W.H, R[:, :2] + u * x[:, None] + v * z[:, None]) for f in np.linspace(.06, .94, 6) for x in (B[:, 0] + (B[:, 3] - B[:, 0]) * f,)], 0)
+        g = np.max([y + m * x - bil(W.H, R[:, :2] + u * x[:, None] + v * z[:, None]) for f in np.linspace(.06, .94, 6) for x in (B[:, 0] + (B[:, 3] - B[:, 0]) * f,)], 0) - bajo
         for k in np.nonzero(g > tope)[0]:
             if calle and re.search("elevada|rampa", Q[I[k]][8]) and t is not None and t.query(R[k, :2] + u[k] * 2)[0] < 4.5: continue
             o[I[k]] = max(o.get(I[k], 0.), float(g[k]))
     return sorted(o.items())
+
+
+def apoya(W, vueltas=2):
+    """Vuelve a dar suelo a la losa que otra obra dejó con el canto al aire: se rellena bajo ella hasta su cara de abajo y, hacia fuera, cae en talud. Ni la calzada, ni la acera de al lado, ni el pie de una casa suben. Devuelve cuántas quedan apoyadas."""
+    n0 = None; via = None
+    for _ in range(vueltas):
+        V = en_vilo(W); n0 = len(V) if n0 is None else n0
+        if not V: break
+        via = via or _calzadas(W); Q = [_recta(q) for q in W.items["Aceras"]]; C = np.array([q[1:3] for q in Q], float)
+        for i, _ in V:
+            c = C[i]; a = np.maximum(((c - 12.) / CELL).astype(int), 0); w = (slice(a[1], min(a[1] + 13, W.n)), slice(a[0], min(a[0] + 13, W.n))); z, x = np.mgrid[w]; P = np.stack([x, z], -1) * CELL; T = np.full(x.shape, -1e9); techo = np.full(x.shape, 1e9)
+            for j in np.nonzero(np.abs(C - c).max(1) < 15.)[0]:
+                q = Q[j]; f = foot(q[0], *q[1:5]); X = P - f[:2]; u = np.asarray(f[2:4]); D = np.hypot(np.maximum(np.abs(X @ u) - f[4], 0.), np.maximum(np.abs(X @ np.array([-u[1], u[0]])) - f[5], 0.)); r = P - np.array(q[1:3]); e = np.array([np.cos(np.radians(q[3])), -np.sin(np.radians(q[3]))]); y = float(bil(W.H, C[None, j])[0]) + q[5] - np.tan(np.radians(q[7])) * np.clip(r @ e, -f[4], 2 * f[4])
+                if j == i: T = np.where(D < 5., y - .06 - np.maximum(D - 1.5, 0.) * .7, T)
+                techo = np.where(D < 1.5, np.minimum(techo, y - .02), techo)
+            T = np.minimum(T, techo); e = via(P.reshape(-1, 2)).reshape(x.shape); H = W.H[w]; M = (T > H) & (T > -1e8) & (T - H < 2.5) & (e > .2) & (W.river_d[w] > 4.)
+            if M.any(): M[M] = ~bajo_casa(W, P[M])
+            if M.any(): H = H.copy(); H[M] = T[M]; sin_moverse(W, lambda: pega(W, w, H, "calce"))
+    for i, g in en_vilo(W) if n0 else ():                      # entre dos aceras a distinta altura no hay sitio para un talud: la de arriba se levanta sobre un zócalo de sus mismas losas, como un bordillo doble
+        q = W.items["Aceras"][i]; h = -float(box(q[0])[1]) - .01
+        if g < .9 and h > .05: W.items.setdefault("Contención", []).extend((*q[:5], q[5] - h * k, *q[6:8], "sobre") for k in range(1, int(np.ceil((g - .05) / h)) + 1))
+    return n0 - len(en_vilo(W)) if n0 else 0
 
 
 def sueltas(W):
@@ -496,16 +552,17 @@ def remata(W):
 
 def continua(W):
     """La misma solución cuando el hueco aparece al repasar, con el suelo ya pintado: se pinta encima. Devuelve cuántos cabos."""
-    P = []; N = W.n
+    P = []; N = W.n; nuevos = {}; ult = (N - 1) // tapiz.B - 1
     for q, m in remata(W):
         k = m.lstrip("="); k = k if m[0] == "=" else (W.ent["suelos"].get(k) or k).lstrip("="); c = q.mean(0); a = np.clip(((q.min(0) - 3.) / CELL).astype(int), 0, N - 1); b = np.clip(((q.max(0) + 3.) / CELL).astype(int) + 2, 0, N); e = 4; h = b - a
         if k not in W.surf: continue
-        A = np.zeros((h[1] * e, h[0] * e), np.uint8); cv2.fillPoly(A, [np.rint(((q / CELL - a) * e + 1.5) * 16).astype(np.int32)], 255, cv2.LINE_8, 4); p = np.clip(cv2.resize(A.astype(np.float32) / 255, (int(h[0]), int(h[1])), interpolation=cv2.INTER_AREA) * 1.8, 0, .97); bl = np.unique(np.minimum(np.argwhere(p > 0) + a[::-1], N - 2) // 32, axis=0)
-        if any(not W.surf_keep[k][tuple(j)] and sum(int(v[tuple(j)]) for v in W.surf_keep.values()) >= 5 for j in bl): continue          # el bloque ya lleva sus cinco materiales
-        for j in bl: W.surf_keep[k][tuple(j)] = True
+        A = np.zeros((h[1] * e, h[0] * e), np.uint8); cv2.fillPoly(A, [np.rint(((q / CELL - a) * e + 1.5) * 16).astype(np.int32)], 255, cv2.LINE_8, 4); p = np.clip(cv2.resize(A.astype(np.float32) / 255, (int(h[0]), int(h[1])), interpolation=cv2.INTER_AREA) * 1.8, 0, .97)
         w = (slice(a[1], b[1]), slice(a[0], b[0])); R = {n: V[w].astype(np.float32) * (1 - p) for n, V in W.surf.items() if V[w].any() or n == k}; R[k] += 255 * p
         for n, V in R.items(): W.surf[n][w] = np.rint(V).astype(np.uint8)
+        for i, j in {(i, j) for z, x in (np.argwhere(p > 0) + a[::-1]).tolist() for i in (min(z // tapiz.B, ult), max(z - 1, 0) // tapiz.B) for j in (min(x // tapiz.B, ult), max(x - 1, 0) // tapiz.B)}:          # el nodo de la línea es de los dos bloques
+            if not W.surf_keep[k][i, j]: nuevos.setdefault((i, j), set()).add(k)
         P.append((q, m))
+    if nuevos: tapiz.recose(W, nuevos)
     W.paved = [*W.paved, *P]; W.log["cabos_pavimentados_al_repasar"] = W.log.get("cabos_pavimentados_al_repasar", 0) + len(P); return len(P)
 
 

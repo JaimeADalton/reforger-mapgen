@@ -163,10 +163,18 @@ def todo(F):
     return F["todo"]
 
 
+def suelo_propio(W, F, m=0.):
+    """La isla entera que ocupa una fortaleza, con m metros de agua alrededor: a ella se llega por su muelle, y ningún puente ni camino ajeno la cruza."""
+    H = W.H[::4, ::4]; l = nd.label(H > .05)[0]; p = np.clip(np.rint(np.asarray(F["mundo"], float).mean(0) / (4 * CELL)).astype(int), 0, len(H) - 1); k = l[p[1], p[0]]; M = l == k
+    if not k or M.mean() > .2: return np.zeros((W.n, W.n), bool)          # tierra firme: solo es suyo el recinto
+    return cv2.resize((nd.distance_transform_edt(~M) * 4 * CELL <= m).astype(np.uint8), (W.n, W.n), interpolation=cv2.INTER_NEAREST) > 0
+
+
 def veta(W):
     """De aquí no sale ni aquí entra otra vía: el recinto y veinte metros alrededor; en los controles, diez."""
     W.veto = np.zeros((W.n, W.n), bool); W.recinto = W.veto.copy()
     for F in getattr(W, "reservas", []): mancha(W, F["todo"], 20., W.veto); mancha(W, F["todo"], 4., W.recinto)          # el aeródromo está desde antes que las carreteras
+    for F in {id(F): F for F in [*getattr(W, "reservas", []), *(P.get("F") for P in W.pois)] if F and F.get("kind") == "isla fortificada"}.values(): W.veto |= suelo_propio(W, F, 24.); W.recinto |= suelo_propio(W, F)
     for P in W.pois:
         if P["kind"] in PROPIOS: A = todo(P["F"]); mancha(W, A, 10. if P["kind"] == "control" else 20., W.veto); mancha(W, A, 4., W.recinto)          # un metro de aire más la media calzada de quien pase
 
@@ -216,7 +224,7 @@ def comunicada(W, g, holgura=500.):
         from skimage.graph import MCP_Geometric
         from . import cruces
         k = int(8 / CELL); C = np.where((W.river_d[::k, ::k] > 11) & (W.H[::k, ::k] > W.alto(1.6)), 1., -1.); m = C.shape[0] - 1; c = lambda Q: np.clip(np.rint(np.asarray(Q) / 8.).astype(int), 0, m)
-        for s in cruces.sites(W) if W.rivers else []:
+        for s in (cruces.sites(W) if W.rivers else []) + cruces.brazos(W):
             q = c(s["c"] + s["n"] * np.arange(-s["w"] - 26., s["w"] + 27., 4.)[:, None]); C[q[:, 1], q[:, 0]] = 1.5
         q = c([N["p"] for N in W.nuclei]); C[q[:, 1], q[:, 0]] = 1.; W.orillas = MCP_Geometric(C).find_costs([(int(b), int(a)) for a, b in q])[0] * 8.
     D = W.orillas; i = np.clip(np.rint(np.asarray(g) / 8.).astype(int), 0, D.shape[0] - 1); return bool(D[i[1], i[0]] < 1.6 * min(np.linalg.norm(N["p"] - g) for N in W.nuclei) + holgura)
@@ -243,6 +251,17 @@ def rampa(L, g, largo=70.):
     return (float(np.abs(z[2:] - z[:-2]).max()) / 10. if len(z) > 2 else 0.), float(h[-1])
 
 
+def subida(W, M, g, cota):
+    """(a cuánto queda la otra punta de una vía de verdad, rampa más fuerte hasta la puerta, cota con que se llega). Si ni con la rampa más fuerte casa con la vía de la que sale,
+    la cuesta de verdad es toda la que hay entre las dos, no la que se ve en su rasante: el resto sería un escalón en el entronque."""
+    e = 0 if np.linalg.norm(M.p[0] - g) > np.linalg.norm(M.p[-1] - g) else -1; une, y = min(((float(d.min()), float(K.h[int(d.argmin())])) for K in W.roads if K is not M for d in [np.linalg.norm(K.p - M.p[e], axis=1)]), default=(99., 0.)); m, h = rampa(M, g)
+    if une < 9. and abs(float(M.h[e]) - y) > 1.2: llano = next((r for c, r in getattr(W, "llanos", []) if np.linalg.norm(c - g) < 1.), 0.); m = max(m, abs(cota - y) / max(5. * (len(M.p) - 1) - llano, 10.))
+    return une, m, h
+
+
+PEOR = {"asfalto": .28, "calle": .28}                          # la cuesta que se tolera cuando no hay otra entrada; más que eso no lo sube un camión
+
+
 def acceso(W, net, g, d, recta, cls, tag, Q=None, M_=None, no=None):
     """Camino hasta la puerta: por donde quiera hasta la recta, y la recta a eje; si la entrada pide rodeos (Q, de fuera adentro), el final los sigue. Devuelve la vía que muere en la puerta."""
     from .network import desdobla, dry
@@ -254,10 +273,18 @@ def acceso(W, net, g, d, recta, cls, tag, Q=None, M_=None, no=None):
             if all(np.linalg.norm(A[i] - A[j]) > 80. for j in prueba): prueba.append(i)
     e = (A - g) @ d; e = np.where((np.abs((A - g) @ np.array([-d[1], d[0]])) < 3.) & (e > 10.) & (e < recta + 30.), e, 1e9); j = int(e.argmin())          # si una vía ya cruza el eje de la puerta, basta un ramal recto: el buscador da por hecho lo que hay a dos pasos
     prueba = ([-1] if e[j] < 1e9 and Q is None else []) + prueba; cede = {}; tope = {"asfalto": .13, "calle": .13}.get(cls, .17); cota = float(near(W.nat, g[None])[0]); eje = j
-    for i in [*prueba, None]:
+    largo_ = np.linalg.norm(A - g, axis=1); llana = np.abs(bil(W.H, A) - cota) / np.maximum(1.1 * largo_, 20.); alta = (llana > .1) & (largo_ < 320.); I_ = np.nonzero(suya & ~alta)[0]; aparte = []; valla = None          # las salidas desde las que se llega a la cota de la puerta sin cuesta, aunque pillen más lejos
+    for i in I_[np.argsort(v[I_])]:
+        if len(aparte) >= 6 or v[i] > 900.: break
+        if all(np.linalg.norm(A[i] - A[j]) > 60. for j in aparte): aparte.append(int(i))
+    for i, solo in [*((i, False) for i in prueba), *((i, True) for i in aparte if alta.any()), (None, False)]:
+        if valla is not None: net.extra -= valla; valla = None
         if i is None:                                          # ninguna llega con comodidad: la menos empinada de las que llegan
             if not cede: break
-            i = min(cede, key=cede.get); tope = 9.
+            i, solo = min(cede, key=cede.get); tope = PEOR.get(cls, .36)
+            if cede[i, solo] > tope: no.append("demasiado en cuesta"); break
+        if solo:                                               # la carretera de arriba pasa a un paso de la puerta, pero muy por encima: la rampa sale más allá, donde la cota ya casi es la misma, y baja aparte
+            m_ = np.zeros(net.h.shape, np.uint8); u_ = np.clip(np.rint(A[alta] / net.c).astype(int), 0, net.h.shape[0] - 1); m_[u_[:, 1], u_[:, 0]] = 1; valla = 900. * cv2.dilate(m_, np.ones((5, 5), np.uint8)); net.extra += valla
         j = eje
         vuelve = instantánea(W, net); L = net.route(A[i], g, cls, tag=tag, minlen=12) if i >= 0 else [q_ for q_ in [net.finish(A[j] + (g - A[j]) * np.linspace(0, 1, 6)[:, None], cls, tag)] if q_ is not None]
         if not L: vuelve(); no.append("sin ruta"); continue
@@ -277,13 +304,15 @@ def acceso(W, net, g, d, recta, cls, tag, Q=None, M_=None, no=None):
         N = net.add(L)
         if N:
             M = min(N, key=lambda M: min(np.linalg.norm(M.p[0] - g), np.linalg.norm(M.p[-1] - g)))
-            lejos_ = M.p[0] if np.linalg.norm(M.p[0] - g) > np.linalg.norm(M.p[-1] - g) else M.p[-1]; une = min((float(np.linalg.norm(K_.p - lejos_, axis=1).min()) for K_ in W.roads if K_ is not M), default=99.)
+            une, m_, h_ = subida(W, M, g, cota)
             if min(np.linalg.norm(M.p[0] - g), np.linalg.norm(M.p[-1] - g)) < 9 and une < 9.:          # llega a la puerta y, por la otra punta, a una vía de verdad
-                m_, h_ = rampa(M, g)
                 if abs(h_ - cota) > .6: vuelve(); no.append("a desnivel"); continue          # ni con la rampa más fuerte llega a la cota de la puerta
-                if m_ <= tope: return M
-                cede[i] = m_; vuelve(); no.append("en cuesta"); continue
+                if m_ <= tope:
+                    if valla is not None: net.extra -= valla
+                    return M
+                cede[i, solo] = m_; vuelve(); no.append("en cuesta"); continue
         vuelve(); no.append("no se da de alta" if not N else "queda corta")
+    if valla is not None: net.extra -= valla
     return None
 
 
@@ -314,6 +343,12 @@ def base(W, net, G, clase, bando, r, cuartel=False):
 
 
 # ---------------------------------------------------------------- puestos sueltos
+def en_puente(W, q, aire=38.):
+    """¿Cae este sitio en un puente, en su cabeza o al borde de un cauce o de un brazo de mar? Allanar ahí el patio de un puesto cegaría el agua."""
+    from . import cruces
+    return float(cruces.agua(W, q[None])[0]) < aire or any(s["used"] and np.linalg.norm(q - s["c"]) < s["w"] + aire for s in W.sites)
+
+
 def controles(W, net, G, r, n):
     """Cortes en las vías que dan paso a algo: entrada de pueblo, cabeza de puente, cruce o camino de una base. Siempre en recta y a la vista."""
     from .network import SPEC
@@ -325,7 +360,7 @@ def controles(W, net, G, r, n):
             q = p[i]
             if (q < 90).any() or (q > W.cfg.size - 90).any(): continue
             gi = abs(np.degrees(np.arccos(np.clip(t[i - 5:i + 6] @ t[i], -1, 1)))).max(); pe = abs(h[i + 5] - h[i - 5]) / 50; k = max(12, 0)
-            if gi > 9 or pe > .055 or float(near(W.river_d, q[None])[0]) < 38: continue
+            if gi > 9 or pe > .055 or en_puente(W, q): continue
             a, b = max(0, i - 24), min(len(p), i + 25); rec = min(np.nonzero(np.abs(np.degrees(np.arccos(np.clip(t[a:i + 1][::-1] @ t[i], -1, 1)))) > 14)[0].min(initial=24), np.nonzero(np.abs(np.degrees(np.arccos(np.clip(t[i:b] @ t[i], -1, 1)))) > 14)[0].min(initial=24)) * 5
             pu = min([np.linalg.norm(N["p"] - q) - N["r"] for N in W.nuclei] or [999]); s = 0.
             if pu < 18: continue
@@ -451,6 +486,27 @@ def endereza(W, tope=10.8, margen=13.):
     for i, q in enumerate(Q):
         if q[0] in T and tope < max(abs(q[6]), abs(q[7])) <= margen: Q[i] = (*q[:6], float(np.clip(q[6], -tope, tope)), float(np.clip(q[7], -tope, tope)), *q[8:]); n += 1
     W.log["sacos_enderezados"] = n; return n
+
+
+def cose(W):
+    """Cierra la luz que quedó entre dos paños al llevarlos a la cuesta: se estira el paño por ese cabo, sin mover el otro. Devuelve cuántas cierra."""
+    n = 0; Q = W.items.get("Militar", [])
+    for P in W.pois:
+        if "marca" not in (P.get("F") or {}): continue
+        I = [i for i, q in enumerate(Q) if q[8].startswith(P["F"]["marca"])]; tapa = [foot(*Q[i][:5]) for i in I if Q[i][8].split(":")[-1] in ("búnker", "garita", "caseta")]; mira = lambda: rendijas([Q[i] for i in I], tapa, cerca=1.05, luz=.12)
+        for _ in range(3):
+            R = mira(); hechas = 0
+            for j, _, _, m, e in R:
+                q = Q[I[j]]; f = np.array(_tramo(q)); p = np.array(q[1:3], float); y = float(bil(W.H, p[None])[0]) + q[5]
+                for k in (m + .04, m + .2):
+                    x = (2 * f[4] + k) / (2 * f[4]); u = f[2:4] * e; o = f[:2] + u * k / 2 - (f[:2] - p) * x
+                    if q[4] * x > max(1.13, q[4] * 1.04): break
+                    baja = np.tan(np.radians(-q[7])) * float((o - p) @ rot(q[3])[:, 0]); Q[I[j]] = (q[0], float(o[0]), float(o[1]), q[3], float(q[4] * x), y + baja - float(bil(W.H, o[None])[0]), *q[6:])          # al correr su origen, su cota sigue la cuesta que lleva
+                    if len(mira()) < len(R) - hechas: hechas += 1; break
+                    Q[I[j]] = q
+            n += hechas
+            if not hechas: break
+    W.log["rendijas_militares_cerradas"] = W.log.get("rendijas_militares_cerradas", 0) + n; return n
 
 
 def cinto(W, F, tope=17.):
@@ -647,7 +703,10 @@ def revisa(W):
         if F.get("derrame", 0.) > 40.: out.append(("tierra derramada junto a la muralla", quien, x, z, round(F["derrame"])))
         if "niveles" in F: out += [(k, quien, round(u, 1), round(v, 1), m) for k, u, v, m in escalones.huecos(W, F)]
         tapa = [foot(*q[:5]) for q in Q if q[8].split(":")[-1] in ("búnker", "garita", "caseta")]
-        for i, a, b, m, _ in rendijas(Q, tapa, cerca=1.05, luz=.12): out.append(("muro militar con rendija", Q[i][0], round(a, 1), round(b, 1), round(m, 2)))
+        postes = np.array([q[1:3] for q in Q if "_Pole" in q[0]], float).reshape(-1, 2)
+        for i, a, b, m, _ in rendijas(Q, tapa, cerca=1.05, luz=.12):
+            if m < .35 and len(postes) and np.linalg.norm(postes - (a, b), axis=1).min() < .35: continue          # la valla que acaba en su poste, a un palmo de la garita, está bien acabada
+            out.append(("muro militar con rendija", Q[i][0], round(a, 1), round(b, 1), round(m, 2)))
         if P["kind"] != "control":
             A = F["mundo"].astype(np.float32); al = 90. if P["kind"] not in GRANDES else float(np.abs(F["contorno"]).max()) + 10.
             for L in W.roads:

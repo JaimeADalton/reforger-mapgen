@@ -13,7 +13,7 @@ from . import ladera
 from .core import CELL, azar, bil, has, near, noise, resample, rng, slope_deg, smooth01, tangents, pega
 from .lots import chain, follow
 from .site import bear
-from .solid import borde, box, ROCA, foot, quad
+from .solid import CONTIENE, borde, box, ROCA, foot, pen, quad
 
 ROCAS = {"lienzo": [n for n in ("GraniteCliff_01", "GraniteCliff_02", "GraniteCliff_03") if has(n)], "copete": ["t_picea_abies_2s", "t_pinus_sylvestris_2s", "t_pinus_sylvestris_1s", "t_picea_abies_1s", "b_juniperus_communis_2w", "b_juniperus_communis_1s"]}
 PIEDRA = [n for n in ("StoneRetainingWall_01_8m", "StoneRetainingWall_01_8m_V2") if has(n)]; CORTO = [n for n in ("StoneRetainingWall_01_4m", "StoneRetainingWall_01_4m_V2") if has(n)]
@@ -225,15 +225,15 @@ def murados(P):
     F = P.get("F") or {}; return ([F["mundo"]] if F.get("mundo") is not None else []) + [v["P"] for v in F.get("murallas") or ()]
 
 
-def remata_taludes(W, vueltas=3, pendiente=1.15):
-    """La pared de tierra que dejó una obra se tiende como lo haría una excavadora: arriba se recoge, abajo se rellena, hasta una cuesta que se sostiene. Ni calzadas, ni casas, ni muros, ni orillas se mueven. Devuelve las paredes tratadas."""
+def remata_taludes(W, vueltas=5, pendiente=1.15):
+    """La pared de tierra que dejó una obra se tiende como lo haría una excavadora: arriba se recoge, abajo se rellena, hasta una cuesta que se sostiene. Ni calzadas, ni casas, ni muros, ni riberas se mueven. Devuelve las paredes tratadas."""
     from .network import SPEC
     from .solid import quad
     n = 0
     for v in range(vueltas):
-        B = cortados(W)
+        G = []; B = cortados(W, donde=G)
         if not B: break
-        for _, junto, _, x, z, _ in B:
+        for (_, junto, _, x, z, _), (gz, gx) in zip(B, G):
             pisada = junto.startswith("sendero"); c = np.array([x, z]); a = np.maximum(((c - 34.) / CELL).astype(int), 0); b = np.minimum(((c + 34.) / CELL).astype(int) + 1, W.n); w = (slice(a[1], b[1]), slice(a[0], b[0])); Z, X = np.mgrid[w]; P = np.c_[X.ravel() * CELL, Z.ravel() * CELL].astype(float); fijo = np.zeros(len(P), bool)
             for L in W.roads:
                 p = L.p[np.abs(L.p - c).max(1) < 60.]
@@ -244,13 +244,20 @@ def remata_taludes(W, vueltas=3, pendiente=1.15):
             fijo |= (nd.binary_dilation(K > 0, iterations=1)).ravel(); M = np.array([q[1:3] for l in ("Contención", "Muelle", "Ferrocarril", "Militar", "Industria", "Aceras") for q in W.items.get(l, [])], float).reshape(-1, 2); M = M[np.abs(M - c).max(1) < 45.]
             if len(M): fijo |= cKDTree(M).query(P)[0] < 4.2
             from .militar import mancha
-            fijo = fijo.reshape(X.shape) | np.any([mancha(W, v["P"], 2.6)[w] for q in getattr(W, "pois", None) or [] for v in (q.get("F") or {}).get("murallas") or () if np.abs(np.asarray(v["P"], float) - c).max(1).min() < 140.] or [np.zeros(X.shape, bool)], 0) | (W.river_d[w] < 6.) | (W.H[w] < .8); r = np.hypot(X * CELL - x, Z * CELL - z); libre = smooth01((31. - r) / 9.) * ~fijo; H0 = W.H[w].astype(float); H = H0.copy(); s = pendiente - .12 * v
+            fijo = fijo.reshape(X.shape) | np.any([mancha(W, v["P"], 2.6)[w] for q in getattr(W, "pois", None) or [] for v in (q.get("F") or {}).get("murallas") or () if np.abs(np.asarray(v["P"], float) - c).max(1).min() < 140.] or [np.zeros(X.shape, bool)], 0) | (W.river_d[w] < 6.); mar = (W.H[w] < .8) & (v > 0); fijo |= (W.H[w] < .8) & ~mar; r = np.hypot(X * CELL - x, Z * CELL - z);          # junto al mar, si en tierra no cabe, el pie del terraplén entra en el agua como una escollera
+            libre = smooth01((31. - r) / 9.) * ~fijo; H0 = W.H[w].astype(float); H = H0.copy(); s = pendiente - .12 * v if v < 3 else .62          # un escalón de poco más de metro y medio se deshace al final, ya sin tocar la ladera de alrededor
+            if v >= 3: libre = libre * smooth01((10. - cKDTree(np.c_[gx, gz] * CELL).query(P)[0].reshape(X.shape)) / 5.)
+            techo = np.full(X.shape, np.inf)                   # al pie de una muralla por fuera, la tierra no rebosa su coronación: la cuesta empieza más atrás
+            for q in getattr(W, "pois", None) or []:
+                for m_ in (q.get("F") or {}).get("murallas") or ():
+                    if np.abs(np.asarray(m_["E"], float) - c).max(1).min() < 140.: techo = np.where(mancha(W, m_["E"], 2.4)[w], np.minimum(techo, m_["c"] + .1), techo)
+            libra = (libre > .2) & np.isfinite(techo)
             for _ in range(500):
                 T = np.zeros_like(H)
                 for e in (0, 1):
                     d = np.diff(H, axis=e); x_ = np.clip(d, -s * CELL, s * CELL) - d; i, j = [slice(None)] * 2, [slice(None)] * 2; i[e], j[e] = slice(None, -1), slice(1, None); T[tuple(i)] -= x_ * .23; T[tuple(j)] += x_ * .23
-                H += T * libre
-                if np.abs(T * libre).max() < .004: break
+                T = np.where(mar, np.maximum(T * libre, H0 - H), T * libre); H += T; H = np.where(libra, np.minimum(H, techo), H)
+                if np.abs(T).max() < .004: break
             pega(W, w, H.astype(W.H.dtype), "talud tendido"); n += 1
             for L in W.roads if pisada else ():                # la senda no tiene firme que guardar: se amolda al talud en vez de cortarlo
                 k = np.abs(L.p - c).max(1) < 40.
@@ -258,7 +265,59 @@ def remata_taludes(W, vueltas=3, pendiente=1.15):
     W.log["taludes_tendidos"] = n; return n
 
 
-def cortados(W, tope=1.6, minimo=6):
+def sujeta(W):
+    """La pared de tierra que no se puede tender, porque arriba y abajo hay calzada, acera o casa, se sujeta como en cualquier carretera: con un muro de
+    contención que sigue el escalón, cara al lado bajo, y una baranda si arriba pasa alguien. Devuelve cuántos muros levanta."""
+    S = getattr(W, "site", None); T = []
+    if S is None or not CORTO or not cortados(W, donde=T): return 0
+    n = 0
+    for z, x in T:
+        P = np.c_[x, z] * float(CELL); c = P.mean(0); e = np.linalg.svd(P - c)[2][0] if len(P) > 2 else np.array([1., 0.]); s0, s1 = ((P - c) @ e).min() - 14., ((P - c) @ e).max() + 14.; o = np.array([-e[1], e[0]])
+        t = np.arange(s0, s1 + .5, 1.); k = np.arange(-9., 9.01, .5); base = np.interp(t, *(lambda a, b: (a[np.argsort(a)], b[np.argsort(a)]))((P - c) @ e, (P - c) @ o)); base = nd.gaussian_filter1d(base, 5.)
+        X = c + e * t[:, None, None] + o * (base[:, None] + k)[:, :, None]; h = nd.gaussian_filter1d(bil(W.H, X.reshape(-1, 2)).reshape(len(t), -1), 1.2, axis=1); g = np.gradient(h, .5, axis=1); lado = np.sign(np.median([g[i, np.argmax(np.abs(g[i]))] for i in range(len(t)) if s0 + 12. <= t[i] <= s1 - 12.] or [1.])); g = np.where(np.abs(k) < 5., g * lado, 0.)
+        w_ = np.clip(g - .5 * g.max(1, keepdims=True), 0, None) + 1e-9; q = c + e * t[:, None] + o * (base + nd.gaussian_filter1d((w_ * k).sum(1) / w_.sum(1), 1.5))[:, None]; up = np.tile(o * lado, (len(q), 1))
+        hi = np.max([bil(W.H, q + up * m) for m in (2., 2.6)], 0); lo = np.min([bil(W.H, q - up * m) for m in (1.5, 2.5)], 0); M_ = [p[1:3] for p in W.items.get("Contención", []) if CONTIENE.search(p[0])]; ok = (hi - lo > 1.3) & (nd.maximum_filter1d(g.max(1), 5) > .8) & ((cKDTree(np.array(M_, float)).query(q)[0] > 3.6) if M_ else True); l, _ = nd.label(ok); m = np.nonzero((t >= s0 + 14.) & (t <= s1 - 14.) & ok)[0]
+        if not len(m): continue
+        i = np.nonzero(l == np.bincount(l[m]).argmax())[0]; q, up = q[i], up[i]; hi = nd.gaussian_filter1d(hi[i], 2.5, mode="nearest"); lo = lo[i]
+        if len(q) < 4: continue
+        n += _pano(S, q, up, hi, lo)
+    W.log["muros_de_talud"] = n; return n
+
+
+def _pano(S, q, up, hi, lo):
+    """Un muro seguido por la línea q, coronado un palmo por encima de lo que sostiene; donde el escalón pasa de lo que da una pieza, otra hilada debajo.
+    Se arrima al lado alto o al bajo lo que haga falta para no pisar calzada, acera ni casa."""
+    W = S.W; b = box(CORTO[0]); L = b[3] - b[0] - .15; s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; r = azar(W.cfg, "muro de talud", *q.mean(0)); S.chains = getattr(S, "chains", 0) + 1; tag = f"c{S.chains}"; n = max(int(np.ceil((s[-1] - .6) / L)), 1); a0 = (s[-1] - n * L) / 2
+    v0, v1 = (q[1] - q[0]) / np.linalg.norm(q[1] - q[0]), (q[-1] - q[-2]) / np.linalg.norm(q[-1] - q[-2]); en = lambda x: q[0] + v0 * x if x < 0 else q[-1] + v1 * (x - s[-1]) if x > s[-1] else np.array([np.interp(x, s, q[:, 0]), np.interp(x, s, q[:, 1])])
+    A_ = [p for p in W.items.get("Aceras", []) if abs(p[1] - q[:, 0].mean()) < 60. and abs(p[2] - q[:, 1].mean()) < 60.]; LO = np.array([foot(p[0], *p[1:5])[:6] for p in A_], float).reshape(-1, 6); LB = LO
+    if A_: c_ = np.array([p[1:3] for p in A_], float); LB = LO[bil(W.H, c_) + np.array([p[5] for p in A_], float) < ((hi + lo) / 2)[cKDTree(q).query(c_)[1]]]          # las de abajo
+    def prueba(d0, d1, LO=LO):
+        out = []; d = lambda x: float(np.interp(x, [a0, a0 + n * L], [d0, d1]))
+        for i in range(n):
+            a, e = en(a0 + i * L), en(a0 + (i + 1) * L); v = (e - a) / max(np.linalg.norm(e - a), 1e-6); j = int(np.argmin(((q - (a + e) / 2) ** 2).sum(1))); x = np.linspace(a0 + i * L, a0 + (i + 1) * L, 7); a, e = a + up[j] * d(x[0]), e + up[j] * d(x[-1]); v = (e - a) / max(np.linalg.norm(e - a), 1e-6)
+            if np.array([-v[1], v[0]]) @ -up[j] < 0: v, a = -v, e          # la cara vista mira al lado bajo
+            p = a - v * (b[0] + .075); f = foot(CORTO[0], *p, float(np.degrees(np.arctan2(-v[1], v[0]))))
+            if bil(S.edge, quad(f)).min() < .1 or len(S.sol.hits(f, (1,))) or len(LO) and pen(f, LO).max() > .02: continue          # ni en la calzada, ni en la acera, ni contra una casa
+            out.append((p, v, np.interp(x[[0, -1]], s, hi), float(np.interp(x, s, lo).min()), float(np.sign(v @ (en(x[-1]) - en(x[0])))), i, d((x[0] + x[-1]) / 2)))
+        return out
+    D_ = (.3, .6, 0., .9, -.3, 1.2, -.6, 1.6, -.9); M = max((prueba(d, d) for d in D_), key=len)
+    if len(M) < n: M = max([M] + [prueba(x, y) for x in D_ for y in D_ if x != y], key=len)          # entre dos aceras que se juntan, el muro va en cuña con ellas
+    alto = .25
+    if len(M) < n and len(LB) < len(LO):                       # y si ni así cabe, la acera de arriba se apoya en el muro, coronado a ras de su solera
+        V = max((prueba(x, y, LB) for x in D_ for y in D_), key=len)
+        if len(V) > len(M): M = V; alto = -.03
+    for p, v, T, pie, g, i, _ in M:                            # el paño se tiende con la cuesta; en cuesta fuerte, a escalones
+        nm = str(CORTO[int(r.integers(len(CORTO)))]); yaw = float(np.degrees(np.arctan2(-v[1], v[0]))); m = (T[1] - T[0]) / L * g; m = m if abs(m) <= .14 else 0.; top = float(T.mean() if m else T.max()) + alto - m * (b[0] + b[3]) / 2; W.add("Contención", nm, *p, yaw, 1., dy=float(top - b[4] - bil(W.H, p)[0]), roll=float(-np.degrees(np.arctan(m))), tag=tag); S.sol.add(foot(nm, *p, yaw), 2, S.chains)
+        if top - b[4] + b[1] - abs(m) * 2 > pie - .1: u = np.array([-v[1], v[0]]); p2 = p + u * .25; W.add("Contención", nm, *p2, yaw, 1., dy=float(top - 2 * b[4] + .3 - bil(W.H, p2)[0]), roll=float(-np.degrees(np.arctan(m))), tag="sobre")
+    from .aceras import BARRA
+    if len(M) > 1 and BARRA and float(np.max(hi - lo)) > 1.8:  # por encima pasa gente: baranda sobre la coronación
+        d = np.interp(s, *zip(*sorted((a0 + (i + .5) * L, d_) for *_, i, d_ in M)))[:, None]; k = [np.nonzero((s >= a0 + i * L - .01) & (s <= a0 + (i + 1) * L + .01))[0] for *_, i, _ in M]; k = np.unique(np.concatenate(k)); l = np.split(k, np.nonzero(np.diff(k) > 1)[0] + 1); cota = lambda x, e: float(np.interp(x + e, s, hi)) + alto - .02
+        for k in l:
+            if len(k) > 4 and np.abs(np.gradient(hi[k])).max() < .14 and bil(S.edge, q[k] + up[k] * (d[k] + 1.)).min() < 4.5: follow(S, q[k] + up[k] * (d[k] - .7), BARRA, "Contención", base=lambda x, e=float(s[k[0]]): cota(x, e), road=None, sigue=True)
+    return int(len(M) > 0)
+
+
+def cortados(W, tope=1.6, minimo=6, donde=None):
     """Paredes de tierra que ha hecho una obra donde la ladera era tendida, sin muro que las sujete ni frente de cantera: la malla las dibuja como dientes. Lista de (falta, obra más cercana, "", x, z, altura)."""
     if getattr(W, "crudo", None) is None: return []
     m = (cuesta(W.H) > tope) & (nd.maximum_filter(cuesta(W.crudo), 5) < .65) | escalones(W.H) & (nd.maximum_filter(cuesta(W.crudo), 3) < .5); m &= (W.river_d > 7) & (W.H > 1.) & (np.abs(W.H - W.crudo) > .3); m &= (W.river_d > 7) & (W.river_d > 7) & (W.H > 1.) & (np.abs(W.H - W.crudo) > .3)
@@ -266,6 +325,10 @@ def cortados(W, tope=1.6, minimo=6):
     pared = nd.maximum_filter(cuesta(W.crudo), 15); m &= ~((pared > 1.6) & (cuesta(W.H) <= 1.05 * pared))
     if not m.any(): return []
     P = np.array([q[1:3] for l in ("Contención", "Muelle", "Edificios", "Ferrocarril", "Militar", "Industria") for q in W.items.get(l, [])], float).reshape(-1, 2); M = np.ones(W.H.shape, bool); ij = np.rint(P / CELL).astype(int).clip(0, W.n - 1); M[ij[:, 1], ij[:, 0]] = False; m &= nd.distance_transform_edt(M) * CELL > 5. if len(P) else True
+    if m.any() and getattr(W, "buildings", None):             # y el zócalo de una casa sujeta el escalón que queda justo bajo su fachada
+        c = np.argwhere(m)[:, ::-1] * float(CELL); B = np.array([(b["x"], b["z"]) for b in W.buildings], float); t = cKDTree(B); cerca = {i for v in t.query_ball_point(c, 45.) for i in v}; F = np.zeros(m.shape, np.uint8)
+        for i in cerca: cv2.fillPoly(F, [np.rint(quad(W.buildings[i]["f"]) / CELL * 16).astype(np.int32)], 1, cv2.LINE_8, 4)
+        m &= cv2.dilate(F, np.ones((3, 3), np.uint8)) == 0
     for s in getattr(W, "sites", None) or []:                 # el estribo sujeta la tierra del acceso al puente
         if not s.get("pieza") or not s.get("used", True): continue
         l = s["pieza"][1] * s["pieza"][3] / 2; z, x = np.nonzero(m)
@@ -276,7 +339,7 @@ def cortados(W, tope=1.6, minimo=6):
         m &= ~mancha(W, W.castillo["Q"], 5.)
     l, n = nd.label(m, np.ones((3, 3), int)); a = np.bincount(l.ravel()); out = []
     for j in np.nonzero(a[1:] >= minimo)[0] + 1:
-        z, x = np.nonzero(l == j); c = np.array([x.mean(), z.mean()]) * CELL; o = min([(float(np.linalg.norm(L.p - c, axis=1).min()), L.kind) for L in W.roads] + [(float(np.linalg.norm(q["p"] - c)) - 30., q["kind"]) for q in getattr(W, "pois", None) or []], default=(0., ""))
+        z, x = np.nonzero(l == j); c = np.array([x.mean(), z.mean()]) * CELL; donde.append((z, x)) if donde is not None else None; o = min([(float(np.linalg.norm(L.p - c, axis=1).min()), L.kind) for L in W.roads] + [(float(np.linalg.norm(q["p"] - c)) - 30., q["kind"]) for q in getattr(W, "pois", None) or []], default=(0., ""))
         out.append(("talud cortado", f"{o[1]} a {o[0]:.0f} m", "", *c.round().tolist(), round(float(np.ptp(W.H[z, x])), 1)))
     return out
 

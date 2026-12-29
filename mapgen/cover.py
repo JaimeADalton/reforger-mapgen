@@ -9,7 +9,7 @@ from scipy.spatial import cKDTree
 
 from . import lots, monte, suelos
 from .core import CELL, bil, catalog, has, near, noise, par, rng, slope_deg, smooth01, tangents
-from . import acento, aceras, costa, cultivos, encuentros, ferro
+from . import acento, aceras, costa, cultivos, encuentros, ferro, tapiz
 from .solid import convex, foot, pf, rot, vence
 from .lots import GATE, chain
 from .network import SPEC
@@ -252,29 +252,6 @@ def mezcla(L, alto=256):
         for w, b in zip(L, mix(np.stack([w[z:z + alto] for w in L]))): w[z:z + alto] = b
 
 
-def grande(b): return np.pad(np.repeat(np.repeat(b, 32, 0), 32, 1), ((0, 1), (0, 1)), mode="edge")          # de bloques a nodos
-
-
-FAMILIA = (("Crop",), ("Forest",), ("Grass", "Mountain", "Heather", "Beach"), ("Dirt",), ("Pebbles", "Debris", "Rock", "SeaBed"), ("Asphalt", "Cobble", "Concrete"))
-CERCANO = {0: (0, 3, 2, 1, 4, 5), 1: (1, 2, 3, 4, 0, 5), 2: (2, 1, 3, 4, 0, 5), 3: (3, 4, 2, 1, 0, 5), 4: (4, 3, 2, 1, 0, 5), 5: (5, 4, 3, 2, 1, 0)}          # todas, por orden: en un cantil sin hierba propia hereda la roca, no la nieve
-
-
-def heirs(A, kb, tot, names, H):
-    """Quita de A lo que no cabe en cada bloque y lo reparte; devuelve cuánto era. El peso de un material descartado en un bloque pasa al superviviente más parecido, no al que más abunde. La nieve y el fondo del mar solo los pone su regla: en tierra firme no heredan el sitio de otro suelo mientras quede alguno propio."""
-    fam = np.array([next((i for i, f in enumerate(FAMILIA) if n.startswith(f)), 2) for n in names]); frio, mar = (np.array([any(x in n for x in q) for n in names]) for q in (("Nieve", "Nevada"), ("SeaBed",)))
-    def elige(i, veto):
-        best = np.full(tot.shape[1:], -1)
-        for apto in (kb & ~veto[:, None, None], kb):
-            for f in CERCANO[int(fam[i])]: c = np.where(apto & (fam == f)[:, None, None], tot, -1.); j = c.argmax(0); best = np.where((best < 0) & (c.max(0) >= 0), j, best)
-        return grande(best)
-    sobra = []; suma = 0.
-    for i in range(len(names)): K = grande(kb[i]); D = A[i] * ~K; suma += float(D.sum(dtype=float)); z, x = np.nonzero(D > 1e-3); sobra.append((z, x, D[z, x])); A[i] *= K
-    for i, (z, x, d) in enumerate(sobra):
-        if not len(z): continue
-        nv = frio & (not frio[i]); b = elige(i, nv); b = np.where(H > .3, elige(i, nv | mar), b) if mar.any() and not mar[i] else b; j = b[z, x]; q = j >= 0; np.add.at(A, (j[q], z[q], x[q]), d[q])
-    return suma
-
-
 def motas(V, minimo=6):
     """Una mancha de hojarasca de unos pocos metros no la deja ninguna arboleda: se la queda el suelo que la rodea."""
     H = [k for k in V if k.startswith("Forest")]; O = [k for k in V if k not in H]
@@ -292,7 +269,7 @@ def nevado(W):
 
 
 def surfaces(W):
-    """Pesos por material a 2 m. Como mucho cinco materiales por bloque de 64 m, el límite del formato con 8 bits por material."""
+    """Pesos por material a 2 m. En cada bloque de 64 m caben siete suelos, o cinco si se pide el formato de 8 bits: los elige tapiz.py."""
     W.paved = [*getattr(W, "paved", []), *aceras.cuñas(W), *encuentros.esquinas(W)]; W.paved += aceras.remata(W)          # el arco de los remates de acera da a pavimento, no a tierra
     cfg = W.cfg; r = rng(cfg, "superficies"); c = 4.; N = W.n; n = (N // 2 + 1,) * 2; up = lambda a: cv2.resize(np.asarray(a, np.float32), (N, N)); s = slope_deg(nd.gaussian_filter(W.H, 1.2)); H = W.H; fine = up(noise(n, c, 40, r, 1.6, 5)); mid = up(noise(n, c, 180, r, 2.2, 15)); lay = Capas()     # (material, cobertura 0..1) pintadas en orden
     a = "_aut" if cfg.autumn else ""; g = up(noise(n, c, 620, r, 2.6, 40)); lay.append(("Grass_01" + a, np.ones((N, N), np.float32))); occ = nd.distance_transform_edt(W.built == 0) * CELL; pv = np.ones((N, N), np.uint8); [cv2.fillPoly(pv, [np.rint(np.asarray(q_) / CELL * 16).astype(np.int32)], 0, cv2.LINE_8, 4) for q_, _ in getattr(W, "paved", [])]; wild = smooth01((np.minimum(occ, nd.distance_transform_edt(pv) * CELL + 4) - 15 + 9 * mid) / 9)          # junto a casas y plazas la hierba está segada o pastada
@@ -369,10 +346,11 @@ def surfaces(W):
     while lay: k, w = lay.pop(0); V[k] = V[k] + w if k in V else w
     motas(V)
     # tope de materiales por bloque
-    names = list(V); m = (N - 1) // 32; tot = np.stack([cv2.resize(V[k][:-1, :-1], (m, m), interpolation=cv2.INTER_AREA) for k in names]); peso = np.array([4. if k.startswith(("Cobble", "Concrete", "Pebbles_02")) else 1. for k in names])[:, None, None]; rd_ = (sh < .2).astype(np.float32); via = np.stack([cv2.resize((V[k] * rd_)[:-1, :-1], (m, m), interpolation=cv2.INTER_AREA) for k in names]); cuña = np.stack([9. * (cv2.resize(fijo[k][:-1, :-1], (m, m), interpolation=cv2.INTER_AREA) > 5e-4) if k in fijo else np.zeros((m, m), np.float32) for k in names]); keep = np.argsort(np.argsort(-(tot * peso + 6 * via + cuña), 0), 0) < 5; keep &= (tot > .0015) | (tot == tot.max(0)); A = np.empty((len(names), N, N), np.float32)
+    names = list(V); m = (N - 1) // 32; menor = lambda a: cv2.resize(a[:-1, :-1], (m, m), interpolation=cv2.INTER_AREA); peso = [4. if k.startswith(("Cobble", "Concrete", "Pebbles_02")) else 1. for k in names]; rd_ = (sh < .2).astype(np.float32)
+    Q = np.stack([menor(V[k]) * p_ + 6 * menor(V[k] * rd_) + (9. * (menor(fijo[k]) > 5e-4) if k in fijo else 0.) for k, p_ in zip(names, peso)]); F = np.stack([tapiz.franjas(V[k], m) * p_ for k, p_ in zip(names, peso)], 1); D = tapiz.parentesco(names)[1]; S = tapiz.elige(Q, F, D, min(max(int(cfg.suelos), 1), 7)); A = np.empty((len(names), N, N), np.float32)
     for i, k in enumerate(names): A[i] = V.pop(k)
-    lost = sum(float(a_.sum(dtype=float)) for a_ in A); lost = heirs(A, keep, tot, names, H) / lost; z0 = A.sum(0) < .02; dm = grande(np.argmax(tot, 0)); A[dm[z0], *np.nonzero(z0)] = 1; A /= np.maximum(A.sum(0), 1e-6); W.surf = {k: (A[i] * 255 + .5).astype(np.uint8) for i, k in enumerate(names)}; W.surf_keep = {k: keep[i] for i, k in enumerate(names)}
-    dom = np.argmax(A, 0); W.log["superficies_%"] = {k: round(100 * float(((dom == i) & W.land).sum() / W.land.sum()), 1) for i, k in enumerate(names)}; W.log["superficie_recortada_%"] = round(100 * lost, 2)
+    lost, roto = tapiz.reparte(A, S, names, W); W.surf = {k: (A[i] * 255 + .5).astype(np.uint8) for i, k in enumerate(names)}; W.surf_keep = {k: tapiz.bits(S, i) for i, k in enumerate(names)}
+    dom = np.argmax(A, 0); W.log["superficies_%"] = {k: round(100 * float(((dom == i) & W.land).sum() / W.land.sum()), 1) for i, k in enumerate(names)}; W.log["superficie_recortada_%"] = round(100 * lost, 2); W.log["superficie_sin_paso_%"] = round(100 * roto, 4)
 
 
 def muros_vistos(W, h=.5):

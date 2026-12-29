@@ -11,6 +11,13 @@ def rgba(img):
     b = np.ascontiguousarray(img, np.uint8).tobytes(); return _RGBA + b"COPY" + struct.pack("<I", len(b)) + b
 
 
+def capas(v):
+    """Hasta seis pesos por téxel, de 0 a 31, en cinco bits cada uno: el formato de los bloques con seis o siete suelos."""
+    u = np.zeros(v.shape[:2], "<u4")
+    for i in range(v.shape[2]): u |= v[..., i].astype("<u4") << np.uint32(5 * i)
+    b = u.tobytes(); return b"DDS " + struct.pack("<7I", 124, 0x00021007, *v.shape[:2], 0, 0, 1) + b"\0\0\0\0ENF1" + b"\0" * 36 + struct.pack("<2I4s5I", 32, 4, b"DX10", 0, 0, 0, 0, 0) + struct.pack("<5I", 0x1000, 0, 0, 0, 0) + struct.pack("<5I", 42, 3, 0, 1, 0) + b"COPY" + struct.pack("<I", len(b)) + b
+
+
 def mips(img):
     """Cadena de nueve niveles, de 256 a 1 píxeles."""
     out = [img.astype(np.float32)]

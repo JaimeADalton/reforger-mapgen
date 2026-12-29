@@ -108,21 +108,28 @@ class Curvas(unittest.TestCase):
 
 
 class Fosos(unittest.TestCase):
-    def _mundo(self, asoma):
-        """Un paseo llano a 10 m con un nodo hundido detrás del muro; `asoma` dice cuánta tierra enseña la cara vista según la cota de ese nodo."""
-        H = np.full((40, 40), 10., np.float32); H[20, 20] = 4.; W = SimpleNamespace(H=H, n=40, log={}, quays=[])
-        def repasa(W, pico=.35, foso=.9, cerca=None): f, t = 10. - float(W.H[20, 20]), asoma(float(W.H[20, 20])); return [(n, 40., 40., round(v, 2)) for n, v, u in (("tierra a través del muro", t, pico), ("foso tras el muro", f, foso)) if v > u]
-        return W, repasa
+    def _mundo(self, giro=0.):
+        """Un muelle recto con el muro a 9 m, el agua a 6 y el fondo a 3. Con giro, el muro cruza la malla en diagonal."""
+        u = np.array([np.cos(np.radians(giro)), np.sin(np.radians(giro))]); o = np.array([-u[1], u[0]]); a = np.array([30., 40.]); q = a + u * np.arange(41.)[:, None]
+        B = SimpleNamespace(q=q, zw=np.full(41, 6.), seco=False, P=lambda x, t: a + u * x + o * t, dir=lambda x: o, f=lambda v, x: float(np.interp(x, np.arange(41), v)), seg=[{"k": "muelle", "a": 0., "b": 40., "h": 3., "tw_": np.zeros(41)}])
+        Z, X = np.mgrid[:60, :60] * 2.; d = (np.stack([X, Z], -1) - a) @ o; H = np.where(d > 1.3, 9., np.where(d > -.2, 6.6, 3.)).astype(np.float32); W = SimpleNamespace(H=H, n=60, log={}, quays=[B], items={})
+        W.add = lambda l, n, x, z, y, e=1., dy=0., pitch=0., roll=0., tag="": W.items.setdefault(l, []).append((n, x, z, y, e, dy, pitch, roll, tag)); return W, d
+
+    def _bien(self, W): self.assertEqual(ribera.repasa_muros(W), []); self.assertLessEqual(float(W.H.max()), 9.001)
 
     def test_el_hueco_tras_el_muro_se_rellena(self):
-        W, f = self._mundo(lambda h: 0.)
-        with mock.patch.object(ribera, "repasa_muros", f): self.assertEqual(ribera.rellena_fosos(W), 1)
-        self.assertGreater(W.H[20, 20], 9.4); self.assertEqual(int((W.H != 10.).sum()) <= 1, True)
+        W, d = self._mundo(); W.H[21, 25] = 4.; antes = W.H.copy(); self.assertTrue(any(q[0] == "foso tras el muro" for q in ribera.repasa_muros(W)))
+        self.assertEqual(ribera.rellena_fosos(W), 1); self._bien(W); self.assertLess(int((np.abs(W.H - antes) > .05).sum()), 8); self.assertFalse(W.items)
 
-    def test_antes_un_hueco_que_tierra_a_la_vista(self):
-        W, f = self._mundo(lambda h: max(h - 7., 0.))
-        with mock.patch.object(ribera, "repasa_muros", f): ribera.rellena_fosos(W); self.assertFalse(any(q[0][0] == "t" for q in f(W)))
-        self.assertLess(W.H[20, 20], 7.35)
+    def test_en_diagonal_ni_foso_ni_tierra_a_la_vista(self):
+        for giro in (20., 37., 45., 63.): W, d = self._mundo(giro); W.H[(d > 1.3) & (d < 2.6)] = 5.; ribera.rellena_fosos(W); self._bien(W)
+
+    def test_donde_la_malla_no_llega_llega_la_piedra(self):
+        """Aunque el suelo no pueda subir, detrás del muro no queda una zanja: se llena de fábrica por debajo de su coronación."""
+        W, d = self._mundo(); W.H[21, 22:28] = 4.; ribera.trasdosa(W, np.array([50., 40.])); self.assertFalse(any(q[0] == "foso tras el muro" for q in ribera.repasa_muros(W))); Q = W.items["Muelle"]; self.assertTrue(Q)
+        from mapgen.core import bil
+        from mapgen.solid import box
+        for q in Q: self.assertLess(float(bil(W.H, np.array([q[1:3]]))[0]) + q[5] + box(q[0])[4], 9.); self.assertEqual(q[8], "sobre")
 
 
 class Paseos(unittest.TestCase):

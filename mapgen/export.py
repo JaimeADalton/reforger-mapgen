@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 from scipy import ndimage as nd
 
-from . import dds, encuentros, militar, rocas, suelos
+from . import dds, encuentros, militar, rocas, suelos, tapiz
 from .core import CELL, NATURALES, bil, catalog, near, pf, resample, rng, tangents
 from .site import REAL
 from .solid import baja
@@ -65,31 +65,30 @@ def berr(h):
 def terrain(W, d, name, say):
     """Escribe .terr y, por tesela de 256 m, alturas, materiales, capas, normales y superTextura."""
     n = W.n - 1; T = n // 128; mats = ["{E755137CEA663544}system/terrain/default.emat"] + [W.mats[k] if k in W.mats else catalog()["superficies"][k] for k in W.surf]; names = list(W.surf); D = d / ".Data"; E = d / ".EditorData"; D.mkdir(parents=True, exist_ok=True); E.mkdir(exist_ok=True)
-    m = struct.pack("<H", 8) + b"".join(struct.pack("<I", len(q.encode()) + 1) + q.encode() + b"\0" for q in mats)
+    tope = min(max(int(W.cfg.suelos), 1), 7); fino = tope > 5; G = 31 if fino else 255; m = struct.pack("<H", 5 if fino else 8) + b"".join(struct.pack("<I", len(q.encode()) + 1) + q.encode() + b"\0" for q in mats)
     (d / f"{name}.terr").write_bytes(form(b"TERR", [(b"VERS", struct.pack("<I", 9)), (b"HEAD", struct.pack("<4I3fI", n + 1, n + 1, 33, 4, CELL, HS, H0, 9)), (b"TEXS", struct.pack("<3H", 256, 256, 256)), (b"MATS", m), (b"GRAS", struct.pack("<fH", 2.56, 25))]))
     (E / f"{name}.bterr").write_bytes(b"FORM" + struct.pack(">I", 52) + b"EDTR" + b"VERS" + struct.pack(">I", 4) + struct.pack("<I", 8) + b"HEAD" + struct.pack(">I", 28) + struct.pack("<4If2I", n + 1, n + 1, 0, 0, CELL, 0, 0))
     raw = np.rint((W.H.astype(np.float64) - H0) / HS).clip(0, 65535).astype(np.uint16); Hq = raw * HS + H0; gz, gx = np.gradient(Hq, CELL); ny = 1 / np.sqrt(1 + gx ** 2 + gz ** 2); NX, NZ = -gx * ny, -gz * ny; A = np.stack([W.surf[k] for k in names]).astype(np.float32); C = np.array([suelos.color(k) or COLOR.get(k.replace("_aut", ""), (66, 68, 48)) for k in names], np.float32); V = np.array([VELLO.get(k.replace("_aut", ""), 0.) for k in names]); PS = np.array([suelos.manda(k) for k in names], np.float32); mott = cv2.resize(nd.gaussian_filter(rng(W.cfg, "tinte").normal(size=(1025, 1025)), 3.), (W.n, W.n)); mott = 1 + .09 * mott / mott.std()
-    u = (np.arange(256) + .5) / 2; X, Z = np.meshgrid(u.astype(np.float32), u.astype(np.float32)); up = lambda a: cv2.remap(np.ascontiguousarray(a, np.float32), X, Z, cv2.INTER_LINEAR); bad = 0
+    en = lambda u: (lambda X, Z: lambda a: cv2.remap(np.ascontiguousarray(a, np.float32), X, Z, cv2.INTER_LINEAR))(*np.meshgrid(np.float32(u), np.float32(u))); up, seg, tes = en(tapiz.PUNTOS), en(tapiz.SEGUIDO), en(tapiz.A_SEGUIDO); bad = 0; labra = tapiz.detalle(names, W.cfg); paz = np.clip((W.road_d - W.road_w - .4) / 1.4, 0, 1)          # bajo la calzada el firme sigue entero: lo irregular es la orilla
     for tz in range(T):
         for tx in range(T):
-            i = tx + tz * T; s = (slice(tz * 128, tz * 128 + 129), slice(tx * 128, tx * 128 + 129)); h = raw[s]; a = np.stack([up(q[s]) for q in A]); lay = np.zeros((256, 256, 4), np.uint8); L = b""; GR = b""; TM = b""; col = np.zeros((256, 256, 3), np.float32); fz = np.zeros((256, 256), np.float32)
+            i = tx + tz * T; s = (slice(tz * 128, tz * 128 + 129), slice(tx * 128, tx * 128 + 129)); h = raw[s]; a = np.stack([up(q[s]) for q in A]); a /= np.maximum(a.sum(0), 1e-6); a = labra(a, tx, tz, up(gx[s]), up(gz[s]), up(paz[s])); lay = np.zeros((256, 256, 6 if fino else 4), np.uint8); L = b""; GR = b""; TM = b""; col = np.zeros((256, 256, 3), np.float32); fz = np.zeros((256, 256), np.float32)
             for b in range(16):
-                bz, bx = b // 4, b % 4; w = (slice(bz * 64, bz * 64 + 64), slice(bx * 64, bx * 64 + 64)); gb = tz * 4 + bz, tx * 4 + bx; q = a[:, w[0], w[1]]; keep = np.array([W.surf_keep[k][min(gb[0], T * 4 - 1), min(gb[1], T * 4 - 1)] for k in names]); q = q * keep[:, None, None]; tot = q.sum((1, 2)); use = np.nonzero(tot > 40.)[0]
+                bz, bx = b // 4, b % 4; w = (slice(bz * 64, bz * 64 + 64), slice(bx * 64, bx * 64 + 64)); gb = tz * 4 + bz, tx * 4 + bx; q = a[:, w[0], w[1]]; keep = np.array([W.surf_keep[k][min(gb[0], T * 4 - 1), min(gb[1], T * 4 - 1)] for k in names]); q = q * keep[:, None, None]; tot = q.sum((1, 2)); use = np.nonzero(tot > .4)[0]
                 if not len(use): use = np.array([int(np.argmax(a[:, w[0], w[1]].sum((1, 2))))]); q[use[0]] = 255; bad += 1
-                if len(use) > 5: use = np.sort(use[np.argsort(-tot[use])[:5]])
+                if len(use) > tope: use = np.sort(use[np.argsort(-tot[use])[:tope]])
                 q = q[use]; q = q / np.maximum(q.sum(0), 1e-6); q[(q < .055) & (q < q.max(0))] = 0; q = q / np.maximum(q.sum(0), 1e-6);          # un resto del 2 % ya hace brotar hierba en el asfalto
-                q[:, q.sum(0) < .5] = 0; v = np.rint(q * 255).astype(int); v[0] = 255 - v[1:].sum(0); neg = v[0] < 0
-                if neg.any(): k = v[1:].argmax(0); zz, xx = np.nonzero(neg); v[k[zz, xx] + 1, zz, xx] += v[0, zz, xx]; v[0][neg] = 0
+                q[:, q.sum(0) < .5] = 0; v = np.rint(q * G).astype(int); k = q.argmax(0); np.put_along_axis(v, k[None], np.take_along_axis(v, k[None], 0) + G - v.sum(0), 0)          # lo que falta por redondeo, al que más pesa: así los dos bloques de un borde dicen lo mismo aunque no lleven los mismos suelos
                 for c in range(1, len(use)): lay[w[0], w[1], c - 1] = v[c]
                 g_ = 0
                 for c, k in enumerate(use):                    # rejilla de hierba procedural: un bit por material del bloque en cada celda de 2,56 m
-                    if (names[k].startswith(PROCEDURAL) if names[k] not in suelos.PROPIOS else suelos.hierba(names[k])): t = nd.maximum_filter(v[c], 3); t = np.maximum.reduceat(np.maximum.reduceat(t, _G25, 0), _G25, 1); g_ = g_ | ((t > 13).astype(np.uint8) << c)
+                    if (names[k].startswith(PROCEDURAL) if names[k] not in suelos.PROPIOS else suelos.hierba(names[k])): t = nd.maximum_filter(v[c] * (255 // G), 3); t = np.maximum.reduceat(np.maximum.reduceat(t, _G25, 0), _G25, 1); g_ = g_ | ((t > 13).astype(np.uint8) << c)
                 if np.any(g_): GR += struct.pack("<2HB", gb[1], gb[0], int(np.bitwise_or.reduce(g_.ravel()))) + g_.astype(np.uint8).tobytes()
-                ids = (use + 1).astype("<u2"); L += struct.pack("<IH", gb[1] + gb[0] * T * 4, len(use)) + ids.tobytes(); dom = v.argmax(0); vp = np.stack([nd.maximum_filter(x_, 3) if PS[k_] > 1 else x_ for x_, k_ in zip(v, use)]) * PS[use][:, None, None]; col[w] = np.einsum("czx,ck->zxk", vp / np.maximum(vp.sum(0), 1e-6), C[use]); fz[w] = np.einsum("czx,c->zx", v / 255., V[use]); hd = struct.pack("<3H", gb[1], gb[0], len(use)) + ids.tobytes()
+                ids = (use + 1).astype("<u2"); L += struct.pack("<IH", gb[1] + gb[0] * T * 4, len(use)) + ids.tobytes(); dom = v.argmax(0); vp = np.stack([nd.maximum_filter(x_, 3) if PS[k_] > 1 else x_ for x_, k_ in zip(v, use)]) * PS[use][:, None, None]; col[w] = np.einsum("czx,ck->zxk", vp / np.maximum(vp.sum(0), 1e-6), C[use]); fz[w] = np.einsum("czx,c->zx", v / G, V[use]); hd = struct.pack("<3H", gb[1], gb[0], len(use)) + ids.tobytes()
                 if len(use) > 1: nb = max(1, int(np.ceil(np.log2(len(use))))); bits = ((dom.ravel()[:, None] >> np.arange(nb)) & 1).astype(np.uint8).ravel(); hd += struct.pack("<3HI", 0, 0x4000, 1, 4096) + np.packbits(bits, bitorder="little").tobytes()
                 TM += b"BMAT" + struct.pack(">I", len(hd)) + hd
             B = b"".join(berr(h[(b // 4) * 32:(b // 4) * 32 + 33, (b % 4) * 32:(b % 4) * 32 + 33].astype(np.float64)) for b in range(16)); (D / f"{name}_{i}.ttile").write_bytes(form(b"TERR", [(b"VERS", struct.pack("<I", 9)), (b"HGHT", h.astype("<u2").tobytes()), (b"BERR", B), *([(b"GCTD", struct.pack("<H", 626) + GR)] if GR else []), (b"LRS2", L), (b"TMAT", TM)]))
-            (D / f"{name}_{i}_layer.edds").write_bytes(dds.rgba(lay)); nr = np.dstack([up(NX[s]) * 127.5 + 127.5, up(NZ[s]) * 127.5 + 127.5, fz]); (D / f"{name}_{i}_normal.edds").write_bytes(dds.chain(nr, dds.normal, 98)); (D / f"{name}_{i}_supertexture.edds").write_bytes(dds.chain((col * up(mott[s])[..., None]).clip(0, 255), dds.bc7, 99))
+            (D / f"{name}_{i}_layer.edds").write_bytes((dds.capas if fino else dds.rgba)(lay)); nr = np.dstack([seg(NX[s]) * 127.5 + 127.5, seg(NZ[s]) * 127.5 + 127.5, tes(fz)]); (D / f"{name}_{i}_normal.edds").write_bytes(dds.chain(nr, dds.normal, 98)); (D / f"{name}_{i}_supertexture.edds").write_bytes(dds.chain((tes(col) * seg(mott[s])[..., None]).clip(0, 255), dds.bc7, 99))
             f = Hq[s].astype("<f4").tobytes(); (E / f"{name}_{i}.bterr").write_bytes(b"FORM" + struct.pack(">I", len(f) + 24) + b"EDTR" + b"VERS" + struct.pack(">I", 4) + struct.pack("<I", 8) + b"DATA" + struct.pack(">I", len(f)) + f)
     say(f"terreno: {T * T} teselas, {len(names)} materiales, {bad} bloques sin material"); return T * T
 
@@ -176,14 +175,34 @@ def ease(q, half, k=12):
     return q
 
 
+def trazos(W, L):
+    """Los trozos de la vía tal como se escriben: sus puntos de control."""
+    for q in encuentros.visible(L): P = np.c_[q, bil(W.H, q)]; P = cabos(P[thin(P)]); yield ease(P[:, :2], REAL[L.kind])
+
+
+def ancho(L):
+    f = getattr(L, "firme", L.kind); return FIRME.get(f if L.kind != "sendero" or f in ("sendero", "zahorra", "empedrado") else "sendero", FIRME[L.kind])[2]
+
+
+def pliegues(W, L, avance=.15, k=12):
+    """Dónde se pliega sobre sí mismo el borde de la calzada: el de dentro de una curva más cerrada que medio ancho retrocede en vez de avanzar, y el motor dibuja ahí un abanico de triángulos vueltos.
+    [(cuánto avanza el borde por cada metro de eje, dónde)], primero lo peor."""
+    o = []; w = ancho(L) / 2
+    for q in trazos(W, L):
+        if len(q) < 3: continue
+        C = curve(q, k); t = np.gradient(C, axis=0); t /= np.linalg.norm(t, axis=1)[:, None] + 1e-9; n = np.c_[-t[:, 1], t[:, 0]]; d = np.diff(C, axis=0); l = np.maximum((d ** 2).sum(1), 1e-12); m = np.minimum(*[(np.diff(C + n * w * g, axis=0) * d).sum(1) / l for g in (-1, 1)]); j = int(m.argmin())
+        if m[j] < avance: o.append((float(m[j]), C[j]))
+    return sorted(o, key=lambda x: x[0])
+
+
 def roads(W, ids):
     R = catalog()["caminos"]; full = lambda tail: next((p for p in sorted(R, key=lambda p: not p.startswith("Prefabs/")) if p.endswith("/" + tail)), None); o = []; miss = set()
     for L in W.roads:
         f = getattr(L, "firme", L.kind); f = f if L.kind != "sendero" or f in ("sendero", "zahorra", "empedrado") else "sendero"; path, _, w = FIRME.get(f, FIRME[L.kind]); p_ = full(path.rsplit("/", 1)[-1])
         if p_ is None: miss.add(path); path = FIRME[L.kind][0]; p_ = full(path.rsplit("/", 1)[-1])
         e = R[p_]
-        for q_ in encuentros.visible(L):
-            P = np.c_[q_, bil(W.H, q_)]; P = cabos(P[thin(P)]); q_ = ease(P[:, :2], REAL[L.kind]); P = np.c_[q_, bil(W.H, q_)]; g, rid = e["guid"], e["road_id"]
+        for q_ in trazos(W, L):
+            P = np.c_[q_, bil(W.H, q_)]; g, rid = e["guid"], e["road_id"]
             body = lambda pts: f'   RoadGeneratorEntity : "{{{g}}}{p_}" {{\n    coords 0 0 0\n    AdjustHeightMap 0\n    {{\n     RoadEntity {{\n      ID "{rid}"\n      SplinePoints {{\n{pts("       ", e.get("pts", ()))}\n      }}\n      IsClosedSpline 0\n      Width {fnum(w)}\n     }}\n    }}\n   }}'
             o.append(spline(ids, P[:, :2], P[:, 2], body))
     for n, q, w in getattr(W, "pavimento", []):                # pistas, rodajes y su pintura: el mismo generador, por donde diga el proyecto y a ras de la explanada

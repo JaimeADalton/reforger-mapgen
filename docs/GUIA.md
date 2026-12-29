@@ -21,7 +21,7 @@ El mapa aparece en `salida/Montana_GranValle_12`. Medido en un i9-13900KF con 64
 | 8 km | 35 min | 12 GB | 760 MB | 11 min |
 | 10 km | 43 min | 16 GB | 1,1 GB | 17 min |
 
-La malla ocupa en disco casi otro tanto. Si la primera variación no pasa la revisión se prueba otra con el mismo relieve y el tiempo casi se dobla. Al hacer varios mapas a la vez la memoria se suma: con el juego abierto conviene bajar `--a-la-vez`.
+La malla ocupa en disco casi otro tanto. El mapa se traza una sola vez: lo que la revisión encuentra mal se arregla en su sitio. Al hacer varios mapas a la vez la memoria se suma: con el juego abierto conviene bajar `--a-la-vez`.
 
 Varios mapas a la vez:
 
@@ -62,7 +62,7 @@ Si no se indica variante, la elige la semilla. Dos semillas del mismo entorno ca
 | `--salida carpeta` | Dónde se escribe; por defecto, `salida` |
 | `--solo-base` | Usa solo piezas del juego, sin paquetes de Workshop |
 | `--fijar parametro=valor …` | Impone un parámetro; el resto lo decide el entorno |
-| `--intentos N` | Trazados que se prueban si queda un fallo sin arreglo. Si no se dice, 5 hasta 4 km de lado, 3 en 6 km y 2 en 8 y 10 km; se entrega el mejor y `informe.json` dice qué quedó y dónde. Los cuatro primeros conservan el relieve y cambian caminos y pueblos; el quinto cambia también el relieve |
+| `--intentos N` | Trazados que se prueban si queda un fallo sin arreglo. Si no se dice, uno: los fallos se arreglan en su sitio y, si alguno se resistiera, `informe.json` dice cuál y dónde. Con más de uno se conserva el relieve, cambian caminos y pueblos y se entrega el mejor |
 | `--malla` | Al terminar, calcula también la malla de navegación de la IA |
 | `--a-la-vez N` | En `lote`, mapas en paralelo (máximo 4). Si un proceso se corta a medias, ese mapa se repite solo |
 
@@ -83,7 +83,7 @@ Parámetros que se pueden fijar:
 | `rank_exp` | Reparto de los pueblos: cerca de `0.2`, todos parecidos; cerca de `1.6`, uno manda | `guerra` | Daños de guerra, de `0` a `1` |
 | `valles`, `montanas`, `rios`, `encuentro`, `brazos`, `lagos`, `acantilados` | Relieve y agua a medida: ver el apartado siguiente | `nieve` | `ninguna`, `poca`, `media`, `mucha` o el tanto por ciento; solo en ártico y montaña |
 | `hora` | `amanecer`, `mañana`, `mediodía`, `tarde`, `ocaso` o `noche`, según la latitud y el mes | | |
-| `remate_recto` | `si`: extremos de acera con el canto recto junto a la calzada. Por defecto, el arco sale de la calzada | | |
+| `remate_recto` | `si`: extremos de acera con el canto recto junto a la calzada. Por defecto, el arco sale de la calzada | `suelos` | Suelos distintos por cada 64 m: `7`, el habitual, o `5`, algo más ligero de pintar |
 
 ```powershell
 python -m mapgen nuevo --entorno templado --variante "valle fluvial" --semilla 5 --fijar forest=0.5 biggest=120
@@ -237,9 +237,9 @@ Antes de publicar un mapa conviene leer la licencia de cada paquete que use.
 4. **Despliegue militar.** Aeropuerto, puerto e isla se reservan antes que los caminos secundarios; después, bases, controles, observatorios y campamentos. Cada proyecto se dibuja varias veces, se puntúa y se le busca el sitio que menos tierra mueve. Para que una base solo altere su entorno, el programa traza antes la misma comarca sin ellas y repite sus carreteras, calles, granjas y caminos allí donde caben.
 5. **Trazado de los pueblos.** Calles según el terreno, solares, muros, aceras según el contexto, plazas, muelles y paseos.
 6. **Campo.** Parcelas, cultivos, setos, bosque, monte y orillas.
-7. **Auditoría y reparación.** Se comprueba cada pareja de piezas cercanas y se corrige lo que falle. Si el fallo es de trazado, o si un intento se interrumpe por un error del programa, se vuelve a trazar: mismo relieve, otros caminos y otros pueblos y el motivo queda en el registro.
+7. **Auditoría y reparación.** Se comprueba cada pareja de piezas cercanas y se corrige lo que falle donde está: se tiende un puente, se abre una curva, se suaviza una rasante o se levanta un muro. El mapa no se vuelve a trazar por un fallo; solo si el programa se interrumpe a medias, y el motivo queda en el registro.
 
-La auditoría vigila, entre otras cosas: solapes, vallas dobles, piezas en la calzada o en el cauce, rocas en el aire o con un hueco detrás, objetos despegados de la fachada, muros con rendijas o de dos materiales, ríos que no desembocan bien, remates de acera del revés, embarcaderos altos, secos o sin acceso, calzadas montadas, caminos pintados sobre otra calzada, muros en la calzada o en mitad del adoquín, andenes o piezas en vilo, vías sueltas, zanjas, rampas imposibles, aceras enterradas o con saltos sin motivo, y tierra que atraviesa un muelle o deja un foso detrás.
+La auditoría vigila, entre otras cosas: solapes, vallas dobles, piezas en la calzada o en el cauce, rocas en el aire o con un hueco detrás, objetos despegados de la fachada, muros con rendijas o de dos materiales, ríos que no desembocan bien, remates de acera del revés, embarcaderos altos, secos o sin acceso, calzadas montadas, caminos pintados sobre otra calzada, muros en la calzada o en mitad del adoquín, andenes o piezas en vilo, vías sueltas, zanjas, rampas imposibles, aceras enterradas o con saltos sin motivo, tierra que atraviesa un muelle o deja un foso detrás, vías que cierran un brazo de agua con un terraplén y curvas tan cerradas que la calzada se pliega sobre sí misma.
 
 En lo militar vigila además que las cercas estén enteras, que un camión llegue de la carretera al interior, que ninguna obra corte una vía ajena y que ninguna casa o tapia entre en un recinto.
 
@@ -308,12 +308,19 @@ python tests/test_estabilidad.py
 ```
 
 ```powershell
+python tests/test_suelo.py
+```
+
+```powershell
 python tests/test_semilla.py
 ```
 
 - `test_encuentros`: que ninguna calzada quede encima de otra y los cruces sean limpios.
 - `test_jerarquia`: que la clase de las vías no se interrumpa, que no haya lazos inútiles y que el firme no tenga escalones.
+- `test_pasos`: un brazo de mar estrecho o una garganta entre dos bahías tienen sitio de puente, el estribo sigue la rasante de su vía, una horquilla se abre sin mover sus cabos y la pared que no se puede tender recibe su muro. También los estrechos del borde y de playas bajas, el puente a la salida de un lago, la isla fortificada, el ramal que se queda corto, el que sube a plomo, las salidas del mapa y los controles lejos del agua.
+- `test_primera`: ocho mapas enteros que antes obligaban a volver a empezar, ahora con un solo trazado y sin fallos. Tarda unos minutos.
 - `test_auditoria`: siembra defectos en un mapa correcto y exige que se detecte cada uno por separado y que se reparen.
+- `test_suelo`: ningún suelo se corta en línea recta entre bloques, los dos lados de cada borde guardan lo mismo en los dos formatos, el pavimento sale intacto y lo pintado se parece a lo pedido.
 - `test_semilla`: la misma semilla en dos procesos distintos da el mismo mapa, capa por capa, y otro trazado conserva el relieve.
 - `test_variedad`: los extremos salen y lo son de verdad, el embalse no pierde agua y los paisajes mezclados tienen lo que promete su nombre.
 - `test_mapa`: admite entorno y variante, por ejemplo `python tests/test_mapa.py costero "archipiélago"`. Misma semilla, mismo mapa; semillas distintas, mapas distintos; puentes, agua y aceras correctos, y ningún trasto repetido de más.

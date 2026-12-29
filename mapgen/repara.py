@@ -14,7 +14,7 @@ from .lots import asienta, cose, reasienta, recimenta, restos
 from .solid import CERCA, EDIFICIO, LOSA, OBJETO, POSTE, ROCA, SUELO, TRONCO, foot
 
 PESO = {EDIFICIO: 9, LOSA: 7, CERCA: 6, POSTE: 5, OBJETO: 4, ROCA: 3, TRONCO: 2, SUELO: 1}
-ESTRUCTURA = {"vía suelta", "asfalto suelto", "camino suelto entre pistas", "pista suelta entre senderos", "quiebro en la calzada", "calzada ladeada", "orilla doblada", "zanja o dique", "rampa impracticable", "río que no desemboca", "escalón de agua en la confluencia", "río pegado a otro sin unirse", "calzada montada", "edificio cruza su linde", "terreno cortado a escuadra", "vía dentro de la cantera", "pavimento imposible", "nieve fuera de su sitio", "fondo del mar en seco"}          # no se arreglan quitando una pieza
+ESTRUCTURA = {"vía suelta", "calzada plegada", "asfalto suelto", "camino suelto entre pistas", "pista suelta entre senderos", "quiebro en la calzada", "calzada ladeada", "orilla doblada", "zanja o dique", "rampa impracticable", "río que no desemboca", "escalón de agua en la confluencia", "río pegado a otro sin unirse", "calzada montada", "edificio cruza su linde", "terreno cortado a escuadra", "vía dentro de la cantera", "pavimento imposible", "nieve fuera de su sitio", "fondo del mar en seco"}          # no se arreglan quitando una pieza
 
 ASIENTO = {"escalón en cercado", "muro en el aire", "muro que no sostiene nada", "roca en el aire", "hueco tras la roca", "pieza en el aire", "andén en vilo"}          # primero se vuelve a asentar; si no basta, se quita
 
@@ -59,7 +59,7 @@ def _quitar(W, fuera):
 def repara(W, say=lambda *a: None, vueltas=8):
     """Audita y corrige hasta que no quede ningún fallo. Devuelve la última auditoría; lo retirado queda en W.log."""
     from . import paquetes
-    W.log["reparado"] = []; paquetes.aligera(W); W.log["zócalos_al_final"] = aceras.sin_moverse(W, lambda: relieve._al_zocalo(W.site)) if getattr(W, "site", None) is not None else 0; W.log["losas_destapadas"] = aceras.destapa(W); militar.endereza(W); aceras.sin_moverse(W, lambda: (network.nivela_quiebros(W), network.nivela_ladeos(W), relieve.remata_taludes(W))); aceras.sin_moverse(W, lambda: ribera.rellena_fosos(W))
+    W.log["reparado"] = []; paquetes.aligera(W); W.log["zócalos_al_final"] = aceras.sin_moverse(W, lambda: relieve._al_zocalo(W.site)) if getattr(W, "site", None) is not None else 0; W.log["losas_destapadas"] = aceras.destapa(W); militar.endereza(W); aceras.sin_moverse(W, lambda: (network.nivela_quiebros(W), network.nivela_ladeos(W), relieve.remata_taludes(W), relieve.sujeta(W))); aceras.sin_moverse(W, lambda: ribera.rellena_fosos(W)); W.log["losas_apoyadas"] = aceras.apoya(W)
     if not hasattr(W, "aceras_ok"): W.aceras_ok = list(W.items.get("Aceras", []))
     for v in range(vueltas):
         A = audit(W); F = A.pop("faltas")
@@ -75,12 +75,14 @@ def repara(W, say=lambda *a: None, vueltas=8):
         Q = W.items.get("Aceras", []); suya = len(Q) == len(W.aceras_ok); vuelve = [q for q in fuera if q[0] == "Aceras" and suya and Q[q[1]][:5] != W.aceras_ok[q[1]][:5] or q[0] == "Aceras" and suya and abs(Q[q[1]][5] - W.aceras_ok[q[1]][5]) > .3]
         if suya and any(k == "acera en vilo" and i is not None and I[i][0] == "Aceras" for k, i, j in F): vuelve += [I[i] for k, i, j in F if k == "acera en vilo" and i is not None and I[i][0] == "Aceras" and abs(Q[I[i][1]][5] - W.aceras_ok[I[i][1]][5]) > .3]
         for l, i in vuelve: Q[i] = W.aceras_ok[i]; fuera.discard((l, i))          # la losa movida vuelve a su sitio de proyecto
+        if any(q[0] == "Aceras" and porque.get(q) == "acera en vilo" for q in fuera) and aceras.apoya(W): V_ = {i for i, _ in aceras.en_vilo(W)}; fuera = {q for q in fuera if not (q[0] == "Aceras" and porque.get(q) == "acera en vilo" and q[1] not in V_)}; base = True          # se le devuelve el suelo antes que quitarla
         if vuelve: fuera = {q for q in fuera if q[0] != "Aceras"}; base = True          # su vecina se juzga cuando la movida ya está en su sitio
         if base and v < vueltas - 1:
             reasienta(W, .16 if v else .22); recimenta(W); ladera.repasa(W); ferro.calza(W); militar.posa(W); castillo.posa(W); asienta(W)
             if v: s_ = {I[i]: k for k, i, j in F if k in ASIENTO and i is not None}; porque.update(s_); fuera |= set(s_)
         fuera = sorted(fuera); n = len(fuera); W.log["reparado"].append({"fallos": dict(A["detalle"]), "retiradas": n, "piezas": [_ficha(W, q, porque.get(q, "")) for q in fuera[:60]]}); say(f"reparación {v + 1}: {A['detalle']}, {n} piezas retiradas")
-        if any(k == "acera que no llega al cruce" for k, *_ in F) and aceras.continua(W): base = True
+        if "acera que no llega al cruce" in A["detalle"] and aceras.continua(W): base = True
+        if "muro militar con rendija" in A["detalle"] and militar.cose(W): base = True
         if (s_ := [e for k in ("muro militar en el aire", "muro militar enterrado", "muro militar vencido", "muro militar volcado") for e in (A.get("ejemplos") or {}).get(k, ())]) and militar.allana(W, solo=s_): militar.posa(W); base = True          # la hilada que quedó sobre un hoyo o en una cuesta que no aguanta: se le hace la cama y se vuelve a posar
         if not n and not base: break
         for l, i in fuera:                                     # donde se quita un paño no se vuelve a coser: ni en su centro ni en sus cabos

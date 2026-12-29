@@ -372,7 +372,19 @@ def alisa(W, V, orla=4.5):
         for k, m, g in v["abre"]: M &= np.linalg.norm(q - np.asarray(k), axis=1) > g / 2 + 5.
         M = M.reshape(H.shape) & (y - H > .1) & (y - H < 1.1)
         if M.any(): H[M] = y; pega(W, w, H, "patio de la muralla"); n += int(M.sum())
-    return n
+    return n + sum(rebaja(W, V, v) for v in V)
+
+
+def rebaja(W, V, v, pie=2.6, sube=.65, R=9.):
+    """Al otro lado, donde la ladera de fuera rebosa la coronación, el terreno baja hasta quedar por debajo de ella y se aleja del muro en talud."""
+    E, c = np.asarray(v["E"], float), v["c"]; a, b = np.maximum(((E.min(0) - R - 4) / CELL).astype(int), 0), np.minimum(((E.max(0) + R + 4) / CELL).astype(int) + 2, W.n); w = np.s_[a[1]:b[1], a[0]:b[0]]; H = W.H[w].copy(); Z, X = np.mgrid[a[1]:b[1], a[0]:b[0]] * CELL; q = np.c_[X.ravel(), Z.ravel()].astype(float); d = np.full(len(q), 99.)
+    for s, e in zip(E, np.roll(E, -1, 0)): u = e - s; t = np.clip((q - s) @ u / max(u @ u, 1e-6), 0, 1); d = np.minimum(d, np.linalg.norm(q - s - t[:, None] * u, axis=1))
+    fuera_ = ~np.any([contiene(u["E"], q) for u in V], 0)
+    for k, m, g in v["abre"]: fuera_ &= np.linalg.norm(q - np.asarray(k), axis=1) > g / 2 + 5.
+    fuera_, d = fuera_.reshape(H.shape), d.reshape(H.shape); alto = fuera_ & (d < pie) & (H > c + .12) & (H < c + 1.8)
+    if not alto.any(): return 0
+    cerca = nd.distance_transform_edt(~alto) * CELL; tope = c - .1 + np.maximum(d - pie, 0) * sube + np.maximum(cerca - 3., 0) * sube; M = fuera_ & (d < R) & (H > tope) & (H < c + 4.)
+    H[M] = tope[M]; pega(W, w, H, "pie de la muralla"); return int(M.sum())
 
 
 def huecos(W, V, luz=.4):

@@ -105,6 +105,17 @@ def _camino(E, desde, hasta, k):
     return 1e9, []
 
 
+def _allana(W, E, k, mover=2.5):
+    """La cuesta que cuenta es la que quedará al hacer el firme, no la del monte: un repecho corto que se salva moviendo un par de metros de tierra no cierra el paso a un camino."""
+    from .network import _rasante
+    n = 0; st = RAMPA[k] * .92
+    for e in E:
+        if e["fijo"] or e["vado"] or e["k"] >= k or not RAMPA[k] < e["g"] < RAMPA[k] + .12: continue
+        z = bil(W.H, W.roads[e["r"]].p[e["a"]:e["b"] + 1]).astype(float)
+        if len(z) > 3 and float(np.abs(_rasante(z, st * 5.)[0] - z).max()) <= mover: e["g"] = st; n += 1
+    return n
+
+
 def _destinos(W, E):
     """Apunta en cada tramo los destinos que caen en él."""
     por = {}
@@ -130,15 +141,16 @@ def niveles(W, E, tag=None):
             C = {c: v for c, v in C.items() if frozenset(v) not in ya}
             if not C: break
             v = max(C.values(), key=lambda v: (sum(E[i]["l"] for i in v), v)); ya.add(frozenset(v)); pide = max([PIDE.get(q["kind"], 0) for i in v for q in E[i]["q"]] + [2 if calle(E[i]) else 0 for i in v]); aldea = any(calle(E[i]) for i in v)
-            if pide >= k:
-                l, T = _camino(E, {x for i in v for x in (E[i]["u"], E[i]["v"])}, {x for e in E if e["k"] >= k and f(e["u"]) in P for x in (e["u"], e["v"])}, k)
+            corto = sum(E[i]["l"] for i in v) < 700.; tronco = not corto and any(W.roads[E[i]["r"]].main and E[i]["k"] == k for i in v)          # una carretera principal larga que se quedó sin la que la continuaba no espera a que nadie la pida: se une
+            if pide >= k or tronco:
+                va = lambda: _camino(E, {x for i in v for x in (E[i]["u"], E[i]["v"])}, {x for e in E if e["k"] >= k and f(e["u"]) in P for x in (e["u"], e["v"])}, k); l, T = va()
+                if not T and _allana(W, E, k): l, T = va()
                 if l <= (3500. if aldea and k < 3 else LEJOS[k]):
                     for i in T:
                         if E[i]["k"] < k: n["suben"] += E[i]["l"]; E[i]["k"] = k
                     continue
-            corto = sum(E[i]["l"] for i in v) < 700.          # un resto de carretera principal que se quedó sin las demás ya no lo es
-            for i in v:
-                if E[i]["k"] == k and (movible(E[i]) or corto and not E[i]["fijo"] and not calle(E[i])): n["bajan"] += E[i]["l"]; E[i]["k"] = k - 1
+            for i in v:                                        # un resto de carretera principal que se quedó sin las demás, y sin manera de llegar a ellas, ya no lo es
+                if E[i]["k"] == k and (movible(E[i]) or (corto or tronco) and not E[i]["fijo"] and not calle(E[i])): n["bajan"] += E[i]["l"]; E[i]["k"] = k - 1
     # cabos: el camino que muere en un mirador no es una carretera
     for _ in range(3):
         V = {}
@@ -212,6 +224,30 @@ def empinados(W, E, quita=()):
     return out
 
 
+def sobrantes(W, E, malos, rodeo=420.):
+    """De los puntos en que la rasante ya terminada no sale bien, los tramos entre cruces que sobran: sin ellos se sigue llegando a los dos cabos por otra vía de la misma clase y con poco rodeo."""
+    import heapq
+    V = {}; out = []
+    for i, e in enumerate(E): V.setdefault(e["u"], []).append(i); V.setdefault(e["v"], []).append(i)
+    for c in malos:
+        def lejos(e): p = W.roads[e["r"]].p[e["a"]:e["b"] + 1]; return float(np.linalg.norm(p - c, axis=1).min())
+        i = min(range(len(E)), key=lambda i: (round(lejos(E[i]), 0), E[i]["l"])); C = sorted((i for i, e in enumerate(E) if lejos(e) < 6.), key=lambda i: E[i]["l"]) or [i]
+        for i in C:
+            e = E[i]; L = W.roads[e["r"]]
+            if i in out or L.main or e["fijo"] or e["q"] or e["vado"] or e["u"] == e["v"] or not 16. < e["l"] <= 120. or L.kind in ("sendero", "asfalto"): continue
+            if min(sum(j != i and j not in out for j in V[e[x]]) for x in ("u", "v")) < 2: continue          # la que llegaba al cruce ha de seguir por él, no quedarse en un muñón
+            d = {e["u"]: 0.}; Q = [(0., e["u"])]
+            while Q:
+                l, x = heapq.heappop(Q)
+                if x == e["v"] or l > rodeo: break
+                for j in V[x]:
+                    f = E[j]; y = f["v"] if f["u"] == x else f["u"]
+                    if j == i or j in out or f["k"] < min(e["k"], 2) or l + f["l"] >= d.get(y, 1e9): continue
+                    d[y] = l + f["l"]; heapq.heappush(Q, (d[y], y))
+            if d.get(e["v"], 1e9) <= rodeo: out.append(i); break
+    return out
+
+
 def aplica(W, net, E, sobra=()):
     """Lleva a la red lo decidido: parte cada vía donde cambia de clase y quita lo que sobra."""
     por = {}; subidas = []; n = 0
@@ -246,21 +282,23 @@ def aplica(W, net, E, sobra=()):
     return n
 
 
-def huecos(W, net, cerca=34.):
-    """Dos cabos a unos pasos, sin nada a lo que llegar: el que muere ahí sigue hasta la otra vía."""
+def huecos(W, net, cerca=34., aislada=75.):
+    """Dos cabos a unos pasos, sin nada a lo que llegar: el que muere ahí sigue hasta la otra vía. La calle a la que solo se llega por una pista busca un poco más lejos: antes un trozo de calle nueva que asfaltar el monte."""
     from .network import SPEC, alarga
     from . import encuentros
-    hw = lambda L: SPEC[L.kind][1]; n = 0; m = W.cfg.size; mal = None
+    hw = lambda L: SPEC[L.kind][1]; n = 0; m = W.cfg.size; mal = None; sola = {id(W.roads[e["r"]]) for v in _sueltos(W, grafo(W), 2) for e in v if W.roads[e["r"]].kind == "calle"} if W.roads else ()
     for L in [L for L in W.roads if L.kind != "sendero" and not getattr(L, "interior", False)]:
         for e in (0, -1):
             p = L.p[e]
             if (p < 45).any() or (p > m - 45).any() or any(np.linalg.norm(p - q["p"]) < 30. for q in W.pois): continue
             best = None
             for M in W.roads:
-                if M is L or M.kind == "sendero": continue
-                d = np.linalg.norm(M.p - p, axis=1); i = int(d.argmin())
+                if M is L or M.kind == "sendero" or id(L) in sola and (id(M) in sola or NIVEL[M.kind] < 2): continue
+                d = np.linalg.norm(M.p - p, axis=1)
+                if id(L) in sola: k = min(3, len(L.p) - 1); t = p - L.p[k if e == 0 else -1 - k]; d = np.where((M.p - p) @ t > .4 * np.linalg.norm(t) * d, d, 1e9)          # el punto más cercano al que se llega sin doblar en seco
+                i = int(d.argmin())
                 if best is None or d[i] < best[0]: best = (float(d[i]), M.p[i].copy())
-            if best is None or not 9. < best[0] < cerca: continue
+            if best is None or not 9. < best[0] < (aislada if id(L) in sola else cerca): continue
             mal = len(encuentros.montadas(W.roads, hw)) if mal is None else mal; H0, K0 = W.H.copy(), net.lock.copy(); foto = [(M, M.p, M.h, getattr(M, "x", []), getattr(M, "bridge", None)) for M in W.roads]
             if alarga(W, net, p.copy(), best[1]):
                 if len(encuentros.montadas(W.roads, hw)) <= mal: n += 1; continue
@@ -279,10 +317,15 @@ def faltas(W, minimo=25.):
     if not W.roads: return []
     E = grafo(W); out = []
     for k, que in ((3, "asfalto suelto"), (2, "camino suelto entre pistas"), (1, "pista suelta entre senderos")):
-        f, P = _principales(W, E, k); C = {}
-        for e in E:
-            if e["k"] >= k and not e["fijo"] and f(e["u"]) not in P: C.setdefault(f(e["u"]), []).append(e)
-        for v in C.values():
+        for v in _sueltos(W, E, k):
             l = sum(e["l"] for e in v)
             if l >= minimo: e = max(v, key=lambda e: e["l"]); L = W.roads[e["r"]]; out.append((que, L.kind, L.tag, *L.p[(e["a"] + e["b"]) // 2].round().tolist(), round(l)))
     return out
+
+
+def _sueltos(W, E, k):
+    """Los trozos de red de clase k o más que no enganchan con la principal."""
+    f, P = _principales(W, E, k); C = {}
+    for e in E:
+        if e["k"] >= k and not e["fijo"] and f(e["u"]) not in P: C.setdefault(f(e["u"]), []).append(e)
+    return list(C.values())

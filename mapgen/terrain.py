@@ -10,7 +10,7 @@ from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 
 from . import formas, islotes, orografia, vivo
-from .core import CELL, Line, World, near, noise, par, resample, rng, slope_deg, smooth01, tangents
+from .core import CELL, Line, World, desalinea, near, noise, par, resample, rng, slope_deg, smooth01, tangents
 
 D8 = np.array([(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)])
 
@@ -158,8 +158,8 @@ def build(cfg) -> World:
         if str(cfg.acantilados) != "auto":                     # la costa se abre donde llega un cauce: ahí no hay cantil que valga
             v = nd.gaussian_filter(nd.binary_dilation((A.reshape(m8) > 1.5e5) & (h8 < 16), iterations=9).astype(np.float32), 3.); v = nd.map_coordinates(v[i0 - pad:i1 + pad, i0 - pad:i1 + pad], GZ, order=1); H = orografia.costa_brava(H, nat, t, cfg, np.clip(v, 0, 1))
         H = nd.gaussian_filter(H, 1.2)
-    H, cor = orografia.cortados(H, cfg)
-    W = World(cfg, H=H.astype(np.float32)); W.geo = G; W.dunas = dun; W.log["escala_relieve"] = round(float(k), 2); W.log["desnivel_bruto"] = round(W_raw); W.log["cortados"] = len(cor); W.land = W.H > 0; islotes.siembra(W)
+    H, bancos = desalinea(H); H, cor = orografia.cortados(H, cfg)
+    W = World(cfg, H=H.astype(np.float32)); W.geo = G; W.dunas = dun; W.log["escala_relieve"] = round(float(k), 2); W.log["desnivel_bruto"] = round(W_raw); W.log["cortados"] = len(cor); W.log["bancos_repartidos"] = bancos; W.land = W.H > 0; islotes.siembra(W)
     return W
 
 
@@ -344,13 +344,31 @@ def talla(W, H, D, Z, S, x_, y_):
     for L, sc, i in ((L, sc, slice(a, a + 6)) for L in W.rivers for sc in [nd.gaussian_filter1d(np.asarray(L.sc, float), 6., mode="nearest")] for a in range(0, len(L.p) - 1, 5)):          # tramos de 25 m; la vega no se ensancha de golpe
         P = L.p[i]; R = 16 * float(sc[i].max()) + ALCANCE / .75; lo = np.maximum(((P.min(0) - R) / CELL).astype(int), 0); hi = np.minimum(((P.max(0) + R) / CELL).astype(int) + 2, W.n); w = (slice(lo[1], hi[1]), slice(lo[0], hi[0])); n = V[w].shape
         if min(n) < 2 or len(P) < 2: continue
-        d, z, s = np.full(n, 1e9, D.dtype), np.zeros(n, Z.dtype), np.ones(n, S.dtype); stamp(d, z, s, P - lo * CELL, L.h[i], sc[i], R); B[w] = np.minimum(B[w], _valle(H[w], G[w], F[w], d, z, s, x_, y_))
-    e = smooth01((D[m] / S[m] - 6) / 6); B = np.where(np.isfinite(B), B, V); T = np.full(H.shape, np.nan, np.float32); T[m] = V[m] + (B[m] - V[m]) * e; H[m] = np.minimum(antes[m], T[m])          # el lecho y la orilla son siempre del cauce propio
-    b = m & ~nd.binary_erosion(m, border_value=1); q = np.where(b, antes - H, 0); tallado = antes - H > .5
+        d, z, s = np.full(n, 1e9, D.dtype), np.zeros(n, Z.dtype), np.ones(n, S.dtype); stamp(d, z, s, P - lo * CELL, L.h[i], sc[i], R); B[w] = np.minimum(B[w], _valle(H[w], G[w], F[w], d, z, s, x_, y_) + 3. * np.maximum(d - (R - 34.), 0))          # al final de su alcance el tramo cede el sitio al vecino sin escalón
+    e = smooth01((D[m] / S[m] - 6) / 6); B = np.minimum(B, V); T = np.full(H.shape, np.nan, np.float32); T[m] = V[m] + (B[m] - V[m]) * e; H[m] = np.minimum(antes[m], T[m])          # el lecho y la orilla son siempre del cauce propio
+    b = m & ~nd.binary_erosion(m, border_value=1)
+    corto = np.zeros(H.shape, bool)
+    if (antes - H)[b].max(initial=0.) > .5:                    # la montaña que ni en todo el alcance del río se deja alcanzar: la talla muere antes del límite, con el grano del monte, y no acaba en un paredón
+        tope = antes - 3.4 * CELL * np.maximum(nd.distance_transform_edt(m) - 1, 0); corto = m & (T < tope); T[corto] = tope[corto]; H[corto] = tope[corto]; T[b] = H[b]; corto |= m & nd.binary_dilation(b)
+    q = np.where(b, antes - H, 0); tallado = antes - H > .5
     for eje in (0, 1):                                         # un escalón en la propia talla, que sus vecinos no anuncian; las crestas y cantiles de la montaña no cuentan
-        s = np.abs(np.diff(T, axis=eje)); u, v = (np.s_[:-1], np.s_[1:]) if eje == 0 else (np.s_[:, :-1], np.s_[:, 1:]); d = np.abs(np.diff(H, axis=eje))
+        s = np.abs(np.diff(T, axis=eje)); u, v = (np.s_[:-1], np.s_[1:]) if eje == 0 else (np.s_[:, :-1], np.s_[:, 1:]); d = np.abs(np.diff(H, axis=eje)) * ~np.where(H[u] < H[v], corto[u], corto[v])
         q[u] = np.maximum(q[u], np.where((tallado[u] | tallado[v]) & (d > 2.5) & (s - 1.35 * np.fmax(np.roll(s, 1, eje), np.roll(s, -1, eje)) > 2.5 + .7 * np.abs(np.diff(antes, axis=eje))), d, 0))
     W.saltos = q; return H, m
+
+
+def tiende_saltos(H, antes, D, Z, S, dique=None, tope=1.4, cerca=30.):
+    """Entre dos brazos de un recodo que van a cotas muy distintas, y tan juntos que cada uno guarda su orilla, el suelo saltaba de golpe donde deja de mandar uno y empieza el otro. El salto se reparte
+    en una cuesta por los dos lados, sin tocar el lecho, la orilla ni la mota que sujeta el agua. Devuelve cuántos ha repartido."""
+    M = np.zeros(H.shape, bool); z = np.where(D < 1e8, Z, np.nan); tallado = antes - H > .5          # la montaña sin tallar conserva sus escarpes
+    for e, (u, v) in enumerate(((np.s_[:-1], np.s_[1:]), (np.s_[:, :-1], np.s_[:, 1:]))): d = np.abs(H[u] - H[v]); k = (d > tope) & (d - 1.35 * np.maximum(np.roll(d, 1, e), np.roll(d, -1, e)) > .5 * tope) & (np.abs(z[u] - z[v]) > tope) & (tallado[u] | tallado[v]); M[u] |= k; M[v] |= k
+    if not M.any(): return 0
+    l, n = nd.label(cv2.dilate(M.astype(np.uint8), np.ones((9, 9), np.uint8))); R = int(cerca / CELL) + 8
+    for j, a in enumerate(nd.find_objects(l), 1):
+        w = tuple(slice(max(k.start - R, 0), k.stop + R) for k in a); d = nd.distance_transform_edt(~(M[w] & (l[w] == j))) * CELL; k = ((1 - smooth01((d - 4.) / (cerca - 4.))) * smooth01((D[w] / np.maximum(S[w], 1e-3) - 5.4) / 1.8)).astype(np.float32); h = h0 = H[w]
+        for _ in range(60): h = h + (nd.gaussian_filter(h, 2., mode="nearest") - h) * k; h = h if dique is None else np.maximum(h, np.minimum(h0, dique[w]))
+        H[w] = h
+    return n
 
 
 def paredones(W):
@@ -422,12 +440,12 @@ def _aguas(W):
         if une: L.une = j, int(k); L.y = np.where(dentro, yR - .05, np.maximum(L.y, yR))          # bajo la lámina del río mayor, sin asomar
         W.rivers.append(L); stamp(D, Z, S, q, L.h, sc, 16 * float(sc.max()) + ALCANCE / .75)          # semiancho y cota de la lámina
     if br_: orografia.brazos(W, H, br_, rng(cfg, "brazos"), lambda L: stamp(D, Z, S, L.p, L.h, L.sc, 16 * float(L.sc.max()) + ALCANCE / .75))
-    H, m = talla(W, H, D, Z, S, prof_x, prof_y)
+    H0 = H.copy(); H, m = talla(W, H, D, Z, S, prof_x, prof_y)
     # el agua no puede quedar colgada: donde la vega es más baja que la lámina, el río corre entre motas que mueren en la llanura
     # la mota cae cada vez más deprisa: una suave y larga rellenaría la ladera de detrás de la loma y acabaría en un paredón
     e = D[m] / S[m]; x = np.maximum(0, D[m] - 14 * S[m]); mota = Z[m] + AGUA[1] * np.sqrt(S[m]) + np.interp(e, [5.2, 7.5, 14.], [-.05, .34, .42]) - x * .09 - np.maximum(0, x - 20.) ** 2 * .0022; u = (e > 5.2) & (H[m] > .2)
     # y nace siempre en la ribera: la ladera de otra vertiente, por honda que sea, no la toca; al alejarse muere antes del borde de lo tallado
-    alza = np.zeros(H.shape, np.float32); alza[m] = np.where(u, np.maximum(mota - H[m], 0), 0) * smooth01((ALCANCE / .75 - 6. - x) / 34.); lb, _ = nd.label(alza > .02); suyo = np.zeros(lb.max() + 1, bool); suyo[np.unique(lb[m][e < 8.])] = True; suyo[0] = False; H = H + np.where(suyo[lb], alza, 0).astype(H.dtype); H = H if bed is None else np.where(W.lake, np.minimum(H, bed), H); W.H = H; W.land = H > 0; W.river_d = D - AGUA[0] * np.maximum(S - 1, 0); W.river_s = S          # distancia «equivalente»: la orilla queda siempre a unos 5 m
+    alza = np.zeros(H.shape, np.float32); alza[m] = np.where(u, np.maximum(mota - H[m], 0), 0) * smooth01((ALCANCE / .75 - 6. - x) / 34.); lb, _ = nd.label(alza > .02); suyo = np.zeros(lb.max() + 1, bool); suyo[np.unique(lb[m][e < 8.])] = True; suyo[0] = False; H = H + np.where(suyo[lb], alza, 0).astype(H.dtype); dique = np.full(H.shape, -1e9, np.float32); dique[m] = np.where(u & (e < 14.), mota, -1e9); W.log["saltos_tendidos"] = tiende_saltos(H, H0, D, Z, S, dique); H = H if bed is None else np.where(W.lake, np.minimum(H, bed), H); W.H = H; W.land = H > 0; W.river_d = D - AGUA[0] * np.maximum(S - 1, 0); W.river_s = S          # distancia «equivalente»: la orilla queda siempre a unos 5 m
     if getattr(W, "lake", None) is not None and W.lake.any():  # el lago es agua como la del río para calles, casas, cercas y arboleda
         lg = W.lake; W.river_d = np.minimum(W.river_d, 5. + (nd.distance_transform_edt(~lg) - nd.distance_transform_edt(lg)) * CELL).astype(np.float32)
     km = sum(len(x.p) * 5 for x in W.rivers) / 1000; W.log["ríos_km"] = round(km, 2)

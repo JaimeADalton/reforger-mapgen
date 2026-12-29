@@ -38,6 +38,14 @@ class Bank:
     def line(self, a, b, t): s = np.arange(a, b + .01, 1.); T = t(s) if callable(t) else np.full(len(s), float(t)); return np.array([self.P(x, y) for x, y in zip(s, T)])
 
 
+DURO = ("muelle", "plazuela", "mirador")
+
+
+def raudal(B, tope=.11):
+    """Dónde cae el río más deprisa de lo que un muelle puede acompañar: ahí la coronación sería una escalera de losas sueltas, y lo que hay en un raudal es orilla de piedra."""
+    n = len(B.zw); a = np.arange(n); v = np.abs(np.interp(a + 2., a, B.zw) - np.interp(a - 2., a, B.zw)) / 4.; return nd.maximum_filter1d(v, 5) > tope if n > 5 else np.zeros(n, bool)
+
+
 def weights(U, bend, h, room, N):
     """Peso de cada tramo según el sitio. U urbanidad 0..1; bend > 0 en curva exterior; h altura de la orilla; room ancho libre."""
     w = {"muelle": 2.6 * smooth01((U - .42) / .3) * (room > 6.5), "plazuela": 2.4 * smooth01((U - .4) / .25) * (room > 14) * (N >= 18), "mirador": 1.1 * smooth01((U - .25) / .3) * (1 + 1.6 * max(bend, 0)) * (h > 1.2), "murete": 1.8 * smooth01((U - .18) / .3) * (room > 9), "escollera": .5 + 2.4 * max(bend, 0) * (h > 1.), "varadero": (.5 + 1.9 * max(-bend, 0)) * (h < 2.6) * (room > 14), "lavadero": .7 * smooth01((U - .15) / .2) * smooth01((.95 - U) / .2) * (room > 11) * (h < 2.4), "pradera": .9 + .8 * (room > 15), "natural": .25 + 2.6 * (1 - U)}
@@ -46,6 +54,7 @@ def weights(U, bend, h, room, N):
 
 def compose(B, U, bend, h, room, N, r, rural, lo=0., hi=None):
     """Reparte la orilla (o su parte entre lo y hi) en tramos."""
+    raudo = np.nonzero(raudal(B))[0]; hasta = lambda s: float(min((x for x in raudo if x >= s - 1), default=1e9)) - s          # metros de agua mansa por delante
     hi = B.L if hi is None else hi; s = float(lo); out = []; used = {}; prev = None; one = ("plazuela", "varadero", "lavadero", "mirador")
     while s < hi - 4:
         i = int(min(s + 9, B.L)); w = weights(U[i], bend[i], h[i], room[i], N)
@@ -53,9 +62,11 @@ def compose(B, U, bend, h, room, N, r, rural, lo=0., hi=None):
         if B.seco: w.update(varadero=0., lavadero=0.)
         for k, n in used.items(): w[k] *= (.12 if k in one else .5) ** n
         if prev: w[prev] = 0.
+        if len(raudo): w.update({a: 0. for a in DURO if hasta(s) < TRAMO[a][0][0]})
         if s == 0 and U[0] < .6: w = {"natural": 1., "pradera": .8}
         k = list(w); p = np.maximum([w[a] for a in k], 0); k = str(r.choice(k, p=p / p.sum())); l = min(float(r.uniform(*TRAMO[k][0])), hi - s)
-        if hi - s - l < 9: l = hi - s
+        if k in DURO: l = min(l, hasta(s))
+        if hi - s - l < 9 and not (k in DURO and hasta(s) < hi - s): l = hi - s
         out.append({"k": k, "a": s, "b": s + l, "o": float(min(r.uniform(*TRAMO[k][1]), room[i] - 2.2)), "w": float(r.uniform(*TRAMO[k][2])), "firme": str(r.choice(TRAMO[k][3])), "h": float(np.clip(np.median(h[int(s): int(s + l) + 1]) + r.normal(0, .22), {"varadero": .9, "lavadero": .9}.get(k, 1.15), 3.1)), "tw": float(r.uniform(.6, 2.3))}); used[k] = used.get(k, 0) + 1; prev = k; s += l
     if out and out[-1]["k"] in ("muelle", "plazuela", "mirador") and U[-1] < .5: out[-1]["k"] = "pradera" if len(out) < 2 or out[-2]["k"] != "pradera" else "natural"
     return out
@@ -76,7 +87,7 @@ def promenade(B, N, W, L, g, i, u, U, bend, h, room, r):
     """El paseo del pueblo: un solo tramo largo, de obra continua, y a cada lado la orilla vuelve a ser la que era."""
     Q = N.get("paseo")
     if not Q or g != Q["g"] or not (hasattr(L, "q") if Q.get("mar") else L is W.rivers[Q["r"]]): return None
-    k = np.interp(np.arange(len(B.q)), np.arange(len(u)), i[0] + u); on = (k >= Q["i"][0]) & (k <= Q["i"][1]) & (room > 8.4); lab, n = nd.label(nd.binary_closing(on, iterations=4) & (room > 7.4))
+    k = np.interp(np.arange(len(B.q)), np.arange(len(u)), i[0] + u); manso = ~raudal(B); on = (k >= Q["i"][0]) & (k <= Q["i"][1]) & (room > 8.4) & manso; lab, n = nd.label(nd.binary_closing(on, iterations=4) & (room > 7.4) & manso)
     if not n: return None
     c = 1 + int(np.argmax(np.bincount(lab)[1:])); x = np.nonzero(lab == c)[0]; a, b = float(x[0]), float(x[-1])
     if b - a < 42: return None
@@ -236,31 +247,65 @@ def repasa_muros(W, pico=.35, foso=.9, cerca=None):
                 elif off < TALUD: p = np.maximum(p, h - z - ARENA)
                 else: p = np.maximum(p, np.abs(h - zl) - .15)          # sin agua que lo tape, tampoco vale un socavón
             f = top - malla(W.H, L + o * 1.3)
+            for t_ in getattr(W, "trasdos", ()): e = L + o * 1.3 - t_[:2]; f[(np.abs(e @ t_[2:4]) < t_[4]) & (np.abs(e @ np.array([-t_[3], t_[2]])) < t_[5])] = 0.          # ahí no hay foso: hay fábrica
             for nm, v, t in (("tierra a través del muro", p, pico), ("foso tras el muro", f, foso)):
                 if v.max() > t: i = int(v.argmax()); out.append((nm, *L[i].round(1).tolist(), round(float(v[i]), 2)))
     return out
 
 
-def rellena_fosos(W, vueltas=4):
-    """Junta de dos tramos con el muro a distinta distancia: al hundir el fondo delante de uno baja también la tierra que el otro tiene detrás. Se repone nodo a nodo hasta donde no asome por la cara vista. Devuelve cuántos huecos cierra."""
-    antes = [q for q in repasa_muros(W) if q[0] == "foso tras el muro"]
-    if not antes: return 0
-    def peor(c, r=9.):          # lo que asoma por la cara vista cerca de c, y lo que falta detrás
-        q = [x for x in repasa_muros(W, .0, .0, cerca=(c, r))]; return max([x[3] for x in q if x[0][0] == "t"], default=0.), max([x[3] for x in q if x[0][0] == "f"], default=0.)
-    for _, x, z, _ in antes:
-        c = np.array([x, z]); i, j = np.rint(c / CELL).astype(int); t0, f0 = peor(c)
-        for _ in range(vueltas):
-            f1 = f0
-            for b in range(max(j - 3, 0), min(j + 4, W.n)):
-                for a in range(max(i - 3, 0), min(i + 4, W.n)):
-                    h = float(W.H[b, a]); m = float(np.median(W.H[max(b - 4, 0):b + 5, max(a - 4, 0):a + 5][W.H[max(b - 4, 0):b + 5, max(a - 4, 0):a + 5] > W.H[b, a]])) if h < W.H[max(b - 4, 0):b + 5, max(a - 4, 0):a + 5].max() else h
-                    for k in (1., .75, .5, .3, .15):
-                        if m - h < .3: break
-                        W.H[b, a] = h + (m - h) * k; t, f = peor(c)
-                        if t <= max(t0, .3) and f < f0 - .02: f0 = f; break
-                        W.H[b, a] = h
-            if f0 < .6 or f1 - f0 < .02: break
-    n = len(antes) - sum(q[0] == "foso tras el muro" for q in repasa_muros(W)); W.log["fosos_rellenos"] = n; return n
+def _pesos(H, P):
+    """Los tres nodos de la malla que dan la cota de cada punto, y cuánto pesa cada uno."""
+    x, z = P[:, 0] / CELL, P[:, 1] / CELL; n = len(H); i, j = np.floor(x).astype(int).clip(0, n - 2), np.floor(z).astype(int).clip(0, n - 2); u, v = x - i, z - j; k = u + v < 1; N = np.where(k[:, None], np.c_[j * n + i, j * n + i + 1, (j + 1) * n + i], np.c_[(j + 1) * n + i + 1, (j + 1) * n + i, j * n + i + 1]); return N, np.where(k[:, None], np.c_[1 - u - v, u, v], np.c_[u + v - 1, 1 - u, 1 - v])
+
+
+def rellena_fosos(W, vueltas=4, falta=.86, asoma=.33):
+    """Junta de dos tramos con el muro a distinta distancia, o muro que cruza la malla en diagonal: al hundir el fondo delante baja también la tierra de
+    detrás. Las cotas que cierran el foso sin que la tierra asome por la cara vista se calculan todas a la vez, moviendo lo menos posible. Devuelve cuántos huecos cierra."""
+    from scipy.optimize import linprog
+    from scipy.sparse import coo_matrix, hstack, vstack
+    foso = lambda: [q for q in repasa_muros(W) if q[0] == "foso tras el muro"]; antes = queda = foso()
+    for v in range(vueltas):
+        if not queda: break
+        for _, x, z, _ in queda:
+            c = np.array([x, z]); F = []          # (puntos, cota mínima, cota máxima)
+            for B in W.quays:
+                n = len(B.q)
+                for g in B.seg:
+                    if g["k"] not in ("muelle", "plazuela", "mirador", "paseo"): continue
+                    s = np.arange(int(g["a"]) + 1.6, min(g["b"] - 1.6, n - 1), .25); s = s[np.hypot(*(B.q[s.astype(int)] - c).T) < 20. + 6. * v] if len(s) else s
+                    if not len(s): continue
+                    L = np.array([B.P(q, g["tw_"][int(min(q, n - 1))]) for q in s]); o = np.array([B.dir(q) for q in s]); zw = np.array([B.f(B.zw, q) for q in s]); top = zw + g["h"]; P = L + o * 1.3; h = malla(W.H, P); F.append((P, np.minimum(top - falta, np.maximum(h, top - falta)), np.maximum(h, top - .02))); zl = lecho(W, L, o, zw) if B.seco else None
+                    for off in np.arange(.85, 4.2 if B.seco else 3.2, .15):
+                        P = L - o * off; h = malla(W.H, P)
+                        if B.seco and off >= TALUD: F.append((P, np.minimum(h, zl - .42), np.maximum(h, zl + .42)))
+                        else: k = off > CARA + .08 * np.maximum(top - h, 0) + .03 if not B.seco else np.ones(len(s), bool); F.append((P[k], np.full(k.sum(), -1e4), np.maximum(h, zw + asoma + (ARENA if B.seco else 0.))[k]))
+            if not F: continue
+            P, lo, hi = (np.concatenate([f[i] for f in F]) for i in range(3)); N, w = _pesos(W.H, P); I, J = np.unique(N, return_inverse=True); J = J.reshape(N.shape); H = W.H.ravel()[I].astype(float); m, n = len(P), len(I); fila = np.repeat(np.arange(m), 3); A = coo_matrix((w.ravel(), (fila, J.ravel())), (m, n)).tocsr(); y = A @ H; E = coo_matrix((np.ones(m), (np.arange(m), np.arange(m))), (m, m)).tocsr()
+            sube = float(F[0][2].max()); r = linprog(np.r_[np.ones(2 * n), np.where(lo > -9e3, 60., 900.)], vstack([hstack([A, -A, -E]), hstack([-A, A, -E])]).tocsr(), np.r_[hi - y, y - lo], bounds=[(0, max(0., sube - h)) for h in H] + [(0, 1.6)] * n + [(0, None)] * m, method="highs")
+            if r.x is None: continue
+            W.H.ravel()[I] = (H + r.x[:n] - r.x[n:2 * n]).astype(W.H.dtype)
+        ahora = foso()
+        if sorted(ahora) == sorted(queda): break
+        queda = ahora
+    for _, x, z, _ in queda: trasdosa(W, np.array([x, z]))     # la malla no da para más: detrás del muro, otra hilada de piedra enterrada
+    n = len(antes) - len(foso() if queda else []); W.log["fosos_rellenos"] = n; return n
+
+
+def trasdosa(W, c, umbral=.6):
+    """Segunda hilada a la espalda del muro, enterrada bajo las losas del borde: llena de fábrica el hueco que la malla del terreno no puede cerrar."""
+    for B in W.quays:
+        n = len(B.q)
+        for g in B.seg:
+            if g["k"] not in ("muelle", "plazuela", "mirador", "paseo"): continue
+            s = np.arange(int(g["a"]) + 1.6, min(g["b"] - 1.6, n - 1), .25)
+            if len(s) < 16: continue
+            L = np.array([B.P(x, g["tw_"][int(min(x, n - 1))]) for x in s]); o = np.array([B.dir(x) for x in s]); top = np.array([B.f(B.zw, x) for x in s]) + g["h"]; f = top - malla(W.H, L + o * 1.3)
+            if np.hypot(*(L - c).T).min() > .6: continue
+            k = np.nonzero((f > umbral) & (np.hypot(*(L - c).T) < 14.))[0]
+            for t in np.split(k, np.nonzero(np.diff(k) > 6)[0] + 1):
+                if not len(t): continue
+                a, b = L[t[0]] + o[t[0]] * 1.6, L[t[-1]] + o[t[-1]] * 1.6; l = float(np.linalg.norm(b - a)); u = (b - a) / l if l > .5 else np.array([-o[t[0]][1], o[t[0]][0]]); nm = MUROS["piedra"][1][0]; bb = box(nm); P = bb[3] - bb[0] - .1; m = max(int(np.ceil(l / P)), 1); y = float(top[t].min()) - .16
+                for i in range(m): q = (a + b) / 2 + u * (i - (m - 1) / 2) * min(P, l / max(m - 1, 1) if m > 1 else P); yaw = float(np.degrees(np.arctan2(-u[1], u[0]))); W.add("Muelle", nm, *(q - u * (bb[0] + bb[3]) / 2), yaw, 1., dy=float(y - bb[4] - bil(W.H, (q - u * (bb[0] + bb[3]) / 2)[None])[0]), tag="sobre"); W.trasdos = [*getattr(W, "trasdos", ()), np.array([*q, *u, P / 2 + .4, 1.])]
 
 
 def en_paseo(W, P):
@@ -367,6 +412,11 @@ def sube(W):
                 n += 1; break
         if fuera: W.items[l] = [q for i, q in enumerate(Q) if i not in fuera]
     W.log["sobre_losa"] = n
+
+
+def entre(r, a, b):
+    """Un punto al azar entre a y b; en un tramo más corto que sus márgenes, el centro."""
+    return r.uniform(a, b) if b >= a else r.uniform((a + b) / 2, (a + b) / 2)
 
 
 def rail(S, B, a, b, t, kind, gaps=(), broken=.0, r=None, base=None):
@@ -535,9 +585,9 @@ def quay(S, B, g, r, nxt):
         cabos[sg < 0] = True
         u = B.dir(e + sg * 1.35); p = B.P(e + sg * 1.35, g["tw"] + 1.5); masonry(S, B, np.array([p, p + u * 4.3]), lambda x, e=e: zt(e), mat)
     gaps = []; L = b - a
-    if r.random() < min(.75, L / 34) and not B.seco: s = r.uniform(a + 3, b - 3); steps_down(S, B, s, g["tw"], g["h"], r) and gaps.append((s, 4.4 if g["h"] < 1.75 else 2.4))
+    if r.random() < min(.75, L / 34) and not B.seco: s = entre(r, a + 3, b - 3); steps_down(S, B, s, g["tw"], g["h"], r) and gaps.append((s, 4.4 if g["h"] < 1.75 else 2.4))
     if L > 20 and r.random() < .5:
-        s = r.uniform(a + 4, b - 4)
+        s = entre(r, a + 4, b - 4)
         if all(abs(s - x) > 9 for x, _ in gaps) and (x := jetty(S, B, s, g["tw"] - 1.5, g["h"] - .1, r, face=lambda x: float(g["tw_"][int(np.clip(x, 0, len(g["tw_"]) - 1))]) - CARA)): gaps.append((x, 2.6))
     if r.random() < .82: rail(S, B, a + .4, b - .4, lambda s: g["tw_"][np.clip(s.astype(int), 0, len(g["tw_"]) - 1)] - .55, nxt("baranda"), gaps, .5, r, base=zt)
     hilada(S, B, g, g.get("lip", .1), cabos); return gaps
@@ -548,9 +598,9 @@ def s_muelle(S, B, g, r, nxt):
     if plan == "arbolado":                                     # plantación vieja: faltan pies, otros se repusieron más tarde
         while s < b - 1: r.random() < .78 and tree(S, sp if r.random() < .85 else str(r.choice(JOVEN)), B.P(s, m(s, 1, r.uniform(.2, 1.3))), r, .42 if "tilia" in sp or "populus" in sp else .55, .72 if "tilia" in sp or "populus" in sp else 1.05); s += float(np.clip(r.lognormal(2.05, .38), 4.2, 19))
     if plan in ("bancos", "arbolado"):
-        for _ in range(int(r.integers(1, 3 + (plan == "bancos")))): x = r.uniform(a + 1.5, b - 1.5); bn = nxt("banco"); seat(S, B, x, m(x, 1, .35), bn, r) is not None and r.random() < .5 and S.spot("Muelle", str(r.choice(H_("BinStreet_01 FlowerpotStreet_01_octa_begonia_red FlowerpotStreet_01_octa_Tagetes_orange FlowerpotStreet_01_octa_begonia_white"))), *B.P(x + r.choice([-1.8, 1.8]), m(x, 1, .4)), r.uniform(0, 360), tilt=False)
+        for _ in range(int(r.integers(1, 3 + (plan == "bancos")))): x = entre(r, a + 1.5, b - 1.5); bn = nxt("banco"); seat(S, B, x, m(x, 1, .35), bn, r) is not None and r.random() < .5 and S.spot("Muelle", str(r.choice(H_("BinStreet_01 FlowerpotStreet_01_octa_begonia_red FlowerpotStreet_01_octa_Tagetes_orange FlowerpotStreet_01_octa_begonia_white"))), *B.P(x + r.choice([-1.8, 1.8]), m(x, 1, .4)), r.uniform(0, 360), tilt=False)
     if plan == "faena": yards(S, B, g, r, [str(x) for x in r.permutation(["red y nasas", "secadero", "cajas", "bidones", "palés", "barca en dique"])], int(r.integers(2, 4)))
-    if r.random() < .3: x = r.uniform(a + 2, b - 4); [S.spot("Arbustos", "b_juniperus_communis_2w", *B.P(x + i * 1.25, m(x, 1, 1.7) + r.normal(0, .1)), r.uniform(0, 360), r.uniform(.4, .62), road=.5) for i in range(int(r.integers(3, 8))) if x + i * 1.25 < b]
+    if r.random() < .3: x = entre(r, a + 2, b - 4); [S.spot("Arbustos", "b_juniperus_communis_2w", *B.P(x + i * 1.25, m(x, 1, 1.7) + r.normal(0, .1)), r.uniform(0, 360), r.uniform(.4, .62), road=.5) for i in range(int(r.integers(3, 8))) if x + i * 1.25 < b]
 
 
 def s_plazuela(S, B, g, r, nxt):
@@ -576,9 +626,9 @@ def s_mirador(S, B, g, r, nxt):
 
 
 def s_murete(S, B, g, r, nxt):
-    a, b = g["a"], g["b"]; k = nxt("bajo"); t = lambda s: B.o[np.clip(s.astype(int), 0, len(B.o) - 1)] - B.w[np.clip(s.astype(int), 0, len(B.o) - 1)] / 2 - .75; x = r.uniform(a + 3, b - 3); rail(S, B, a + .6, b - .6, t, k, [(x, 2.6)], .8, r); L = b - a
+    a, b = g["a"], g["b"]; k = nxt("bajo"); t = lambda s: B.o[np.clip(s.astype(int), 0, len(B.o) - 1)] - B.w[np.clip(s.astype(int), 0, len(B.o) - 1)] / 2 - .75; x = entre(r, a + 3, b - 3); rail(S, B, a + .6, b - .6, t, k, [(x, 2.6)], .8, r); L = b - a
     clump(S, B, a, b, .8, max(1.4, g["o"] - g["w"] / 2 - 1.6), RIBERA, int(r.poisson(L / 15)), r, .35, .8, 1.8); wet(S, B, a, b, MATA + JUNCO, int(L * .5), r, .5, 1., "Arbustos", -.6, 1.6); scatter(S, B, a, b, .6, 5, YERBA, int(L * .9), r, .6, 1.1, "Plantas")
-    if r.random() < .7: s = r.uniform(a + 2, b - 2); seat(S, B, s, B.o[int(s)] + B.w[int(s)] / 2 + .6, nxt("banco"), r)
+    if r.random() < .7: s = entre(r, a + 2, b - 2); seat(S, B, s, B.o[int(s)] + B.w[int(s)] / 2 + .6, nxt("banco"), r)
     clump(S, B, a, b, g["o"] + g["w"] / 2 + 1.2, g["o"] + g["w"] / 2 + 4.5, [nxt("árbol")] + JOVEN[:1], int(r.poisson(L / 14)), r, .45, 1.)
 
 
@@ -606,12 +656,12 @@ def s_lavadero(S, B, g, r, nxt):
 def s_pradera(S, B, g, r, nxt):
     a, b = g["a"], g["b"]; L = b - a; clump(S, B, a, b, 1.5, max(g["o"] - 2.5, 3), RIBERA + [nxt("árbol")], int(r.poisson(L / 9)), r, .5, 1.1, 2.6); clump(S, B, a, b, g["o"] + 2, g["o"] + 6, [nxt("árbol")] + JOVEN, int(r.poisson(L / 11)), r, .45, 1.05, 2.8)
     scatter(S, B, a, b, .4, g["o"] + 3, YERBA, int(L * 1.5), r, .6, 1.1, "Plantas"); wet(S, B, a, b, JUNCO, int(L * r.uniform(.1, .7)), r, .55, 1.05, "Arbustos"); wet(S, B, a, b, BLOQUE[:3], int(L * .3), r, .2, .7, "Rocas"); yards(S, B, g, r, [str(x) for x in r.permutation(["mesa de merienda", "descanso", "fuego", "bancos simples", "columpio", "barca vieja", "tumbonas"])], int(r.integers(1, 3)))
-    r.random() < .22 and jetty(S, B, r.uniform(a + 3, b - 3), .5, .6, r, r.random() < .5)
+    r.random() < .22 and jetty(S, B, entre(r, a + 3, b - 3), .5, .6, r, r.random() < .5)
 
 
 def s_natural(S, B, g, r, nxt):
     a, b = g["a"], g["b"]; L = b - a; clump(S, B, a, b, .8, max(g["o"] - 1.8, 3), RIBERA, int(r.poisson(L / 5)), r, .45, 1.12, 2.8); clump(S, B, a, b, g["o"] + 1.6, g["o"] + 6, RIBERA + JOVEN, int(r.poisson(L / 8)), r, .4, 1.05, 3.); scatter(S, B, a, b, .5, g["o"] + 4, MATA, int(L * .55), r, .5, 1.1, "Arbustos"); scatter(S, B, a, b, .4, g["o"] + 4, YERBA, int(L * 1.4), r, .6, 1.15, "Plantas")
-    wet(S, B, a, b, JUNCO, int(L * r.uniform(.6, 1.8)), r, .6, 1.15, "Arbustos", -1.6, 1.4); wet(S, B, a, b, BLOQUE, int(L * r.uniform(.2, 1.)), r, .2, .9, "Rocas", -2, 2.4); r.random() < .16 and jetty(S, B, r.uniform(a + 3, b - 3), .4, .5, r, True)
+    wet(S, B, a, b, JUNCO, int(L * r.uniform(.6, 1.8)), r, .6, 1.15, "Arbustos", -1.6, 1.4); wet(S, B, a, b, BLOQUE, int(L * r.uniform(.2, 1.)), r, .2, .9, "Rocas", -2, 2.4); r.random() < .16 and jetty(S, B, entre(r, a + 3, b - 3), .4, .5, r, True)
     for n in H_("t_salix_fragilis_fallen_01 t_betula_pendula_trunk_01 t_picea_abies_fallen_trunk_01")[:1]: r.random() < .5 and S.spot("Restos", n, *B.P(r.uniform(a, b), r.uniform(.5, 3)), r.uniform(0, 360), road=1.)
 
 

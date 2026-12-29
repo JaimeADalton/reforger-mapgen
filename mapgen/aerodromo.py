@@ -572,8 +572,10 @@ def registra(W, F, a, g, mv, recta, tipo):
 
 def reserva(W, net):
     """La red ya no puede entrar: las rodea y solo llega por la puerta."""
-    from .militar import cierra, veta
+    from .militar import cierra, suelo_propio, veta
     for F in getattr(W, "reservas", []): cierra(net, F["todo"], 18., F["g"], F["d"], F["recta"]) if F["recta"] else cierra(net, F["todo"], 18.)
+    for F in getattr(W, "reservas", []):
+        if F.get("kind") == "isla fortificada": k = int(net.c / CELL); net.extra[suelo_propio(W, F, 12.)[::k, ::k][:net.h.shape[0], :net.h.shape[1]]] += 900.
     if getattr(W, "reservas", None): W.pois = []; veta(W)
 
 

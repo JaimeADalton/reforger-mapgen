@@ -22,7 +22,7 @@ from . import ribera
 from .ribera import malla, mojado, repasa_muros
 from .site import REAL
 
-from . import militar
+from . import export, militar, tapiz
 from .solid import apoyado, CERCA, CONTIENE, EDIFICIO, LOSA, NOMBRE, borde, OBJETO, PASO, POSTE, ROCA, SUELO, TRONCO, box, crown, baja, exento, fachada, foot, girth, hunde, kind, pf, quad, verde
 
 ENCIMA = {"Calle"}                                             # tapas y parches van sobre la calzada a propósito
@@ -156,7 +156,7 @@ def despegados(R, K, N, T, L, tope=.85):
 
 
 def pintura(W, tope=120.):
-    """El suelo que de verdad se ve, después del tope de cinco materiales por bloque: ni pavimentos con vértices imposibles, ni nieve donde no nieva, ni fondo del mar tierra adentro. Una mancha por defecto, la mayor."""
+    """El suelo que de verdad se ve, después del tope de suelos por bloque: ni pavimentos con vértices imposibles, ni nieve donde no nieva, ni fondo del mar tierra adentro. Una mancha por defecto, la mayor."""
     out = []; n = W.cfg.size
     for P, k in getattr(W, "paved", []):
         P = np.asarray(P, float); b = np.isfinite(P).all(1) & (P > -40).all(1) & (P < n + 40).all(1)
@@ -311,6 +311,7 @@ def audit(W, tol=.02, veg=True):
     for L_ in W.roads:
         if getattr(L_, "interior", False) or len(L_.p) < 12: continue
         if (h_ := ida_y_vuelta(L_.p, 1.7 * SPEC[L_.kind][1] if L_.kind in SPEC else 6.) or lazo(L_)): out["vía doblada sobre sí misma"] = out.get("vía doblada sobre sí misma", 0) + 1; ex.setdefault("vía doblada sobre sí misma", []).append((L_.kind, L_.tag, *np.round(L_.p[h_[0]], 1).tolist()))
+        for m_, q_ in export.pliegues(W, L_, .02): out["calzada plegada"] = out.get("calzada plegada", 0) + 1; ex.setdefault("calzada plegada", []).append((L_.kind, L_.tag, *np.round(q_, 1).tolist(), round(m_, 2)))          # la curva es más cerrada que medio ancho: el motor dibuja ahí un abanico de triángulos vueltos
     if (v_ := vanos(W)): out["camino que no lleva a nada"] = len(v_); ex["camino que no lleva a nada"] = [(L_.kind, *np.round(L_.p[len(L_.p) // 2], 1).tolist()) for L_ in v_]
     for f_ in cruces.check(W): k_ = "puente: " + f_[0]; out[k_] = out.get(k_, 0) + 1; ex.setdefault(k_, []).append(f_[1:])
     for k, mira in (("andén en vilo", en_vilo), ("vía pintada sobre otra calzada", pisadas)):
@@ -320,7 +321,7 @@ def audit(W, tol=.02, veg=True):
     for c_, R_, _ in getattr(W, "pits", []):
         for q in (L_ for L_ in W.roads if np.linalg.norm(L_.p - c_, axis=1).min() < R_ - 4.): out["vía dentro de la cantera"] = out.get("vía dentro de la cantera", 0) + 1; ex.setdefault("vía dentro de la cantera", []).append((q.kind, q.tag, *np.round(c_).tolist()))
     for q in getattr(W, "cortes", []): out["terreno cortado a escuadra"] = out.get("terreno cortado a escuadra", 0) + 1; ex.setdefault("terreno cortado a escuadra", []).append(q)
-    for k, *v in rasantes(W) + baches(W) + jerarquia.faltas(W) + relieve.cortados(W) + roces(W) + aceras.cortas(W) + aceras.abanico(W) + paquetes.fuera(W): out[k] = out.get(k, 0) + 1; ex.setdefault(k, []).append(tuple(v))
+    for k, *v in rasantes(W) + baches(W) + jerarquia.faltas(W) + relieve.cortados(W) + roces(W) + aceras.cortas(W) + aceras.abanico(W) + paquetes.fuera(W) + tapiz.costuras(W): out[k] = out.get(k, 0) + 1; ex.setdefault(k, []).append(tuple(v))
     # copas metidas en casas
     for i, g_ in despegados(R, K, N, T, L): note("objeto despegado de la fachada", i, v=g_)
     tr = np.nonzero(K == TRONCO)[0]; ed = np.nonzero((K == EDIFICIO) & (L == "Edificios"))[0]; tt = cKDTree(R[tr, :2])

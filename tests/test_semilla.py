@@ -35,13 +35,13 @@ def main(semilla=3):
 
 
 def otra_traza(semilla):
-    """Cuando un trazado sale con un defecto se prueba otro sobre el mismo relieve: lo que se anunció antes de generar sigue valiendo."""
+    """Otra traza son otros pueblos sobre el mismo relieve: lo que se anunció antes de generar sigue valiendo."""
     import numpy as np
     from mapgen import generate, network
     from mapgen.core import Config
     class Basta(Exception): pass
     R = []; real = network.build
-    def mira(W): R.append((W.H.copy(), {k: getattr(W.cfg, k) for k in ("relief", "sea_side", "forest", "biggest", "nuclei_km2")})); real(W); R[-1] += ([tuple(n["p"]) for n in W.nuclei],); raise Basta
+    def mira(W, *_): R.append((W.H.copy(), {k: getattr(W.cfg, k) for k in ("relief", "sea_side", "forest", "biggest", "nuclei_km2")})); real(W); R[-1] += ([tuple(n["p"]) for n in W.nuclei],); raise Basta
     network.build = mira
     try:
         for t in (0, 1, 0):

@@ -9,7 +9,7 @@ from scipy import ndimage as nd
 from scipy.linalg import solveh_banded
 from scipy.spatial import Delaunay, cKDTree
 
-from .core import CELL, CIVILES, Line, NoCabe, azar, bil, calca, sentido, near, noise, par, resample, rifa, rng, slope_deg, smooth01, suerte, tangents, pega
+from .core import CELL, CIVILES, Line, NoCabe, abre, azar, bil, calca, sentido, near, noise, par, radio, resample, rifa, rng, slope_deg, smooth01, suerte, tangents, pega
 from . import caracter, costa, cruces, encuentros, ferro, poblados, vivo
 from .terrain import _stamp
 
@@ -142,7 +142,7 @@ class Net:
     def __init__(self, W):
         self.W = W; k = int(self.c / CELL); self.h = nd.gaussian_filter(W.H, 2)[::k, ::k].astype(np.float64); self.k = k
         rd = W.river_d[::k, ::k]; T = W.H[::k, ::k]; tpi = T - nd.gaussian_filter(T, 250 / self.c)
-        self.extra = np.where(T < 1.2, 400., 0) + np.where(rd < 22, 4.5, 0) + .5 * smooth01(tpi / 25) + .9 * smooth01((slope_deg(self.h, self.c) - 24) / 14); W.sites = cruces.sites(W) + (W.via["pasos"] if W.via else []); self.extra, self.h, _ = cruces.band(W, W.sites, self.c, self.h, self.extra)
+        self.extra = np.where(T < 1.2, 400., 0) + np.where(nd.distance_transform_edt(T < .3) * self.c > 40., 3000., 0) + np.where(rd < 22, 4.5, 0) + .5 * smooth01(tpi / 25) + .9 * smooth01((slope_deg(self.h, self.c) - 24) / 14); W.sites = cruces.sites(W) + cruces.brazos(W) + (W.via["pasos"] if W.via else []); self.extra, self.h, _ = cruces.band(W, W.sites, self.c, self.h, self.extra)
         self.disc = np.ones(self.h.shape); self.used = np.zeros(self.h.shape, bool); self.fail = set(); self.montas = []; self.tajos = []; self.cinta = self.guion = self.gemelo = None; self.cortes = []; self.firme = False          # con la red principal ya firme, solo deja marca la vía que se da de alta
 
     def id(self, p):
@@ -150,9 +150,10 @@ class Net:
 
     def route(self, a, b, kind, tag="", main=False, minlen=40):
         """Traza a→b aprovechando la red existente; devuelve solo los tramos nuevos, unidos en T."""
-        z = self.extra.ravel(); shut = {}; best = (1e9, [], None)
+        z = self.extra.ravel(); shut = {}; best = (1e9, [], None); vuelta = False
         for _ in range(5):                                         # si un cruce no admite un acceso decente, se busca otro sitio
-            self.fail = set(); ij = self.path([a, b], kind); out = self.tract(ij, kind, tag, main, minlen, False) if len(ij) >= 3 else []; o = max((L.obra for L in out), default=1e8)
+            self.fail = set(); ij = self.path([b, a], kind)[::-1] if vuelta else self.path([a, b], kind); out = self.tract(ij, kind, tag, main, minlen, False) if len(ij) >= 3 else []; o = max((L.obra for L in out), default=1e8)
+            if main and not out and len(ij) >= 3 and not vuelta and not self.fail: vuelta = True; continue          # una vía principal que de ida pide zanja se traza también de vuelta: las curvas entran por otro lado
             if o < best[0]: best = (o, out, ij)
             new = [i for i in self.fail if i not in shut and not self.W.sites[i]["used"]]
             if not new: break
@@ -257,14 +258,16 @@ class Net:
             b = self.snap(p[e], None, 7.)
             if b and b[1].h is not None and len(b[1].h) == len(b[1].p): k.append((e, float(b[1].h[b[2]])))
         for i, j, _ in cruces.pick(self.W.sites, p):
-            s = self.W.sites[i]; m = s["w"] + 9; z = s["cota"] if s["pieza"] is not None else float(np.mean(bil(self.W.H, np.array([s["c"] - s["n"] * m, s["c"] + s["n"] * m])))); q = int(m // 5) + 1; k += [(max(j - q, 0), z), (min(j + q, len(p) - 1), z)]
+            s = self.W.sites[i]; m = s["w"] + 9; z = cruces.prevista(self.W, s); q = int(m // 5) + 1; k += [(max(j - q, 0), z), (min(j + q, len(p) - 1), z)]
         k.sort(); return max([abs(b[1] - a[1]) - SPEC[kind][2] * 1.5 * 5 * (b[0] - a[0]) for a, b in zip(k, k[1:])], default=0.)
 
     def vado(self, p):
         """Metros de relleno que pide un trazo sobre el mar: por fondo y por largo. Una escollera corta en aguas someras vale; un dique de lado a lado de la ría, no."""
         z = bil(self.W.H, p); o = np.ones(len(p), bool)
         for i in cruces.pick(self.W.sites, p): s = self.W.sites[i[0]]; o &= np.linalg.norm(p - s["c"], axis=1) > s["w"] + 9
-        m = o & (z < .3); return max(1.6 - float(z[m].min()), (m.sum() * 5. - 40) / 12) if m.any() else 0.
+        m = o & (z < .3); l, k = nd.label(m & (z < -.05))
+        if k and np.bincount(l)[1:].max() * 5. > 90.: return 99.          # por mar abierto no se tiende una carretera: o hay un paso con puente, o no se va
+        return max(1.6 - float(z[m].min()), (m.sum() * 5. - 40) / 12) if m.any() else 0.
 
     def ladera(self, p, kind, fixed):
         """Arrima el trazo a la curva de nivel: donde la rasante pediría zanja o terraplén, la vía se corre de lado hasta que el terreno esté a su cota."""
@@ -312,8 +315,8 @@ class Net:
                 else: p = np.vstack([p[:-k], cur[::-1]])
         fx = [self.W.sites[i]["c"] for i in cruces.crossing(self.W.sites, p)]; p = supple(resample(p, 5), kind, fx, f)
         if len(p) > 7 and _rasante(self.cuesta(p), SPEC[kind][2] * 5)[1] > TOPE[kind] * .5: p = supple(self.ladera(p, kind, fx), kind, fx, f)
-        m = (self.W.n - 1) * CELL; p = p[(p >= 0).all(1) & (p <= m).all(1)]
-        if kind != "sendero" and len(p) >= 4 and self.wet(p): self.fail |= {i for i, _, _ in cruces.pick(self.W.sites, p)}; return None
+        p = horquilla(p, kind, fx); m = (self.W.n - 1) * CELL; p = p[(p >= 0).all(1) & (p <= m).all(1)]
+        if len(p) >= 4 and self.wet(p, kind): self.fail |= {i for i, _, _ in cruces.pick(self.W.sites, p)}; return None
         return Line(kind, p, main=main, tag=tag) if len(p) >= 4 else None
 
     def obras(self):
@@ -337,11 +340,12 @@ class Net:
             s = nd.gaussian_filter1d(s, 1.); p = p + g * (s * .5)[:, None]; q = np.c_[nd.gaussian_filter1d(p[:, 0], .8, mode="nearest"), nd.gaussian_filter1d(p[:, 1], .8, mode="nearest")]; p = p + (q - p) * w0[:, None]
         return p
 
-    def wet(self, p):
-        """¿Pisa el agua fuera de un puente?"""
+    def wet(self, p, kind=""):
+        """¿Pisa el agua fuera de un puente? Un sendero puede bajar hasta la orilla y acabar en ella; lo que no puede es seguir por el otro lado."""
         o = np.ones(len(p), bool)
         for i in cruces.crossing(self.W.sites, p): s = self.W.sites[i]; o &= np.linalg.norm(p - s["c"], axis=1) > s["w"] + 6
-        return bool((bil(self.W.river_d, p)[o] < 6.5).any()) if o.any() else False
+        if kind == "sendero": return bool(len(cruces.vadea(cruces.agua(self.W, p), ~o)))
+        return bool((cruces.agua(self.W, p)[o] < 6.5).any()) if o.any() else False
 
     def torcido(self, L):
         """Un camino de labor que vuelve pegado a sí mismo o que pasa por dentro de una cantera no se da de alta: quien lo pidió prueba otro."""
@@ -350,18 +354,18 @@ class Net:
 
     def malpuente(self, L, P):
         """¿Nace la vía en mitad de un puente ajeno, o estrena uno cuyo tablero no queda a la altura de la calle que ya pasa por su boca?"""
-        W = self.W; pasa = {i for p in P for i in cruces.crossing(W.sites, p)} if L.kind != "sendero" else set()
+        W = self.W; pasa = {i for p in P for i in cruces.crossing(W.sites, p, L.kind)}; ancho = 2.8 if L.kind != "sendero" else .6
         for i, s in enumerate(W.sites):
             if "via" in s: continue
             v = np.array([-s["n"][1], s["n"][0]])
-            if i in pasa and min((float(np.abs((p - s["c"]) @ v)[np.abs((p - s["c"]) @ s["n"]) < s["w"] + 3.].max(initial=0.)) for p in P if np.linalg.norm(p - s["c"], axis=1).min() < 4.2), default=0.) > 2.8: return True          # entra torcida: se saldría del tablero
+            if i in pasa and min((float(np.abs((p - s["c"]) @ v)[np.abs((p - s["c"]) @ s["n"]) < s["w"] + 3.].max(initial=0.)) for p in P if np.linalg.norm(p - s["c"], axis=1).min() < 4.2), default=0.) > ancho: return True          # entra torcida: se saldría del tablero
             if s["used"] and s.get("pieza"):
                 l = s["pieza"][1] * s["pieza"][3] / 2; q = np.vstack([p[[0, -1]] for p in P]) - s["c"]
                 if i not in pasa and ((np.abs(q @ s["n"]) < l + 3.) & (np.abs(q @ v) < 7.)).any(): return True
             elif i in pasa:
                 nueva = s.get("pieza") is None; y = cruces.deck(W, s, L.kind); l = s["pieza"][1] * s["pieza"][3] / 2; mal = False
                 for M in W.roads:
-                    if M is L or M.kind == "sendero" or M.h is None: continue
+                    if M is L or "sendero" in (M.kind, L.kind) or M.h is None: continue
                     q = M.p - s["c"]; b = (np.abs(q @ s["n"]) > l - 1.) & (np.abs(q @ s["n"]) < l + 4.5 + SPEC[M.kind][1]) & (np.abs(q @ v) < 7.); mal |= bool((np.abs(np.asarray(M.h)[b] - y) > .35).any())
                 if nueva: s["pieza"] = None
                 if mal: return True
@@ -375,8 +379,8 @@ class Net:
         if any(self.torcido(L) for L in Ls): return []
         for L in Ls:
             hw = lambda q: SPEC[q.kind][1]; ok = lambda c: near(self.W.river_d, c).min() > 9 and (c > 6).all() and (c < self.W.cfg.size - 6).all(); br = [s["c"] for s in self.W.sites if np.linalg.norm(L.p - s["c"], axis=1).min() < 6]; P, low = encuentros.aplica(L, self.W.roads, hw, ok, br, self.montas)
-            if not P or not L.main and (self.malpuente(L, P) or L.kind != "sendero" and not self.wet(L.p) and any(self.wet(p) for p in P)): continue          # si al unirla por el lateral se sale de su puente, no vale
-            if not L.main and any(M.kind != "sendero" and not self.wet(M.p) and any(self.wet(q) for q in Q) for M, Q in low): continue          # ni si obliga a otra a meterse en el agua para cederle el paso
+            if not P or not L.main and (self.malpuente(L, P) or not self.wet(L.p, L.kind) and any(self.wet(p, L.kind) for p in P)): continue          # si al unirla por el lateral se sale de su puente, no vale
+            if not L.main and any(not self.wet(M.p, M.kind) and any(self.wet(q, M.kind) for q in Q) for M, Q in low): continue          # ni si obliga a otra a meterse en el agua para cederle el paso
             fin = L.p[-1].copy(); K = min(range(len(P)), key=lambda i: np.linalg.norm(P[i] - fin, axis=1).min()); N = [Line(L.kind, p, main=L.main, tag=L.tag) for i, p in enumerate(P) if i != K]; L.p = P[K]; self._add([L] + N); out += N + [L]
             for M, Q in low:                                    # la menor cede el paso: se corta y se vuelve a unir por el costado
                 self.W.roads = [q for q in self.W.roads if q is not M]
@@ -434,11 +438,17 @@ class Net:
 
     def _add(self, Ls):
         for L in Ls:
-            L.x = cruces.crossing(self.W.sites, L.p) if L.kind != "sendero" else []
+            if L.kind == "sendero": self.encarrila(L)
+            L.x = cruces.crossing(self.W.sites, L.p, L.kind)
             for i in L.x:
                 if not self.W.sites[i]["used"]: cruces.close(self.W.sites, i, self.extra)
             self.profile(L); self.W.roads.append(L); self.grade(L)
             if self.firme: self.marca(np.zeros(0, int), [L], L.kind)
+
+    def encarrila(self, L):
+        """La pasarela mide metro y medio de ancho: el sendero entra por su eje, no por la barandilla. Los cabos no se mueven."""
+        for i in cruces.crossing(self.W.sites, L.p, L.kind):
+            s = self.W.sites[i]; v = np.array([-s["n"][1], s["n"][0]]); q = L.p - s["c"]; u, o = np.abs(q @ s["n"]), q @ v; l = s["w"] + 7.; k = (1. - smooth01((u - l) / 12.)) * (np.abs(o) < 14.); k[[0, -1]] = 0.; L.p = L.p - v * (o * k)[:, None]
 
     def profile(self, L):
         """Rasante: terreno suavizado, rampa limitada y cota heredada en los enlaces."""
@@ -467,7 +477,7 @@ class Net:
 
     def tablero(self, L):
         """Puntos de la vía que van sobre un puente. Se recalcula cuando un cruce la acorta o la alarga."""
-        W = self.W; L.x = cruces.crossing(W.sites, L.p) if L.kind != "sendero" else []; L.bridge = np.zeros(len(L.p), bool)
+        W = self.W; L.x = cruces.crossing(W.sites, L.p, L.kind); L.bridge = np.zeros(len(L.p), bool)
         for i in L.x: q = W.sites[i]; l = q["pieza"][1] * q["pieza"][3] / 2 if q.get("pieza") else 0.; L.bridge |= (np.linalg.norm(L.p - q["c"], axis=1) < l + 4) & (np.abs((L.p - q["c"]) @ q["n"]) < l - .5)
 
     def grade(self, L, R=22., firme=False):
@@ -494,10 +504,11 @@ class Net:
         d = np.maximum(D - hw - ar, 0); room = np.where(d <= 0, (.0 if L.kind != "sendero" else .08) if firme else .03 if L.kind != "sendero" else .25, tal * (d - 1.4 * (1 - np.exp(-d / 1.4))) + .02 * d if firme else d * tal * smooth01(d / 3.) + .02 * d); tgt = np.clip(old, Z - room, Z + room); f = smooth01((R - D) / (10. if firme else 6.)); lock = self.lock[w]
         if firme and (lock & (D < R)).any(): dr = nd.distance_transform_edt(~lock) * CELL; f = np.where(d > 0, f * np.clip(1.7 * dr / (dr + d + 1e-3), 0, 1), f)
         if firme and net_pie is not None: f = np.where(D > hw + ar, f * net_pie[w], f)          # entre dos vías a distinta cota, la cuesta se reparte: ni la una se corta en seco ni la otra se entierra
-        if firme: f = np.where(D > hw, f * smooth01((W.river_d[w] - 6) / 3.) * smooth01((getattr(W, "rail_d", np.full(W.H.shape, 1e3))[w] - 3) / 3.), f)          # ni la orilla ni la vía del tren se tocan
+        if firme: f = np.where(D > hw, f * smooth01((cruces.cauce(W, w) - 6) / 3.) * smooth01((getattr(W, "rail_d", np.full(W.H.shape, 1e3))[w] - 3) / 3.), f)          # ni la orilla ni la vía del tren se tocan
         pega(W, w, np.where((D >= R) | (lock & ((D > hw) | firme)), old, old + (tgt - old) * f), "vía"); self.lock[w] = lock | (D < hw + max(1.2, ar))          # sobre el firme de otra vía de más rango no se escribe
 
 
+HORQUILLA = {"asfalto": 9.5, "tierra": 5.5, "calle": 5.5, "pista forestal": 6., "sendero": 2.4}          # y el de una revuelta de montaña: más cerrada que esto, el borde interior de la calzada se pliega sobre sí mismo
 GIRO = {"asfalto": 30., "tierra": 15., "calle": 10., "pista forestal": 11., "sendero": 4.}          # radio mínimo del eje en metros
 
 
@@ -532,6 +543,37 @@ def supple(p, kind, fixed=(), f=1.):
     return p
 
 
+def horquilla(p, kind, fijos=()):
+    """Si tras suavizar queda una revuelta que la calzada no puede dar, se abre."""
+    r = HORQUILLA[kind]
+    for _ in range(3):
+        j = np.nonzero(radio(p) < .72 * r)[0]; j = j[(j > 3) & (j < len(p) - 4)]
+        if not len(j): break
+        k = j[j < j[0] + 60]; q = abre(p, r, k, fijos)
+        if radio(q)[4:-4].min(initial=1e9) <= radio(p)[4:-4].min(): break
+        p = q
+    return p
+
+
+def revueltas(W, net):
+    """Las vías que, tal como las dibuja el motor, se pliegan sobre sí mismas: se abre la revuelta y quien moría en ella vuelve a morir en ella."""
+    from . import export; n = 0
+    for L in W.roads:
+        if getattr(L, "interior", False) or len(L.p) < 9: continue
+        for _ in range(3):
+            if not (F := export.pliegues(W, L)): break
+            m, c = F[0]; k = int(np.linalg.norm(L.p - c, axis=1).argmin()); ata = [(M, e) for M in W.roads if M is not L for e in (0, -1) if np.linalg.norm(L.p - M.p[e], axis=1).min() < 4.]
+            fijos = [W.sites[i]["c"] for i in cruces.crossing(W.sites, L.p, L.kind)] + [q for M, e in ata for q in [M.p[e]] if np.linalg.norm(q - L.p[k]) > 30.]; q = abre(L.p, HORQUILLA[L.kind], [k], fijos)
+            if np.abs(q[[0, -1]] - L.p[[0, -1]]).max() > .1 or net.wet(q, L.kind) and not net.wet(L.p, L.kind): break
+            viejo = L.p; L.p = q; L.h = None
+            if (G := export.pliegues(W, L)) and G[0][0] <= m: L.p = viejo; break
+            net.tablero(L); net.profile(L); net.grade(L); n += 1
+            for M, e in ata:
+                d = np.linalg.norm(L.p - M.p[e], axis=1); v = L.p[int(d.argmin())] - M.p[e]
+                if d.min() > .6: w = np.exp(-np.arange(len(M.p)) / 3.)[:, None]; M.p = M.p + (w if e == 0 else w[::-1]) * v; M.h = None; net.tablero(M); net.profile(M); net.grade(M)
+    W.log["revueltas_abiertas"] = n; return n
+
+
 def settle(W, veto=()):
     """Elige sitios por idoneidad y reparte tamaños con la ley rango-tamaño medida. La separación entre núcleos no es regla: solo se evita que se solapen."""
     cfg = W.cfg; r = rng(cfg, "núcleos"); c = 16.; k = int(c / CELL); H = W.H[::k, ::k]; sl = nd.uniform_filter(slope_deg(nd.gaussian_filter(W.H, 2))[::k, ::k], 9); km2 = float((W.H > 1).mean()) * (cfg.size / 1000) ** 2
@@ -555,9 +597,9 @@ def settle(W, veto=()):
 
 
 def exits(W, net, n=3):
-    r = azar(W.cfg, "salidas"); m = W.cfg.size; h = net.h; N = h.shape[0]; out = []; sl = slope_deg(h, 8.)
+    r = azar(W.cfg, "salidas"); m = W.cfg.size; h = net.h; N = h.shape[0]; out = []; sl = slope_deg(h, 8.); T = nd.label(net.extra < 300., np.ones((3, 3), int))[0]; P = np.array([q["p"] for q in W.nuclei], float).reshape(-1, 2); u = np.clip(np.rint(P / net.c).astype(int), 0, N - 1); suyas = {int(k) for k in T[u[:, 1], u[:, 0]] if k}; llega = np.isin(T, list(suyas)) if suyas else T > 0          # una salida sirve si a ella se llega por tierra o por un puente
     for side in r.permutation(4):
-        i = np.arange(N // 7, N - N // 7); z, x = {0: (i * 0, i), 1: (i * 0 + N - 1, i), 2: (i, i * 0), 3: (i, i * 0 + N - 1)}[int(side)]; ok = (h[z, x] > 3) & (W.river_d[::net.k, ::net.k][z, x] > 40); hh = nd.uniform_filter1d(h[z, x], 9) + sl[z, x] * 2
+        i = np.arange(N // 7, N - N // 7); z, x = {0: (i * 0, i), 1: (i * 0 + N - 1, i), 2: (i, i * 0), 3: (i, i * 0 + N - 1)}[int(side)]; ok = (h[z, x] > 3) & (W.river_d[::net.k, ::net.k][z, x] > 40) & llega[z, x]; hh = nd.uniform_filter1d(h[z, x], 9) + sl[z, x] * 2
         if ok.sum() > 20 and len(out) < n: j = np.nonzero(ok)[0]; j = j[np.argmin(hh[j] + suerte(np.c_[x[j], z[j]] * net.c, r) * 25)]; out.append(np.array([x[j], z[j]]) * net.c)
     return out
 
@@ -573,8 +615,23 @@ def aislados(W):
     G = islands(W); P = np.vstack([W.roads[i].p for i in G[0]]); t = cKDTree(P); m = masa(W, P); return [N for N in W.nuclei if t.query(N["p"])[0] > max(60., N["r"] * .8) and masa(W, N["p"][None]) == m]
 
 
-def build(W):
-    """Red completa. Lo militar elige sitio antes que las calles y las casas; el campo que queda lejos de una base sale igual que si esa base no existiera."""
+def build(W, say=lambda *a: None):
+    """Red completa. Si alguien ha pedido algo que con este reparto de pueblos no encuentra sitio, se vuelven a repartir los pueblos y las obras, sin tocar el relieve ni rehacer nada más; si no cabe con ninguno, se hace con el que más admite."""
+    if not getattr(W, "exige", False): return _red(W)
+    antes = _foto(W); peor = {}; q = [W.cfg.traza, *(t for t in range(4) if t != W.cfg.traza)]
+    for t in q:
+        W.cfg.traza = t
+        try: return _red(W)
+        except NoCabe as e: peor[t] = len(e.args[0]); say(f"con estos pueblos no cabe lo pedido ({', '.join(e.args[0])}): se busca otro reparto en el mismo relieve"); _vuelve(W, antes); antes = _foto(W)
+    W.exige = False; W.cfg.traza = min(q, key=lambda t: (peor[t], q.index(t))); return _red(W)
+
+
+def _vuelve(W, antes):
+    W.__dict__.update(antes); [W.__dict__.pop(k) for k in set(vars(W)) - set(antes) - {"cfg", "ent", "geo"}]
+
+
+def _red(W):
+    """Lo militar elige sitio antes que las calles y las casas; el campo que queda lejos de una base sale igual que si esa base no existiera."""
     G = gemelo(W) if W.cfg.militar > 0 else None; net, veto = firme(W, *((G[2], G[0]) if G else ())); W.log["parajes_vetados"] = len(veto); return tejido(W, net, G)
 
 
@@ -590,7 +647,7 @@ def firme(W, veto=(), molde=None):
         net = troncal(W, veto, molde); W.pois = getattr(W, "pois", None) or []; malos = aislados(W)
         if malos: sew(W, net); malos = aislados(W)
         if not malos or intento == 5: break
-        veto += [N["p"].copy() for N in malos]; W.__dict__.update({k: v for k, v in antes.items()}); [W.__dict__.pop(k) for k in set(vars(W)) - set(antes) - {"cfg", "ent", "geo"}]; antes = _foto(W)
+        veto += [N["p"].copy() for N in malos]; _vuelve(W, antes); antes = _foto(W)
     return net, veto
 
 
@@ -609,9 +666,38 @@ def tejido(W, net, G=None):
     pois(W, net, guion); lanes(W, net, guion); aerodromo.repesca(W, net)
     for _ in range(4):                                         # separar dos calzadas puede soltar un cabo, y coser puede juntar dos calzadas
         endereza(W, net); jerarquia.ordena(W, net); encuentros.rabos(W); medios(W, net); net.remarca(); sew(W, net); hw = lambda L: SPEC[L.kind][1]; encuentros.relevo(W, hw, 8); encuentros.puntas(W, hw); repasa(W, net); muertos(W, net); huellas(W, net)
-        if not sueltas(W) and not encuentros.montadas(W.roads, hw) and not rasantes(W) and not jerarquia.faltas(W) and not any(lazo(L) or not L.main and L.kind not in ("sendero", "calle") and not castrense(L) and not getattr(L, "interior", False) and net.wet(L.p) for L in W.roads): break
-    if jerarquia.faltas(W): jerarquia.ordena(W, net, traza=False)
-    aerodromo.viales(W); rodadura(W, net); return W
+        if not sueltas(W) and not encuentros.montadas(W.roads, hw) and not rasantes(W) and not jerarquia.faltas(W) and not any(lazo(L) or not L.main and L.kind != "calle" and not castrense(L) and not getattr(L, "interior", False) and net.wet(L.p, L.kind) for L in W.roads): break
+    for _ in range(4):                                         # subir un camino de clase puede dejar corto al que lo seguía
+        if not jerarquia.faltas(W) or not jerarquia.ordena(W, net, traza=False): break
+    revueltas(W, net); aerodromo.viales(W); llegan(W, net); firmes(W, net); return W
+
+
+def llegan(W, net, R=7.):
+    """Un ramal que acaba a unos metros de otra vía es que iba a ella: se alarga hasta su eje. Si se queda corto, entre las dos calzadas asoma la tierra y cada una echa la rasante por su lado.
+    Si las dos se siguen de frente y solo las separa el ancho de un sendero, se encuentran a medio camino: nadie traza un quiebro para cruzarlo. Lo que montaría una calzada en otra, o dejaría suelto un tramo de su clase, se deja como estaba."""
+    from . import jerarquia
+    n = 0; Rs = [L for L in W.roads if len(L.p) > 3 and not getattr(L, "interior", False)]; fin = [np.asarray(q["p"], float) for q in getattr(W, "pois", None) or () if q["kind"] in ACCESOS]; montan = lambda: len(encuentros.montadas(W.roads, lambda K: SPEC[K.kind][1])) + len(jerarquia.faltas(W)) + 9 * sueltas(W); antes = None
+    def pon(L, p): L.p = p; L.h = bil(W.H, p); net.tablero(L)
+    for L in Rs:
+        for e in (0, -1):
+            q = L.p[e].copy(); mejor = None
+            if any(np.linalg.norm(q - p) < 9. for p in fin): continue          # la puerta de una instalación está donde está
+            for M in Rs:
+                if M is L or M.kind == "sendero" and L.kind != "sendero" or (np.abs(M.p - q).max(1).min() > R + 6.): continue
+                A = M.p[:-1]; v = np.diff(M.p, axis=0); t = np.clip(((q - A) * v).sum(1) / np.maximum((v ** 2).sum(1), 1e-9), 0, 1); X = A + v * t[:, None]; d = np.linalg.norm(X - q, axis=1); k = int(d.argmin())
+                if mejor is None or d[k] < mejor[0] - 1e-6: mejor = (float(d[k]), X[k], M)
+            if mejor is None or not .6 < mejor[0] < R: continue
+            d, x, M = mejor; u = q - L.p[3 if e == 0 else -4]; u = u / max(float(np.linalg.norm(u)), 1e-6); c = 0 if np.linalg.norm(M.p[0] - x) < np.linalg.norm(M.p[-1] - x) else -1; sigue = M.p[3 if c == 0 else -4] - M.p[c]; sigue = sigue / max(float(np.linalg.norm(sigue)), 1e-6); planes = []
+            if np.linalg.norm(M.p[c] - x) < 1. and u @ sigue > .77 and abs((x - q) @ u) < .7 * d and not any(np.linalg.norm(K.p[k] - z) < 1. for K in Rs if K is not L and K is not M for k in (0, -1) for z in (q, x)):
+                m = (q + x) / 2; g = lambda P, k: np.vstack([m[None], P[1:]]) if k == 0 else np.vstack([P[:-1], m[None]]); planes.append([(L, g(L.p, e)), (M, g(M.p, c))])
+            if not (d > 2.5 and (x - q) @ u < -.35 * d): p = L.p.copy(); planes.append([(L, (np.vstack([x[None], p]) if e == 0 else np.vstack([p, x[None]])) if d > 2.5 else np.vstack([x[None], p[1:]]) if e == 0 else np.vstack([p[:-1], x[None]]))])          # si queda a su espalda, corre a su lado, no va hacia ella
+            for plan in planes:
+                if any(net.wet(p[:3], K.kind) and not net.wet(K.p[:3], K.kind) or net.wet(p[-3:], K.kind) and not net.wet(K.p[-3:], K.kind) for K, p in plan): continue
+                old = [(K, K.p, K.h, K.bridge) for K, _ in plan]; antes = montan() if antes is None else antes; [pon(K, p) for K, p in plan]
+                if (m := montan()) <= antes: antes = m; n += 1; break
+                for K, *v in old: K.p, K.h, K.bridge = v
+                [net.tablero(K) for K, _ in plan]
+    W.log["cabos_cosidos"] = n; return n
 
 
 ONDA = {"asfalto": 130., "calle": 75., "tierra": 80., "pista forestal": 70., "sendero": 28.}          # en metros: ondulación más corta que esto, la rasante no la copia
@@ -627,9 +713,91 @@ def tiende(z, w, onda, paso=5.):
     return solveh_banded(A, np.asarray(z, float) * w)
 
 
+def arrima(z, y, lim):
+    """La cota de partida z de una vía que corre pegada a otra de más rango, que va a la cota y: la de esa otra, con el desnivel que admita el hueco entre las dos. Si para eso hay que mover mucha tierra, se quedan a dos alturas."""
+    u = z - y; v = np.clip(u, -lim, lim); return y + u + (v - u) * (1. - smooth01((np.abs(u - v) - 2.4) / 1.6))
+
+
+def curva(a, t, b, f, tira=1.):
+    """Trazo de a hasta b que sale con rumbo t y llega con rumbo f."""
+    d = float(np.linalg.norm(b - a)); u = np.linspace(0, 1, max(int(d / 2), 8))[:, None]; return (2 * u ** 3 - 3 * u ** 2 + 1) * a + (u ** 3 - 2 * u ** 2 + u) * t * d * tira + (-2 * u ** 3 + 3 * u ** 2) * b + (u ** 3 - u ** 2) * f * d * tira
+
+
+def desliza(W, net, b, atras=160., lejos=170.):
+    """El ramal que sube a plomo hasta la vía de arriba se une a ella más allá, donde la vía pasa a una altura a la que se llega rodando. b es el sitio de la rampa. Se conservan el puente, los cruces y el resto del trazo.
+    Devuelve hasta seis llegadas, de la mejor a la peor: (vía, trazo nuevo)."""
+    hw = lambda L: SPEC[L.kind][1]; Rs = [L for L in W.roads if len(L.p) > 6 and not getattr(L, "interior", False)]; largo = lambda p: np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; V = []
+    for L in Rs:
+        if L.kind not in RAMPA or np.linalg.norm(L.p - b, axis=1).min() > 6.: continue
+        tope = {"asfalto": .26, "calle": .26, "tierra": .37}.get(L.kind, .41)
+        for e in (0, -1):
+            p = L.p if e == -1 else L.p[::-1]; h = L.h if e == -1 else L.h[::-1]; s = largo(p); k = int(np.linalg.norm(p - b, axis=1).argmin())
+            if s[-1] - s[k] > 90.: continue
+            C = [(float(np.linalg.norm(M.p - p[-1], axis=1).min()), i) for i, M in enumerate(Rs) if M is not L and M.kind != "sendero"]
+            if not C or min(C)[0] > 7.: continue
+            M = Rs[min(C)[1]]; sm = largo(M.p); j0 = int(np.linalg.norm(M.p - p[-1], axis=1).argmin())
+            if min(sm[j0], sm[-1] - sm[j0]) < 10.: continue          # donde las dos acaban juntas, si una se va la otra se queda sin salida
+            otras = [K for K in W.roads if K is not L and K is not M]; F = [s[int(np.linalg.norm(p - q, axis=1).argmin())] + 14. for K in otras for q in (K.p[0], K.p[-1]) if np.linalg.norm(p - q, axis=1).min() < 9.]
+            for i in cruces.crossing(W.sites, L.p, L.kind): q = W.sites[i]; m = np.linalg.norm(p - q["c"], axis=1); F.append(s[int(m.argmin())] + (q["pieza"][1] * q["pieza"][3] / 2 if q.get("pieza") else q["w"]) + 9.)
+            F += [s[int(np.linalg.norm(p - np.asarray(q["p"]), axis=1).argmin())] + 25. for q in getattr(W, "pois", None) or () if np.linalg.norm(p - np.asarray(q["p"]), axis=1).min() < 40.]
+            s0 = max(F + [s[-1] - atras, 12.]); T = cKDTree(np.vstack([K.p for K in otras])) if otras else None; TM = cKDTree(resample(M.p, 2.))
+            nudos = [K.p[x] for K in otras for x in (0, -1) if np.linalg.norm(M.p - K.p[x], axis=1).min() < 9.] + [W.sites[i]["c"] for i in cruces.crossing(W.sites, M.p, M.kind)]
+            for a in {int(np.searchsorted(s, x)) for x in np.arange(s0, s[-1] - 4., 15.)}:
+                if not 2 <= a < len(p) - 1: continue
+                A = p[a]; t = p[a] - p[a - 2]; t = t / max(np.linalg.norm(t), 1e-6)
+                for j in range(2, len(M.p) - 2, 2):
+                    if not 12. < abs(sm[j] - sm[j0]) < lejos or min(sm[j], sm[-1] - sm[j]) < 12.: continue
+                    X = M.p[j]; d = float(np.linalg.norm(X - A))
+                    if d < 18. or any(np.linalg.norm(X - q) < 24. for q in nudos): continue
+                    v = M.p[j + 1] - M.p[j - 1]; o = np.array([-v[1], v[0]]) / max(np.linalg.norm(v), 1e-6); F_ = [] if d > lejos else [curva(A, t, X, f / max(np.linalg.norm(f), 1e-6), tira) for q in (o, -o) for de_frente, tira in ((1., 1.), (.4, 1.), (.4, .6), (0., .6)) for f in [de_frente * q + (X - A) / d]]          # de más abierta a más tendida
+                    v = v / max(np.linalg.norm(v), 1e-6) * np.sign(sm[j] - sm[j0])
+                    for corre, sep in ((30., 14.), (50., 14.), (45., 18.)):          # o corre un trecho al pie de la otra, separada de ella, y se une donde ya están a la par
+                        x = sm[j] - corre * np.sign(sm[j] - sm[j0])
+                        if (x - sm[j0]) * (sm[j] - sm[j0]) > 0: Y = np.array([np.interp(x, sm, M.p[:, 0]), np.interp(x, sm, M.p[:, 1])]); F_ += [np.vstack([curva(A, t, Y - q * sep, v, .8)[:-1], curva(Y - q * sep, v, X, (q + v) / 1.42, 1.)]) for q in (o, -o)]
+                    for c in F_:
+                        c = resample(c, 5.); g = abs(float(M.h[j]) - float(h[a])) / (5. * (len(c) - 1))
+                        if g > .8 * tope or len(c) < 4 or (c < 16.).any() or (c > W.cfg.size - 16.).any() or radio(np.vstack([p[max(a - 3, 0):a], c]))[1:-1].min(initial=1e9) < 9.5 or net.wet(c, L.kind): continue
+                        r = np.nonzero(TM.query(c)[0] < 9.)[0]; al = len(c) - int(r[0]) if len(r) else 0          # desde que se le acerca hasta que llega: ni la cruza ni corre a su lado
+                        if al > 6 or T is not None and T.query(c)[0].min() < 12. or len(c) > 8 and cKDTree(p[:max(a - 3, 1)]).query(c[4:])[0].min() < 12. or getattr(W, "veto", None) is not None and near(W.veto, c).any(): continue
+                        z = bil(W.nat, c).astype(float); z[0], z[-1] = h[a], M.h[j]; ob = float(_rasante(z, .85 * tope * 5.)[1])
+                        if ob < 7.: V.append((ob + 70. * max(g - .1, 0.) + .15 * len(c) + 1.2 * max(al - 2, 0), len(V), L, M, e, np.vstack([p[:a], c])))          # poca obra, poca cuesta, corto y sin correr al lado de la otra
+    out = []
+    for _, _, L, M, e, q in sorted(V, key=lambda v: v[:2]):
+        if len(out) >= 6: break
+        if any(np.linalg.norm(q[-1] - x) < 9. for _, _, x in out): continue          # otra forma de llegar al mismo sitio
+        out.append((L, q if e == -1 else q[::-1].copy(), q[-1]))
+    return [o[:2] for o in out]
+
+
+def firmes(W, net, vueltas=3):
+    """El firme de toda la red. Si en un tramo entre dos cruces ninguna rasante sale bien y a los dos se llega por otro lado, el tramo sobra: se quita. Si hace falta, llega a la vía de arriba por un sitio más bajo.
+    Después se rehace el firme sobre el terreno de antes."""
+    from . import jerarquia
+    H0 = W.H.copy(); rodadura(W, net); n = m = 0; hw = lambda L: SPEC[L.kind][1]; malas = lambda: rasantes(W) + baches(W)
+    for _ in range(vueltas):
+        F = malas(); B = [np.array(f[3:5], float) for f in F if f[0] in ("rampa impracticable", "quiebro en la calzada", "zanja o dique")]
+        if not B: break
+        E = jerarquia.grafo(W); jerarquia._destinos(W, E); s = jerarquia.sobrantes(W, E, B)
+        if s: W.H = H0.copy(); jerarquia.aplica(W, net, E, set(s)); n += len(s); H0 = W.H.copy(); rodadura(W, net); continue
+        mejor = None; hay = len(F)
+        for L, q in [c for b in B[:3] for c in desliza(W, net, b)]:
+            old = L.p, L.h, L.bridge; antes = len(encuentros.montadas(W.roads, hw)); L.p = q; L.h = bil(H0, q); net.tablero(L)
+            if len(encuentros.montadas(W.roads, hw)) <= antes:
+                W.H = H0.copy(); rodadura(W, net); k = len(malas())
+                if k < hay: mejor = (L, q); hay = k
+            L.p, L.h, L.bridge = old; net.tablero(L)
+            if not hay: break
+        if mejor: L, q = mejor; L.p = q; L.h = bil(H0, q); net.tablero(L); m += 1
+        W.H = H0.copy(); rodadura(W, net)
+        if not mejor: break
+    W.log["tramos_de_más"] = n; W.log["ramales_corridos"] = m
+
+
 def rodadura(W, net):
     """Con la red ya cerrada se rehace el firme de todas las vías, sin mover ningún trazo: rasante con acuerdos, sección llana de lado a lado con su arcén, y cada ramal sale a ras de la vía a la que llega. Se calcula cada 2 m: entre dos puntos de 5 m no cabe la salida de un entronque."""
     Rs = sorted((L for L in W.roads if len(L.p) > 2 and not getattr(L, "interior", False)), key=lambda L: (CLASE.index(L.kind) if L.kind in CLASE else 9, not L.main, -len(L.p))); orden = {id(L): i for i, L in enumerate(Rs)}; H0 = W.H.copy()
+    for L in W.roads: net.tablero(L)
+    cruces.reparte(W)
     for L in Rs:
         net.tablero(L); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L.p, axis=0), axis=1))]; s = np.linspace(0, d[-1], max(4, int(round(d[-1] / 2.)) + 1)); L.fs = s; L.fd = d; L.fp = np.c_[np.interp(s, d, L.p[:, 0]), np.interp(s, d, L.p[:, 1])]; L.fz = np.maximum(bil(H0, L.fp).astype(float), 1.6); L.fh = L.fz.copy(); L.fb = np.zeros(len(s), bool); L.fijo = {}
         for i in L.x:                                          # el tablero manda, y se entra en él a ras
@@ -660,6 +828,15 @@ def rodadura(W, net):
             for g in np.split(j, np.nonzero(np.diff(j) > 1)[0] + 1):
                 x = int(g[d[g].argmin()])
                 if d[x] < 2.5 and min(L.fs[x], L.fs[-1] - L.fs[x]) > 10. and (min(M.fs[k[x]], M.fs[-1] - M.fs[k[x]]) > 6. or L.kind == "sendero" and M.kind != "sendero") and len(g) < 20: L.cruza.append((M, g, k[g], x))
+    for i, L in enumerate(Rs):                                 # dos calzadas pegadas no van a distinta altura: entre ellas no cabe ni el talud ni el muro
+        L.junto = []; L.fz0 = L.fz
+        if L.kind == "sendero": continue
+        for m in {int(de[x]) for v in T_.query_ball_point(L.fp[::4], 16.) for x in v}:
+            M = Rs[m]
+            if m >= i or M.kind == "sendero": continue
+            d, k = cKDTree(M.fp).query(L.fp); g = d - SPEC[L.kind][1] - SPEC[M.kind][1]; j = np.nonzero((g > 0) & (g < 8.) & ~L.fb & ~M.fb[k])[0]; libre = 4.2 if L.kind == "calle" or M.kind == "calle" else 1.
+            for t in np.split(j, np.nonzero(np.diff(j) > 1)[0] + 1):
+                if len(t) >= 8: L.junto.append((M, t, k[t], .5 * np.maximum(g[t] - libre, 0.)))
     cuesta = lambda L, h: max(m * float(np.abs(h[(k := min(max(int(l / max(L.fs[1], .5)), 1), len(h) - 1)):] - h[:-k]).max()) / (k * L.fs[1]) for l, m in ((20, 1.), (6, .85)))          # la rampa seguida, y el escalón corto que no se ve en ella
     def tira(L, q, seguida=False):
         """La rasante de una vía. q es cuánto sitio se da a los entronques: en un ramal corto y muy empinado, una salida larga a nivel dejaría una rampa que no se sube."""
@@ -677,15 +854,31 @@ def rodadura(W, net):
         if seguida and len(f) > 1: j = sorted(f); z = np.interp(np.arange(n), j, [f[x] for x in j]); w[:] = .3; q = -.2          # subida seguida de un extremo a otro: es la menor rampa posible
         for a, v in f.items(): z[a] = v; w[a] = 1e8
         return np.maximum(tiende(z, w, ONDA.get(L.kind, 50.) * (.4 + .6 * q), max(L.fs[1], .5)), 1.2)
+    def justa(L, z, st):
+        """La rasante de menos obra que no rebasa la rampa st, atada a los puentes, las puertas y las vías a las que llega."""
+        paso = max(L.fs[1], .5); f = dict(L.fijo)
+        for e, M, dentro in L.une:                             # a ras de la otra calzada hasta salir de su arcén
+            a = 0 if e == 0 else len(L.fs) - 1; d, k = cKDTree(M.fp).query(L.fp); f.update({int(x): float(M.fh[k[x]]) for x in np.nonzero((np.abs(L.fs - L.fs[a]) < 40) & (d < SPEC[M.kind][1] + ARCEN))[0]} if dentro else {}); f[a] = float(M.fh[k[a]])
+        f.update({int(x): float(M.fh[y]) for M, g_, k_, x_ in L.cruza for x, y in zip(g_, k_) if np.linalg.norm(L.fp[x] - M.fp[y]) < SPEC[M.kind][1] + .4})
+        h = _rasante(tiende(z, np.ones(len(L.fs)), 20., paso), st * paso)[0]; w = np.ones(len(h))
+        if f: j = np.array(sorted(f)); y = np.array([f[x] for x in j]); D = st * np.abs(L.fs[:, None] - L.fs[j][None]); a, b = (y - D).max(1), (y + D).min(1); h = np.where(a <= b, np.clip(h, a, np.maximum(a, b)), (a + b) / 2); w[j] = 1e8; h[j] = y
+        return np.maximum(tiende(h, w, .4 * ONDA.get(L.kind, 50.), paso), 1.2)
     for _ in range(3):
         for L in Rs:
+            if L.junto:
+                L.fz = L.fz0.copy()
+                for M, t, k, lim in L.junto: L.fz[t] = arrima(L.fz[t], M.fh[k], lim)
             tope = {"asfalto": .26, "calle": .26, "tierra": .37, "pista forestal": .41}.get(L.kind, .7); V = []; zn = bil(W.nat, L.fp)
             for q, seg in ((1., False), (.5, False), (.5, True), (0., False), (-.4, False)):
                 h = tira(L, q, seg)
                 if seg and np.abs(h - zn)[~L.fb].max(initial=0.) > 13.: continue
                 V.append(h)
                 if cuesta(L, V[-1]) <= tope: break
+            if min(cuesta(L, h) for h in V) > 1.1 * tope: V += [h for v in (.93, .8) for h in [justa(L, L.fz, v * tope)] if np.abs(h - zn)[~L.fb].max(initial=0.) < 13.]          # la ladera sube más que lo que se rueda: la calzada sube lo que puede desde sus cabos fijos, y el resto se lo lleva el desmonte
             L.fh = V[-1] if cuesta(L, V[-1]) <= tope else min(V, key=lambda h: cuesta(L, h))
+            obra = lambda h: float(np.abs(h - zn)[~L.fb].max(initial=0.))
+            if obra(L.fh) > 14.:                               # una trinchera o un dique que se puede evitar subiendo o bajando algo más: se queda la rasante de menos obra de entre las que se ruedan
+                V = [h for v in (.6, .75, .9, 1.) for h in [justa(L, zn, v * tope)] if cuesta(L, h) <= max(1.08 * tope, cuesta(L, L.fh)) + 1e-6]; L.fh = min([L.fh, *V], key=lambda h: (max(obra(h), 13.), cuesta(L, h)))
     for L in Rs: L.corta = []
     for L in Rs:                                               # donde una sigue a otra, la primera acaba en seco: su remate redondo dejaría un rellano en la segunda
         for e, M, dentro in L.une:
@@ -699,7 +892,7 @@ def rodadura(W, net):
         if P["kind"] != "control" and (P.get("F") or {}).get("mundo") is not None: pie |= mancha(W, P["F"]["mundo"], 2.)
     net.pie = smooth01(nd.distance_transform_edt(~pie) * CELL / 6.) if pie.any() else None
     for L in Rs: L.h = np.interp(L.fd, L.fs, L.fh); net.grade(L, R=38., firme=True)
-    for L in Rs: [delattr(L, k) for k in ("fs", "fd", "fp", "fz", "fh", "fb", "fijo", "une", "corta", "cruza")]
+    for L in Rs: [delattr(L, k) for k in ("fs", "fd", "fp", "fz", "fh", "fb", "fijo", "une", "corta", "cruza", "junto", "fz0")]
     del net.cae, net.pie
     W.log["rodadura"] = {"movido_m": round(float(np.abs(W.H - H0)[net.lock].mean()), 3), "max_m": round(float(np.abs(W.H - H0).max()), 2)}
 
@@ -760,7 +953,6 @@ def medios(W, net):
     """Nadie deja medio puente: la vía que muere encima de uno retrocede hasta su orilla, y el sitio queda libre."""
     n = 0; libres = []; cruces.vigentes(W)
     for L in list(W.roads):
-        if L.kind == "sendero": continue
         for e in (1, -1):
             for s in W.sites:
                 if not s["used"] or not s.get("pieza") or "via" in s: continue
@@ -771,7 +963,7 @@ def medios(W, net):
                 L.p, L.h, L.bridge = p[k:][::e], L.h[::e][k:][::e], L.bridge[::e][k:][::e]; net.tablero(L)
             if not any(M is L for M in W.roads): break
     for s in libres:                                           # si otra vía sí lo cruza entero, el puente se queda
-        if not any(cruces.pasa(M, s) for M in W.roads if M.kind != "sendero"): s["used"] = False; s["pieza"] = None
+        if not any(cruces.pasa(M, s) for M in W.roads): s["used"] = False; s["pieza"] = None
     W.log["medios_puentes"] = W.log.get("medios_puentes", 0) + n
 
 
@@ -889,10 +1081,10 @@ def sueltas(W):
 
 
 def rasante(W, L, holgura=1.):
-    """Faltas de una vía: obra de más de 16 m en el eje, o rampa que ningún vehículo sube."""
+    """Faltas de una vía: obra de más de 16 m en el eje, o rampa que ningún vehículo sube. La calleja que se pisa entre las casas no mueve tierra: va por encima de lo que ya allanaron los solares."""
     out = []; P = np.asarray(L.p)
     if len(P) < 9: return out
-    far = np.min([np.linalg.norm(P - s["c"], axis=1) - s["w"] for s in W.sites if s["used"]] or [np.full(len(P), 99.)], 0) > 22; z = bil(W.H, P); d = np.abs(z - bil(W.nat, P)) * far; b_ = getattr(L, "bridge", ()); t = np.where(b_, L.h, z) if len(b_) == len(P) == len(L.h) else z; u = np.abs(t[4:] - t[:-4]) / 20.;          # sobre un puente se rueda por el tablero, no por el lecho
+    far = np.min([np.linalg.norm(P - s["c"], axis=1) - s["w"] for s in W.sites if s["used"]] or [np.full(len(P), 99.)], 0) > 22; z = bil(W.H, P); d = np.abs(z - bil(W.nat, P)) * far * (not getattr(L, "encima", False)); b_ = getattr(L, "bridge", ()); t = np.where(b_, L.h, z) if len(b_) == len(P) == len(L.h) else z; u = np.abs(t[4:] - t[:-4]) / 20.;          # sobre un puente se rueda por el tablero, no por el lecho
     i, j = int(d.argmax()), int(u.argmax())
     if d[i] > 16 * holgura: out.append(("zanja o dique", L.kind, L.tag, *P[i].round().tolist(), round(float(d[i]), 1)))
     if (u > {"asfalto": .3, "calle": .3, "tierra": .42, "pista forestal": .46}.get(L.kind, .8) * holgura).sum() > 2: out.append(("rampa impracticable", L.kind, L.tag, *P[j].round().tolist(), round(float(u[j]), 2)))
@@ -939,18 +1131,19 @@ def nivela_ladeos(W, vueltas=3):
 def nivela_quiebros(W, vueltas=4):
     """Donde la rasante cambia de golpe se tiende un acuerdo a lo largo: cada punto de la calzada sube o baja lo que su eje, así que la sección no se toca. Se ensayan varios acuerdos y se queda el que mejor deja a todas las vías del nudo; si ninguno mejora, no se toca nada. Devuelve los tramos arreglados."""
     n = 0; rango = {k: i for i, k in enumerate(CLASE)}
-    for _ in range(vueltas):
-        B = [b for b in baches(W, .27) if b[0] == "quiebro en la calzada"]; hecho = 0
+    for u in [0] * vueltas + [1, 1, 2, 2]:                    # lo que no se arregla en veinte metros se reparte en más
+        B = [b for b in baches(W, .27 if not u else .3) if b[0] == "quiebro en la calzada"]; hecho = 0; lejos, tope = 9. + 6. * u, 2. + 1.2 * u
+        if not B: break
         for _, clase, tag, x, z, _ in B:
             c = np.array([x, z], float); L = min((L for L in W.roads if L.kind == clase and L.tag == tag), key=lambda L: np.linalg.norm(L.p - c, axis=1).min()); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L.p, axis=0), axis=1))]; s = np.arange(0, d[-1], .5); q = np.c_[np.interp(s, d, L.p[:, 0]), np.interp(s, d, L.p[:, 1])]; i = int(np.linalg.norm(q - c, axis=1).argmin()); w = slice(max(i - 60, 0), i + 61); q = q[w]; g = np.abs(np.arange(len(q)) - (i - w.start)) * .5
             if len(q) < 24: continue
             R = [M for M in W.roads if M.kind != "sendero" and (np.abs(M.p - c).max(1) < 60.).any()]; mal = lambda: sum(max(v / {"quiebro en la calzada": .3, "calzada ladeada": .2}[k] - .9, 0.) for k, *_, v in baches(W, .27, solo=R))
             e = SPEC[clase][1]; h = bil(W.H, q).astype(float); a = np.maximum(((q.min(0) - 16.) / CELL).astype(int), 0); b = np.minimum(((q.max(0) + 16.) / CELL).astype(int) + 1, W.n); r = (slice(a[1], b[1]), slice(a[0], b[0])); Z, X = np.mgrid[r]; P = np.c_[X.ravel() * CELL, Z.ravel() * CELL]; D, k = cKDTree(q).query(P); O = [(cKDTree(resample(M.p, 1.)), SPEC[M.kind][1], rango[M.kind] <= rango[clase]) for M in R if M is not L]
-            v = 1. - smooth01((g - 9.) / 9.); puente = np.ones(len(P))
+            v = 1. - smooth01((g - lejos) / lejos); puente = np.ones(len(P))
             for b_ in getattr(W, "bridges", []): puente *= smooth01((np.linalg.norm(P - np.array(b_[1:3], float), axis=1) - 14.) / 6.)
-            C = [((nd.gaussian_filter1d(h, u, mode="nearest") - h) * v, False) for u in (5., 7.5, 10.)]
+            C = [((nd.gaussian_filter1d(h, u, mode="nearest") - h) * v, False) for u in (5., 7.5, 10., 16., 24.)[:3 if not u else 5]]
             if L.h is not None and len(L.h) == len(L.p): C.append(((np.interp(s[w], d, np.asarray(L.h, float)) - h) * v, True))          # la rasante de proyecto, si es otra obra la que se ha echado encima
-            fija = np.max([(T.query(q)[0] < e_ + .6) & bool(manda) for T, e_, manda in O], 0) if O else np.zeros(len(q), bool); C += [((np.clip(tiende(h, np.where(fija | (v < .02), 1e6, 1.), u, .5), h - 2., h + 2.) - h) * v, False) for u in (18., 28., 40.)]
+            fija = np.max([(T.query(q)[0] < e_ + .6) & bool(manda) for T, e_, manda in O], 0) if O else np.zeros(len(q), bool); C += [((np.clip(tiende(h, np.where(fija | (v < .02), 1e6, 1.), u, .5), h - tope, h + tope) - h) * v, False) for u in (18., 28., 40., 56.)[:3 if not u else 4]]
             H0 = W.H[r].copy(); m0 = mal(); mejor = (m0 - .02, None)
             for dh, proyecto in C:
                 o = np.min([T.query(P)[0] - e_ for T, e_, manda in O if manda or not proyecto] or [np.full(len(P), 99.)], 0)
@@ -961,7 +1154,7 @@ def nivela_quiebros(W, vueltas=4):
                 if mejor[0] <= 0.: break
             W.H[r] = H0
             if mejor[1] is not None: pega(W, r, mejor[1], "acuerdo de rasante"); n += 1; hecho += 1
-        if not hecho: break
+        if not hecho and u == 2: break
     W.log["quiebros_suavizados"] = n; return n
 
 
@@ -993,9 +1186,10 @@ def repasa(W, net):
         if not rasante(W, L, .88): n[0] += 1; continue
         antes = sueltas(W); R0, P0, H0, K0 = list(W.roads), list(W.pois), W.H.copy(), net.lock.copy(); W.roads = [M for M in W.roads if M is not L]
         nuevas = net.add(net.route(L.p[0], L.p[-1], L.kind, L.tag)) if L.kind != "calle" else []
-        if nuevas and not any(rasante(W, M) for M in nuevas) and sueltas(W) <= antes: [q.__setitem__("road", min(nuevas, key=lambda M: np.linalg.norm(M.p - q["p"], axis=1).min())) for q in W.pois if q["road"] is L]; n[1] += 1; continue
+        llega = lambda p: min(np.linalg.norm(M.p - p, axis=1).min() for M in (nuevas if any(q["road"] is L and np.linalg.norm(q["p"] - p) < 12. for q in P0) else W.roads)) < 8.          # la traza nueva tiene que llegar adonde iba la vieja: si acaba en una puerta, hasta la puerta
+        if nuevas and not any(rasante(W, M) for M in nuevas) and sueltas(W) <= antes and llega(L.p[0]) and llega(L.p[-1]): [q.__setitem__("road", min(nuevas, key=lambda M: np.linalg.norm(M.p - q["p"], axis=1).min())) for q in W.pois if q["road"] is L]; n[1] += 1; continue
         W.H, net.lock = H0, K0; W.roads = [M for M in R0 if M is not L]; W.pois = [q for q in P0 if q["road"] is not L]
-        if sueltas(W) <= antes and not L.main: n[2] += 1
+        if rasante(W, L, .97) and sueltas(W) <= antes and not L.main: n[2] += 1          # una obra grande, pero dentro de lo admitido, no es motivo para dejar sin camino lo que servía
         else: W.roads, W.pois = R0, P0
     hw = lambda L: SPEC[L.kind][1]; fijas = set()
     for _ in range(16):                                        # roces que no se han podido separar: la vía menor se aparta un paso; si no cabe, sobra
@@ -1021,6 +1215,7 @@ def lazo(L, vuelta=36.):
     """¿Vuelve la vía a pasar a su propia vera? (desde, hasta) del rodeo que sobra, o None. Dos calzadas a tres metros y a distinta altura no son una revuelta: son una pared en medio del camino."""
     if L.kind == "sendero" or len(L.p) < 9 or getattr(L, "interior", False): return None
     l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L.p, axis=0), axis=1))]; D = np.linalg.norm(L.p[:, None] - L.p[None], axis=2); m = (D < 2 * SPEC[L.kind][1] + 3.5) & (l[None] > l[:, None] + vuelta)
+    if D[0, -1] < 1.5 and l[-1] > 150.: m &= l[:, None] + l[-1] - l[None] > 50.          # una ronda que sale de un cruce y vuelve al mismo cierra una manzana; en ese cruce sus dos ramas son dos calles
     if not m.any(): return None
     i, j = np.nonzero(m); k = int(np.argmin(D[i, j])); return int(i[k]), int(j[k])
 
@@ -1036,11 +1231,11 @@ def endereza(W, net):
             e = p[[0, -1]].copy(); p = resample(p, 5.); g = nd.gaussian_filter1d(p, 2.2, axis=0, mode="nearest"); d = np.linalg.norm(p - L.p[q[0]], axis=1); c = np.minimum(np.arange(len(p)), np.arange(len(p))[::-1]); p = p + (g - p) * ((1. - smooth01((d - 25.) / 15.)) * smooth01(c / 4.))[:, None]; p[0], p[-1] = e
             if net.wet(p) and not net.wet(L.p): break
             L.p = p; L.h = None; net.tablero(L); net.profile(L); net.grade(L); n[0] += 1
-    for L in [L for L in W.roads if not L.main and L.kind not in ("sendero", "calle") and not castrense(L) and not getattr(L, "interior", False) and net.wet(L.p)]:
+    for L in [L for L in W.roads if not L.main and L.kind != "calle" and not castrense(L) and not getattr(L, "interior", False) and net.wet(L.p, L.kind)]:
         if not any(M is L for M in W.roads): continue
         antes = sueltas(W); R0, P0, H0, K0 = list(W.roads), list(W.pois), W.H.copy(), net.lock.copy(); W.roads = [M for M in W.roads if M is not L]
         nuevas = [M for M in net.add(net.route(L.p[0], L.p[-1], L.kind, L.tag)) if any(M is x for x in W.roads)]
-        if nuevas and not any(net.wet(M.p) or rasante(W, M) for M in nuevas) and sueltas(W) <= antes: [q.__setitem__("road", min(nuevas, key=lambda M: np.linalg.norm(M.p - q["p"], axis=1).min())) for q in W.pois if q.get("road") is L]; n[1] += 1; continue
+        if nuevas and not any(net.wet(M.p, M.kind) or rasante(W, M) for M in nuevas) and sueltas(W) <= antes: [q.__setitem__("road", min(nuevas, key=lambda M: np.linalg.norm(M.p - q["p"], axis=1).min())) for q in W.pois if q.get("road") is L]; n[1] += 1; continue
         W.H, net.lock = H0, K0; W.roads = [M for M in R0 if M is not L]; W.pois = [q for q in P0 if q.get("road") is not L]
         if sueltas(W) <= antes: n[1] += 1
         else: W.roads, W.pois = R0, P0
@@ -1056,8 +1251,8 @@ def alarga(W, net, a, b):
                 k = min(3, len(L.p) - 1); t = L.p[e] - L.p[k if e == 0 else -1 - k]; g = v - L.p[e]; l = float(np.linalg.norm(g))
                 if t @ g < .35 * np.linalg.norm(t) * l: continue          # solo si no obliga a doblar en seco
                 q = L.p[e] + g * np.linspace(0, 1, max(2, int(np.ceil(l / 5.)) + 1))[1:, None]
-                if net.wet(np.vstack([L.p[[e]], q])): continue
-                L.p = np.vstack([q[::-1], L.p]) if e == 0 else np.vstack([L.p, q]); L.h = None; L.x = cruces.crossing(W.sites, L.p) if L.kind != "sendero" else []; net.profile(L); net.grade(L); return True
+                if net.wet(np.vstack([L.p[[e]], q]), L.kind): continue
+                L.p = np.vstack([q[::-1], L.p]) if e == 0 else np.vstack([L.p, q]); L.h = None; L.x = cruces.crossing(W.sites, L.p, L.kind); net.profile(L); net.grade(L); return True
     return False
 
 
@@ -1087,7 +1282,7 @@ def sew(W, net, tries=200):
                 for K in (net.finish(a + (b - a) * np.linspace(0, 1, 8)[:, None], tipo, tag="enlace") if d < 90 else None, "ruta"):
                     if K is None: continue
                     if K == "ruta": K = net.enlace(a, b, tipo, To, Tr)
-                    if K is None or bil(W.H, K.p).min() < W.alto(1.6) or K.obra > lim or net.wet(K.p): continue
+                    if K is None or bil(W.H, K.p[~np.array([any(np.linalg.norm(q - W.sites[i]["c"]) < W.sites[i]["w"] + 9 for i in cruces.crossing(W.sites, K.p, K.kind) if W.sites[i].get("mar")) for q in K.p], bool)]).min(initial=99.) < W.alto(1.6) or K.obra > lim or net.wet(K.p, K.kind): continue
                     N = net.add([K]) or []; ok = len(islands(W)) < antes; n += ok
                     if not ok: W.roads = [L for L in W.roads if not any(L is q for q in N)]; continue          # el enlace que no une nada no se deja puesto
                     break

@@ -44,18 +44,18 @@ def alleys(S):
         """Traza a→b con una leve curva si el pasillo está libre. ends: vías que toca en cada extremo."""
         v = b - a; L = np.linalg.norm(v); c = np.array([-v[1], v[0]]) / L; best = None
         g_ = r.choice([-1, 1]); K_ = (.13, -.13, .21, -.21, .05, -.05, .3, -.3, 0.) if ends == 1 else (.06, -.06, .13, -.13, 0., .21, -.21)
-        rng_ = [M for M in W.roads if np.linalg.norm(M.p - (a + b) / 2, axis=1).min() < L + 30]; roce = lambda R: {(i, j) for i, j, _, _ in encuentros.montadas(R, lambda q: SPEC[q.kind][1])}; antes = None
+        rng_ = [M for M in W.roads if np.linalg.norm(M.p - (a + b) / 2, axis=1).min() < L + 30]; roce = lambda R, solo: {(i, j) for i, j, _, _ in encuentros.montadas(R, lambda q: SPEC[q.kind][1], solo)}
         for k in K_:                                           # ninguna senda pisada es recta: comba y titubeo propios
             k = k * g_ * r.uniform(.8, 1.2); w_ = L * r.uniform(.012, .035) * (L > 34); u = np.linspace(0, 1, max(5, int(L / 4) + 1))[:, None]; m = (a + b) / 2 + c * L * k; p = (1 - u) ** 2 * a + 2 * u * (1 - u) * m + u ** 2 * b + c * w_ * np.sin(u * np.pi * 2 * r.uniform(1.1, 2.2)) * np.sin(u * np.pi); q = np.vstack([p + c * o for o in (-1.7, 0, 1.7)]); w = np.tile((u[:, 0] * L > 3.5) & ((1 - u[:, 0]) * L > 3.5), 3); e = bil(S.edge, p)
             if getattr(W, "recinto", None) is not None and near(W.recinto, p).any(): continue          # ni por dentro ni rozando una instalación militar
             if near(S.occ, q[w]).any() or (e[2:-2] < .4).any() or near(W.river_d, p).min() < 6.4 or near(W.H, p).min() < 1.4: continue
-            ya = roce([*rng_, Line("sendero", p)])
-            if ya and antes is None: antes = roce(rng_)
-            if ya and ya - antes: continue                     # correría pegada a otra vía, o estropearía la boca de una que ya estaba bien
             z = bil(W.H, p); g = np.abs(np.diff(z)).max() / (L / (len(p) - 1))
-            if g < .34 and len(S.sol.hits(np.array([*(a + b) / 2, *(v / L), L / 2 - 4, 1.2]), None)) == 0 or abs(k) > .1 and g < .34: best = p; break
+            if g >= .34 or abs(k) <= .1 and len(S.sol.hits(np.array([*(a + b) / 2, *(v / L), L / 2 - 4, 1.2]), None)): continue
+            t = cKDTree(encuentros.dense(p)); toca = {i for i, M in enumerate(rng_) if t.query(encuentros.dense(M.p))[0].min() < 16.}; ya = roce([*rng_, Line("sendero", p)], toca | {len(rng_)})          # solo puede haber cambiado lo que tiene al lado
+            if ya and ya - roce(rng_, toca): continue          # correría pegada a otra vía, o estropearía la boca de una que ya estaba bien
+            best = p; break
         if best is None: return False
-        K = Line("sendero", best, bil(W.H, best), tag=tag); N_ = min(W.nuclei, key=lambda q: np.linalg.norm(q["p"] - a) / q["r"]); K.firme = N_["id"]["calleja"] if r.random() < .7 else str(r.choice(["empedrado", "sendero", "zahorra"])); S.road(K); return True
+        K = Line("sendero", best, bil(W.H, best), tag=tag); K.encima = True; N_ = min(W.nuclei, key=lambda q: np.linalg.norm(q["p"] - a) / q["r"]); K.firme = N_["id"]["calleja"] if r.random() < .7 else str(r.choice(["empedrado", "sendero", "zahorra"])); S.road(K); return True
     ends = []; nq = {}
     for B in W.quays:                                          # del paseo a la calle: cada bajada llega a un sitio distinto o se une a otra senda
         for s in r.permutation(B.joints):

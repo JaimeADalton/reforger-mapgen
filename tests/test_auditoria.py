@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mapgen import aceras, entornos, generate, militar, relieve
+from mapgen import aceras, entornos, generate, militar, relieve, lots
 from mapgen.audit import audit
 from mapgen.core import CELL, Config, bil, catalog
 from mapgen.repara import _indice, repara
@@ -65,6 +65,8 @@ def siembras(W, r):
     def reves(): i = otra("Aceras", E); q = I["Aceras"][i]; R_ = rot(q[3]); c = np.array(q[1:3]) + R_[:, 0] * 2; n = c + R_[:, 0] * 2; cambia("Aceras", i, x=n[0], z=n[1], yaw=q[3] + 180)
     def mezcla(): i = otra("Cercados", [v[1] for v in cad]); cambia("Cercados", i, n="TinWall_01_3m_rusty" if "TinWall" not in I["Cercados"][i][0] else "WoodenFence_01_4m")
     Po = [i for i, q in enumerate(I["Cercados"]) if "Gate" in q[0] and q[8][:1] == "c"]
+    Pf = [i for i in Po if any(I["Cercados"][j][0] in v for j in {j for w in cad for j in w if I["Cercados"][w[0]][8] == I["Cercados"][i][8]} for k, v in lots.STYLE.items() if k in lots.PUERTAS and "chapa" not in k)]
+    def hechura(): i = otra("Cercados", Pf); cambia("Cercados", i, n="DoorSet_TinWall_01_Gate_Small_rusty")          # un portón de chapa oxidada en un muro que no es de chapa
     def solo(): q = en_claro(lambda: next((g for _ in range(60) for g in [movida(una([I["Cercados"][i] for i in Po]), r.uniform(-9, 9), r.uniform(6, 14) * r.choice([-1, 1]))] if min(np.hypot(c[1] - g[1], c[2] - g[2]) for c in I["Cercados"]) > 9.), None) or una(C)); I["Cercados"].append((*q[:8], f"c{90000 + len(I['Cercados'])}"))          # un portón plantado sin muro
     Pu = [(np.asarray(p, float), np.asarray(d, float)) for u in W.site.units for p, w, d in u.get("pasos") or () if w < 6]
     def tapada(): p, d = Pu.pop(int(r.integers(len(Pu)))); I["Detalle"].append(("WoodPile_02_A", *p, float(np.degrees(np.arctan2(-d[1], d[0]))), 1., 0., 0., 0., ""))          # una leñera cruzada en la entrada
@@ -75,6 +77,7 @@ def siembras(W, r):
     if len(Pu) >= 12: S["entrada tapada"] = tapada
     if R: S["roca en el aire"] = roca
     if len(Po) >= 12: S["portón suelto"] = solo
+    if len(Pf) >= 12: S["portón de otra hechura"] = hechura
     if D: S["hueco tras la roca"] = zanja
     if Pa: S["objeto lejos de la pared"] = despega
     if cad: S["muro de dos materiales"] = mezcla

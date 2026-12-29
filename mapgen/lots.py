@@ -10,7 +10,7 @@ from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 
 from . import acento
-from .core import bil, has, pf, resample, tangents
+from .core import azar, bil, has, pf, resample, tangents
 from .solid import quad, apoyado, CERCA, CHOCA, CONTIENE, EDIFICIO, LOSA, OBJETO, PASO, POSTE, ROCA, TRONCO, box, foot, kind, pen, quad as corners
 
 quad_ = corners
@@ -26,11 +26,17 @@ STYLE.update({"tapia parda": L_("BrickWallOld_01_brown_8m_A BrickWallOld_01_brow
               "malla azul": L_("NetFence_01_4m_blue NetFence_01_2m_blue"), "malla parda": L_("NetFence_01_4m_brown NetFence_01_2m_brown"), "malla verde": L_("NetFence_01_4m_green NetFence_01_2m_green"), "chapa clara": L_("TinWall_01_6m_A TinWall_01_6m_B TinWall_01_6m_C TinWall_01_3m"), "forja blanca": L_("MetalFenceDecorative_E_02_6m_white MetalFenceDecorative_E_02_3m_white")})          # las maneras de cada pueblo (acento.py)
 STYLE = {k: v for k, v in STYLE.items() if v}
 END = {"tabla": "WoodenWall_02_Pole", "malla": "NetFence_02_Pole_A", "ladrillo": "BrickWall_02_Pole_weathered", "piedra": "StoneWall_02_pole", "madera": "WoodenFence_01_Pole", "palos": "PoleFence_01_Pole", "hormigón": "ConcreteWall_01_Pole", "chapa": "TinWall_01_6m_Pole_rusty"}
-GATE = {"tapia": "BrickGate_01", "tapia blanca": "BrickGate_01", "tabla": "DoorSet_WoodenWall_02_Gate", "tabla verde": "DoorSet_WoodenWall_02_Gate", "estacas": "DoorSet_WoodenFence_04_Gate", "ladrillo": "BrickGate_01", "piedra": "DoorSet_WoodenFence_04_Gate", "malla": "DoorSet_MetalGate_03_Green", "chapa": "DoorSet_MetalGate_03_Brown", "hormigón": "DoorSet_MetalGate_01_Long", "industrial": "DoorSet_MetalGate_01_Long", "forja": "DoorSet_MetalGateOrnate_01"}
-SMALL = {"tapia": "BrickGate_01_small", "tapia blanca": "BrickGate_01_small", "estacas": "DoorSet_WoodenFence_04_Gate_Small", "malla": "DoorSet_MetalGate_03_Small_Green", "tabla": "DoorSet_MetalGate_03_Small_Brown", "tabla verde": "DoorSet_MetalGate_03_Small_Green", "chapa": "DoorSet_TinWall_01_Gate_Small", "ladrillo": "BrickGate_01_small", "piedra": "DoorSet_WoodenFence_04_Gate_Small", "forja": "DoorSet_MetalGate_03_Small_Brown"}
-GATE.update({"tapia parda": "BrickGate_01", "tapia vieja": "BrickGate_01", "ladrillo visto": "BrickGate_01", "ladrillo calado": "DoorSet_MetalGate_03_Green", "tabla lisa": "DoorSet_WoodenWall_01_Gate", "tabla roja": "DoorSet_WoodenWall_01_Gate", "tabla gris": "DoorSet_WoodenWall_01_Gate", "rústica": "DoorSet_WoodenWall_02_Gate", "estacas viejas": "DoorSet_WoodenFence_04_Gate", "pilares": "DoorSet_WoodenFence_04_Gate", "piedra alta": "DoorSet_WoodenWall_02_Gate", "malla azul": "DoorSet_NetFence_01_Gate_02_blue", "malla parda": "DoorSet_NetFence_01_Gate_02_brown", "malla verde": "DoorSet_NetFence_01_Gate_02_green", "chapa clara": "DoorSet_TinWall_01_Gate", "forja blanca": "DoorSet_MetalGateOrnate_01"})
-SMALL.update({"tapia parda": "BrickGate_01_small", "tapia vieja": "BrickGate_01_small", "ladrillo visto": "BrickGate_01_small", "ladrillo calado": "DoorSet_MetalGate_03_Small_Green", "tabla lisa": "DoorSet_MetalGate_03_Small_Brown", "tabla roja": "DoorSet_MetalGate_03_Small_Brown", "tabla gris": "DoorSet_MetalGate_03_Small_Brown", "rústica": "DoorSet_MetalGate_03_Small_Brown", "estacas viejas": "DoorSet_WoodenFence_04_Gate_Small", "pilares": "DoorSet_WoodenFence_04_Gate_Small", "piedra alta": "DoorSet_MetalGate_03_Small_Brown", "malla azul": "DoorSet_MetalGate_03_Small_Green", "malla parda": "DoorSet_MetalGate_03_Small_Brown", "malla verde": "DoorSet_MetalGate_03_Small_Green", "chapa clara": "DoorSet_TinWall_01_Gate_Small", "forja blanca": "DoorSet_MetalGate_03_Small_Green"})
-GATE = {k: v for k, v in GATE.items() if has(v)}; SMALL = {k: v for k, v in SMALL.items() if has(v)}; END = {k: v for k, v in END.items() if has(v)}
+_v = lambda *q: tuple((g if isinstance(g, tuple) else (g,), s, w) for g, s, w in q); _D = "DoorSet_"; _A = lambda n: "BrickGate_01_House_Village_E_" + n; _a = lambda n: "BrickGate_01_small_House_Village_E_" + n; _B2 = ("BrickWall_02_Gate_weathered", _D + "MetalGate_01_Short")
+PUERTAS = {          # el portón es de la familia de su cercado: (el de coches y, si no cabe, el estrecho de la misma hechura; el de a pie; peso). Las parejas salen de los mapas oficiales y se han mirado una a una en el motor
+    "madera": _v(((), _D + "WoodenFence_01_Gate", 1.)), "estacas": _v((_D + "WoodenFence_04_Gate", _D + "WoodenFence_04_Gate_Small", 1.)), "estacas viejas": _v((_D + "WoodenFence_04_Gate", "WoodenFenceOld_01_gate", 1.)), "rústica": _v((_D + "WoodenFence_04_Gate", _D + "WoodenFence_03_Gate", 1.)), "pilares": _v((_D + "NetFence_01_Gate_02_brown", _D + "NetFence_01_Gate_01_brown", 1.)),
+    "tabla": _v((_D + "WoodenWall_02_Gate", "Door_WoodenWall_02_RIGHT_EXT_COV_B", 1.)), "tabla verde": _v((_D + "WoodenWall_02_Gate_green", "Door_WoodenWall_02_RIGHT_EXT_COV_B_green", 1.)), "tabla lisa": _v((_D + "WoodenWall_01_Gate", "Door_WoodenWall_01_RIGHT_EXT_COV_B", 1.)), "tabla roja": _v((_D + "WoodenWall_01_Gate", "Door_WoodenWall_01_RIGHT_EXT_COV_B", 1.)), "tabla gris": _v((_D + "WoodenWall_01_Gate", "Door_WoodenWall_01_RIGHT_EXT_COV_B", 1.)),
+    "piedra": _v((_D + "WoodenFence_04_Gate", _D + "WoodenFence_04_Gate_Small", 1.)), "piedra alta": _v((_D + "WoodenWall_02_Gate", "Door_WoodenWall_02_RIGHT_EXT_COV_B", 1.)), "piedra caída": _v(((), None, 1.)), "palos": _v(((), _D + "WoodenFence_03_Gate", 1.)), "travesaños": _v(((), _D + "WoodenFence_03_Gate", 1.)),
+    "ladrillo": _v((_B2, _D + "MetalGate_01_Small", .6), (_D + "MetalGate_02_Short", _D + "MetalGate_02_Small", .4)), "ladrillo visto": _v((("BrickWall_01_Gate", _D + "MetalGate_01_Short"), _D + "MetalGate_01_Short_S", .65), (_D + "MetalGate_01_Short", _D + "MetalGate_01_Short_S", .35)), "ladrillo calado": _v((_D + "MetalGate_01_Short", _D + "MetalGate_01_Small", 1.)),
+    "tapia": _v((_B2, _D + "MetalGate_01_Small", .6), (_A("1L02"), _a("1L02"), .4)), "tapia blanca": _v(("BrickGate_01", "BrickGate_01_small", .4), (_A("1L03"), _a("1L03"), .35), (_B2, _D + "MetalGate_01_Small", .25)), "tapia parda": _v((_A("1I03"), _a("1I03"), .65), (_A("1L02"), _a("1L02"), .35)), "tapia vieja": _v((_A("1I03"), _a("1I03"), .6), (_A("1L02"), _a("1L02"), .4)),
+    "malla": _v(("NetFence_02_Gate_S", _D + "NetFence_02_Gate_Small", 1.)), "industrial": _v(((_D + "NetFence_02_Gate_01", "NetFence_02_Gate_S"), _D + "NetFence_02_Gate_Small", 1.)), "hormigón": _v(((_D + "MetalGate_01_Long", _D + "MetalGate_01_Short"), _D + "MetalGate_01_Small", 1.)), **{f"malla {c}": _v((f"{_D}NetFence_01_Gate_02_{k}", f"{_D}NetFence_01_Gate_01_{k}", 1.)) for c, k in (("azul", "blue"), ("parda", "brown"), ("verde", "green"))},
+    "chapa": _v((_D + "TinWall_01_Gate_rusty", _D + "TinWall_01_Gate_Small_rusty", 1.)), "chapa pintada": _v(((_D + "MetalGate_02_Short",), _D + "MetalGate_02_Small", 1.)), "chapa clara": _v((_D + "TinWall_01_Gate", _D + "TinWall_01_Gate_Small", 1.)), "forja": _v(((), None, 1.)), "forja blanca": _v(((), None, 1.))}          # la verja de forja es un pretil de medio metro: se entra por un claro, sin hojas
+PUERTAS = {k: tuple((tuple(n for n in g if has(n)), s if s and has(s) else None, w) for g, s, w in v) for k, v in PUERTAS.items()}; END = {k: v for k, v in END.items() if has(v)}
+PORTÓN = re.compile("[Gg]ate|Door")                       # así se reconocen, venga el nombre como venga
 
 
 def cut(P, E, p, n, lab):
@@ -132,6 +138,19 @@ PARCHE = {}                                             # estilo hermano (misma 
 MONTA = .035                                            # el último paño, si no cabe justo, se monta sobre el anterior por la cara de dentro
 
 
+def entrada(W, style, p):
+    """Las hojas de una casa: el portón de coches (con su suplente estrecho) y el portillo, de la misma mano y a juego con el cercado."""
+    v = PUERTAS.get(style)
+    if not v: return None, None
+    k = 0 if len(v) == 1 else int(azar(W.cfg, "hojas", p).choice(len(v), p=np.array([q[2] for q in v]) / sum(q[2] for q in v))); return v[k][0] or None, v[k][1]
+
+
+def ajeno(n, muro):
+    """¿Es n un portón que no pega con el muro en el que está? Vale el de cualquiera de los cercados a los que puede pertenecer ese muro."""
+    if not PORTÓN.search(n) or not muro: return False
+    E = [k for k, v in STYLE.items() if k in PUERTAS and any(q in v or q in CORTA.get(k, ()) for q in muro)]; return bool(E) and not any(n in g or n == s for k in E for g, s, _ in PUERTAS[k])
+
+
 def chain(S, a, b, style, gates=(), layer="Cercados", par=2.4, patch=True):
     """Tiende un cercado de a a b. Descuenta exactamente lo que ya está ocupado y ajusta las piezas al hueco."""
     W, r = S.W, S.r; a, b = np.asarray(a, float), np.asarray(b, float); L = np.linalg.norm(b - a)
@@ -167,24 +186,25 @@ def chain(S, a, b, style, gates=(), layer="Cercados", par=2.4, patch=True):
             B = S.sol.B[i]; d = B[2:4] if B[4] >= B[5] else np.array([-B[3], B[2]])
             if abs(d @ v) > .9 and not sigue(i): block(i, par, .02)
     x = np.arange(0, L + .01, .5); q = a + v * x[:, None]; bad = (bil(S.edge, q) < .45 + th) | (bil(W.H, q) < 1.) | (bil(W.river_d, q) < 7) | (q < 4).any(1) | (q > W.cfg.size - 4).any(1); hq = bil(W.H, q); cu = np.abs(np.gradient(nd.gaussian_filter1d(hq, 2., mode="nearest"), .5)) if len(hq) > 3 else np.zeros(len(hq)); bad |= nd.maximum_filter1d(cu, 5) > (.75 if style in OBRA else .62); bl += [(s - .3, s + .3) for s in x[bad]]; out = []
-    for s, w, name in gates:                                   # hueco de paso, con su cancela si cabe: el muro llega hasta el marco
-        hoja = pf(name)["bb"][3] - pf(name)["bb"][0] if name else 0.; nh = max(1, int(round(w / hoja))) if hoja > .6 else 0; w = nh * hoja + .04 if nh else w
-        e = pf(name)["bb"] if name else None; hojas = lambda s: [a + v * (s + (h - (nh - 1) / 2) * hoja - (e[0] + e[3]) / 2) for h in range(nh)]
+    for s, w_, nombres in gates:                               # hueco de paso, con su portón si cabe: el muro llega hasta el marco
         def libre(s): return not any(p < s + w / 2 - 1e-6 and q_ > s - w / 2 + 1e-6 for p, q_ in bl) and not (name and any(len(S.sol.hits(foot(name, *p, yaw), CHOCA[CERCA], g)) for p in hojas(s)))
-        if name:                                               # si no cabe donde se pensó, un poco más allá o con una hoja menos, pero nunca medio portón
-            x = None; n0 = nh
-            for nh in range(n0, 0, -1) if n0 else ():
+        for name in (nombres if isinstance(nombres, tuple) else (nombres,)):          # si no cabe donde se pensó, un poco más allá, con una hoja menos o con el estrecho de su familia, pero nunca medio portón
+            if name is None: break
+            e = pf(name)["bb"]; hoja = e[3] - e[0]; hojas = lambda s: [a + v * (s + (h - (nh - 1) / 2) * hoja - (e[0] + e[3]) / 2) for h in range(nh)]; x = None
+            for nh in range(max(1, int(round(w_ / hoja))), 0, -1):
                 w = nh * hoja + .04; x = next((s + d for d in (0., .4, -.4, .8, -.8, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4) if libre(s + d)), None)
                 if x is not None: break
-            if x is not None: s = x
-            elif n0: nh = 0; name = None
+            if x is not None: s = x; break
+        else: name = None
+        if name is None: nh, w = 0, w_
         if not libre(s): continue
         if name:                                               # el portón va entre muros: si a un lado no cabe ni un paño, se corre hasta tocar lo que hay o hasta dejarle sitio
             A, B = s - w / 2 - max(q_ for p, q_ in bl if q_ <= s), min(p for p, q_ in bl if p >= s) - s - w / 2; minimo = ps.min() * .86 + max(ov, 0) * 1.09 + .01; vale = lambda x: x < .05 or x >= minimo
             if not (vale(A) and vale(B)): s += next((d for d in sorted([d for d in (.02 - A, B - .02, minimo - A, B - minimo) if -A - 1e-6 <= d <= B + 1e-6 and vale(A + d) and vale(B - d)] , key=abs) if libre(s + d)), next((d for d in sorted((.02 - A, B - .02), key=abs) if libre(s + d)), 0.))
         if name:
             for p in hojas(s): W.add(layer, name, *p, yaw, tag=f"c{g}"); S.sol.add(foot(name, *p, yaw), CERCA, g)
-        bl.append((s - w / 2 - (0. if nh else .03), s + w / 2 + (0. if nh else .03))); out.append((a + v * s, w))
+        m_ = max(ov / 2 - .2, 0.) if nh else -.03               # donde las puntas del paño adelgazan, el muro entra ese poco en el marco y no queda luz a los lados
+        bl.append((s - w / 2 + m_, s + w / 2 - m_)); out.append((a + v * s, w))
     bl.sort(); cur = bl[0][1]; free = []
     for p, q_ in bl[1:]:
         if p > cur: free.append((cur, p))
@@ -248,7 +268,7 @@ def frente(p, d, th, F):
 
 def cierra(n):
     """¿Cierra el paso como un muro? Los portones metálicos figuran como objetos, pero forman parte de la cerca."""
-    return kind(n) == CERCA or bool(re.search("Gate|Door", n))
+    return kind(n) == CERCA or bool(PORTÓN.search(n))
 
 
 def cabos(W, lo=.12, hi=1.95):
@@ -296,7 +316,7 @@ def al_aire(W, tope=.3):
     F = np.array(F); I = np.array(I); t = cKDTree(F[:, :2]); big = np.nonzero(np.hypot(F[:, 4], F[:, 5]) > 6)[0]
     for k in np.nonzero(I >= 0)[0]:
         q = C[I[k]]
-        if not re.search("Gate|Door", q[0]) or not (q[8][:1] == "c" and q[8][1:].isdigit()): continue
+        if not PORTÓN.search(q[0]) or not (q[8][:1] == "c" and q[8][1:].isdigit()): continue
         f = F[k]; N = np.array(sorted({*t.query_ball_point(f[:2], 14.), *big} - {k}), int)
         for s in (-1, 1):
             p = f[:2] + f[2:4] * f[4] * s; v = p - F[N, :2]; a, b = np.abs((v * F[N, 2:4]).sum(1)) - F[N, 4], np.abs(v[:, 1] * F[N, 2] - v[:, 0] * F[N, 3]) - F[N, 5]; d = float(np.hypot(np.maximum(a, 0), np.maximum(b, 0)).min()) if len(N) else 9.
@@ -340,7 +360,7 @@ def cose(W, lo=.12, hi=1.95):
     """Cierra las rendijas de un cercado cuando desaparece lo que lo cortaba: los dos paños se alargan hasta tocarse, entra una pieza corta del mismo tipo o, si nada encaja, crece una mata.
     La farola, la señal o el poste plantados en la misma línea del muro se apartan a un lado, y el muro sigue entero."""
     from .audit import familia
-    C = W.items.get("Cercados", []); G = {}; n = [0, 0, 0, 0]; pasa = re.compile("Gate|Door|Pole_|pole|pillar")
+    C = W.items.get("Cercados", []); G = {}; n = [0, 0, 0, 0]; pasa = re.compile("[Gg]ate|Door|Pole_|pole|pillar")
     for i, q in enumerate(C):
         if q[8][:1] == "c" and q[8][1:].isdigit(): G.setdefault(q[8], []).append(i)
     P = []
@@ -349,7 +369,7 @@ def cose(W, lo=.12, hi=1.95):
         for s, e, _, _ in I[1:]:
             if lo < s - fin < hi: P.append(o + u * (s + fin) / 2)
             fin = max(fin, e)
-    libres = cabos(W, lo, hi); P += [x[1] for x in libres]; huecos = getattr(W, "huecos", []); W.huecos = []; P += [x[0] for x in huecos]; P += [np.array(q[1:3]) for q in C if re.search("Gate|Door", q[0]) and q[8][:1] == "c"]
+    libres = cabos(W, lo, hi); P += [x[1] for x in libres]; huecos = getattr(W, "huecos", []); W.huecos = []; P += [x[0] for x in huecos]; P += [np.array(q[1:3]) for q in C if PORTÓN.search(q[0]) and q[8][:1] == "c"]
     if not P: return
     tp = cKDTree(np.array(P)); O = []; F = []; K = []; yerba = []
     for l, Q in W.items.items():                               # qué hay cerca de ellas
@@ -366,7 +386,7 @@ def cose(W, lo=.12, hi=1.95):
     losas = [foot(q[0], *q[1:4], q[4])[:6] for q in W.items.get("Aceras", []) if tp.query(q[1:3])[0] < 18]; losas = np.array(losas) if losas else np.zeros((0, 6))
 
     V = getattr(W, "vetos", None); V = cKDTree(np.array(V)) if V else None
-    puertas_ = np.array([q[1:3] for q in C if re.search("Gate|Door", q[0])] or [(-99., -99.)], float); Ab = [(np.asarray(p, float), w) for u in W.site.units for p, w, _ in u.get("pasos") or () if np.linalg.norm(puertas_ - p, axis=1).min() > w / 2 + 3.6]; Ap = np.array([a for a, _ in Ab]).reshape(-1, 2); Aw = np.array([w for _, w in Ab])
+    puertas_ = np.array([q[1:3] for q in C if PORTÓN.search(q[0])] or [(-99., -99.)], float); Ab = [(np.asarray(p, float), w) for u in W.site.units for p, w, _ in u.get("pasos") or () if np.linalg.norm(puertas_ - p, axis=1).min() > w / 2 + 3.6]; Ap = np.array([a for a, _ in Ab]).reshape(-1, 2); Aw = np.array([w for _, w in Ab])
     def vetado(p): return V is not None and V.query(p)[0] < 3. or len(Ap) > 0 and bool((np.linalg.norm(Ap - p, axis=1) < Aw / 2 + .5).any())          # la reparación ya quitó de aquí un paño que chocaba, o es la entrada sin cancela de un solar: no se cierra
 
     def pisa(q, r, d):
@@ -475,7 +495,7 @@ def cose(W, lo=.12, hi=1.95):
         y = mata(m, w, th); matas += y; n[2] += len(y)
     muros = [q for l in ("Cercados", "Contención") for q in W.items.get(l, []) if q[8] != "sobre" and cierra(q[0])]
     if muros:                                                  # un portón al que le falta un palmo para tocar lo que tiene al lado se ensancha
-        H = np.array([foot(q[0], *q[1:5])[:6] for q in muros] + [np.asarray(b["f"][:6], float) for b in W.buildings]); nm = len(muros); th_ = cKDTree(H[:, :2]); gr = np.nonzero(np.hypot(H[:, 4], H[:, 5]) > 7)[0]; de_ = {id(q): j for j, q in enumerate(muros)}; puertas = sorted((i for i, q in enumerate(C) if re.search("Gate|Door", q[0]) and q[8][:1] == "c" and q[8][1:].isdigit()), key=lambda i: -foot(C[i][0], *C[i][1:5])[4])
+        H = np.array([foot(q[0], *q[1:5])[:6] for q in muros] + [np.asarray(b["f"][:6], float) for b in W.buildings]); nm = len(muros); th_ = cKDTree(H[:, :2]); gr = np.nonzero(np.hypot(H[:, 4], H[:, 5]) > 7)[0]; de_ = {id(q): j for j, q in enumerate(muros)}; puertas = sorted((i for i, q in enumerate(C) if PORTÓN.search(q[0]) and q[8][:1] == "c" and q[8][1:].isdigit()), key=lambda i: -foot(C[i][0], *C[i][1:5])[4])
         for i in puertas:
             for s in (-1, 1):
                 q = C[i]; f = foot(q[0], *q[1:5])[:6]; j0 = de_[id(q)]; d = f[2:4] * s; p = f[:2] + d * f[4]; N = np.array(sorted({*th_.query_ball_point(p, 9.), *gr} - {j0}), int)
@@ -503,7 +523,7 @@ def cegados(W, X=None, luz=.42):
     from .audit import table
     R, K, Y, N, T, L = X or table(W); P = [(u, np.asarray(p, float), np.asarray(d, float), float(w)) for u in W.site.units for p, w, d in u.get("pasos") or ()]
     if not P: return []
-    i = np.nonzero(np.isin(K, [EDIFICIO, CERCA, OBJETO, POSTE, TRONCO, ROCA]) & (Y[:, 1] > .3) & (T != "sobre") & (T != "puente"))[0]; i = i[[not re.search("Gate|Door|Stairs|Ramp|Path", str(n)) for n in N[i]]]; t = cKDTree(R[i, :2]); rad = np.hypot(R[i, 4], R[i, 5]); m = float(min(rad.max(initial=1.), 32.)); o = []
+    i = np.nonzero(np.isin(K, [EDIFICIO, CERCA, OBJETO, POSTE, TRONCO, ROCA]) & (Y[:, 1] > .3) & (T != "sobre") & (T != "puente"))[0]; i = i[[not re.search("[Gg]ate|Door|Stairs|Ramp|Path", str(n)) for n in N[i]]]; t = cKDTree(R[i, :2]); rad = np.hypot(R[i, 4], R[i, 5]); m = float(min(rad.max(initial=1.), 32.)); o = []
     for u, p, d, w in P:
         J = i[np.array(t.query_ball_point(p, m + luz), int)]
         if not len(J): continue
@@ -663,18 +683,18 @@ def _fondo(S, P, a, b, s, w):
     return min([float(d) for q in (-.45, 0, .45) for d in t if any(cv2.pointPolygonTest(K, tuple(float(x) for x in c + u * w * q + v * d), False) >= 0 for K in B)], default=7.)
 
 
-def _con_fondo(S, P, a, b, G, st):
+def _con_fondo(S, P, a, b, G, chica):
     """Un portón de coches que da a una pared no sirve de entrada: se corre por la fachada hasta donde haya patio detrás; si no lo hay en ningún sitio, queda en puerta de a pie."""
     L = np.linalg.norm(b - a); out = []
     for s, w, n in G:
         pide = 3.8 if w > 2.5 else 1.3; libre = lambda x, w_: all(abs(x - q[0]) > (w_ + q[1]) / 2 + .7 for q in out)
         if _fondo(S, P, a, b, s, w) < pide or not libre(s, w):
-            for w_, n_, p_ in ((w, n, pide), (1.8, SMALL.get(st), 1.3))[:2 if w > 2.5 else 1]:
+            for w_, n_, p_ in ((w, n, pide), (1.8, chica, 1.3))[:2 if w > 2.5 else 1]:
                 C = [x for x in np.arange(w_ / 2 + .5, L - w_ / 2 - .5, .5) if libre(x, w_)]; F = [(x, _fondo(S, P, a, b, x, w_)) for x in C]; F = [q for q in F if q[1] >= p_]
                 if F: s, w, n = float(min(F, key=lambda q: abs(q[0] - s))[0]), w_, n_; break
             else:
                 if out: continue          # ya hay por dónde entrar
-                if w > 2.5 and L > 2.8: w, n = 1.8, SMALL.get(st)
+                if w > 2.5 and L > 2.8: w, n = 1.8, chica
         out.append((s, w, n))
     return out
 
@@ -686,14 +706,14 @@ def portones(S, units):
         if len(P) < 3 or u.get("abierto") or u.get("mal"): continue
         cand = [(np.linalg.norm(P[(k + 1) % len(P)] - P[k]), k) for k, e in enumerate(E) if e[0] in ("vía", "frente")]; k = u["principal"] = max((c for c in cand if c[0] > 5), default=(0, -1), key=lambda t: t[0] * (1.6 if E[t[1]][0] == "vía" and E[t[1]][1] == u.get("via") else 1))[1]
         if k < 0: continue
-        a, b = P[k], P[(k + 1) % len(P)]; L = np.linalg.norm(b - a); st = acento.cerca(S, u, u["frente"]); G = []
-        if u.get("entrada") is not None and st: gw = u.get("paso", 0) or 4.4; G = [(float(np.clip((u["entrada"] - a) @ (b - a) / L, gw / 2 + .5, max(L - gw / 2 - .5, gw / 2 + .5))), gw, GATE.get(st))]
+        a, b = P[k], P[(k + 1) % len(P)]; L = np.linalg.norm(b - a); st = acento.cerca(S, u, u["frente"]); ent = entrada(S.W, st, u["c"]); G = []
+        if u.get("entrada") is not None and st: gw = u.get("paso", 0) or 4.4; G = [(float(np.clip((u["entrada"] - a) @ (b - a) / L, gw / 2 + .5, max(L - gw / 2 - .5, gw / 2 + .5))), gw, ent[0])]
         elif st is None: G = [(L / 2, 3., None)]
         else:
             gw = u.get("paso", 0) or (4.4 if L > 11 and r.random() < .75 else 0); s = L / 2 if u.get("centro") else L * (r.uniform(.12, .3) if r.random() < .5 else r.uniform(.7, .88)); s = float(np.clip(s, gw / 2 + .5, L - gw / 2 - .5)) if L > gw + 1 else L / 2
-            if gw: G.append((s, gw, GATE.get(st)))
-            if (L > gw + 7 or not gw) and not u.get("centro"): q = L * .5 if abs(s - L * .5) > gw / 2 + 1.6 else (L * .22 if s > L / 2 else L * .78); G.append((q, 1.8, SMALL.get(st)))
-        if st is not None and u.get("entrada") is None: G = _con_fondo(S, P, a, b, G, st)
+            if gw: G.append((s, gw, ent[0]))
+            if (L > gw + 7 or not gw) and not u.get("centro"): q = L * .5 if abs(s - L * .5) > gw / 2 + 1.6 else (L * .22 if s > L / 2 else L * .78); G.append((q, 1.8, ent[1]))
+        if st is not None and u.get("entrada") is None: G = _con_fondo(S, P, a, b, G, ent[1])
         u["huecos"][k] = G; u["puertas"] = [(a + (b - a) * s_ / L, w, "Brick" in str(n)) for s_, w, n in G]
 
 

@@ -24,6 +24,7 @@ PROPIOS = {
     "Dirt_Laterita": ("Dirt_02", (126, 76, 48), {}), "Dirt_Barro": ("Dirt_01", (88, 68, 47), {}), "Grass_Selva": ("Grass_03", (66, 82, 36), {}), "Grass_Pasto": ("Grass_02", (82, 96, 44), {}), "Grass_Humeda": ("Grass_01", (72, 86, 42), {}), "Forest_Selva": ("ForestDeciduous_02", (50, 48, 28), {"ClutterConfig": "@Grass_03"}), "Forest_Manglar": ("ForestDeciduous_01_Base", (58, 48, 34), {"ClutterConfig": "@Grass_03"}), "Crop_Arroz": ("Grass_02", (92, 112, 44), {"PlantMat": "cp_wheat_01"}), "Crop_Rastrojo": ("Crop_Field_02", (120, 104, 62), {}),
     # bosque templado: la hojarasca oficial tira a teja vista desde lejos
     "Forest_Hojarasca": ("ForestDeciduous_02", (88, 76, 50), {"ClutterConfig": "@Grass_03"}),          # con la mata menuda del herbazal: las placas de hojas del bosque oficial son teja y saltan a la vista sobre este tono
+    "Forest_Hojarasca_aut": ("ForestDeciduous_02", (88, 76, 50), {"ClutterConfig": "@Grass_02_aut"}),
     # Norte
     "Dirt_Nieve": ("Dirt_01", (214, 220, 228), {"Color": "0.90 0.94 0.97 1", "BCRMap": "=BCRMiddleMap", "NHOMap": "Debris_Rock_01", "NHOMiddleMap": "Debris_Rock_01", "ScaleUV": "4.6", "ParallaxScale": "0.04", "ClutterConfig": N, "DielectricReflectance": "0.02", "MiddleScaleUV": "90", "MiddleNOPower": "0.45", "MiddleBCRBlend": "0"}),
     "Grass_Nevada": ("Grass_02_aut", (196, 196, 190), {"PlantMat": "cp_MountainGrass_03_aut", "ClutterConfig": N}), "Grass_Tundra": ("Grass_02_aut", (104, 92, 60), {"PlantMat": "cp_MountainGrass_03_aut", "ClutterConfig": "@MountainGrass_03_aut"}), "Grass_Turbera": ("Grass_01_aut", (94, 78, 46), {"PlantMat": "cp_MountainGrass_01_ForHeather", "ClutterConfig": "@MountainGrass_02_aut"}), "Rock_Artica": ("Rock_01", (112, 112, 112), {}), "Debris_Artica": ("Debris_Rock_01", (118, 117, 114), {}),
@@ -49,6 +50,21 @@ def emat(nombre, color=None):
 
 
 PLANTA = {v["PlantMat"].rsplit("/", 1)[-1][:-6]: v["PlantMat"] for v in oficiales()["suelos"].values() if "PlantMat" in v}
+
+
+def matas(n):
+    """El juego de matas y piedras sueltas que trae un suelo, o nada."""
+    b, _, c = PROPIOS.get(n, (n, None, {})); c = c.get("ClutterConfig", "@" + b); return c and oficiales()["suelos"].get(c[1:], {}).get("ClutterConfig", "").rsplit("/", 1)[-1].removesuffix('.conf"') or None
+
+
+def modelos(n):
+    """Los modelos de mata que trae un suelo. El motor solo dibuja 32 distintos a la vez."""
+    return frozenset(oficiales()["matas"].get(matas(n), ()))
+
+
+def hojarasca(names):
+    """El motor dibuja a la vez 32 modelos de mata como mucho, contando los bloques que hay 160 m a la redonda, y se calla los que pasan de ahí. Donde la hierba es de otoño o está agostada, la hojarasca toma las matas de esa hierba: con las verdes, que nadie más lleva, un bosque mezclado pasaba de 32 y dejaba especies sin dibujar."""
+    return "Forest_Hojarasca_aut" if any((matas(n) or "").endswith(("Grass_01_aut", "Grass_02_aut")) for n in names) else "Forest_Hojarasca"
 
 
 def color(n):

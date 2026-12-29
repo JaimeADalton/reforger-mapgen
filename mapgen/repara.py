@@ -88,7 +88,7 @@ def repara(W, say=lambda *a: None, vueltas=8):
         for l, i in fuera:                                     # donde se quita un paño no se vuelve a coser: ni en su centro ni en sus cabos
             if l != "Cercados": continue
             q = W.items[l][i]; f = foot(q[0], *q[1:5]); V = getattr(W, "vetos", [])
-            if q[8][:1] == "c" and not re.search("Gate|Door", q[0]) and not (V and np.linalg.norm(np.array(V) - f[:2], axis=1).min() < 1.5): W.huecos = [*getattr(W, "huecos", ()), (f[:2].copy(), f[2:4].copy(), float(f[4]), q[8])]          # la primera vez, los vecinos se prolongan hasta el obstáculo
+            if q[8][:1] == "c" and not re.search("[Gg]ate|Door", q[0]) and not (V and np.linalg.norm(np.array(V) - f[:2], axis=1).min() < 1.5): W.huecos = [*getattr(W, "huecos", ()), (f[:2].copy(), f[2:4].copy(), float(f[4]), q[8])]          # la primera vez, los vecinos se prolongan hasta el obstáculo
             W.vetos = [*V, *(f[:2] + f[2:4] * f[4] * k for k in (-1, 0, 1))]
         if n: _quitar(W, fuera)
         cose(W); restos(W)

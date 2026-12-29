@@ -350,6 +350,7 @@ En la franja de la acera manda la cota de la losa: la explanada de la casa se co
 | Una farola, una señal o un poste no parten un muro: se apartan a un lado y el muro sigue. | Repaso final de cada cercado: cierra los huecos de 12 cm a 1,95 m alargando los paños vecinos, con una pieza corta o con una mata |
 | El último paño, si no cabe justo, se monta sobre el anterior. En las esquinas, un muro entra hasta el centro del otro. | 3,5 cm por la cara de dentro |
 | El portón mide lo que su hueco. | Una o dos hojas, según el paso |
+| El portón y la puerta de peatones son de la misma hechura que su cercado: madera con madera, malla con malla de su color, chapa vieja con chapa vieja, y en un muro de obra, un arco o unos pilares de su mismo revoco o una cancela de reja. Si el ancho no cabe, se pone el estrecho de la misma familia. Una verja de medio metro o un muro de piedra caído se cruzan por un claro, sin hojas. | Las parejas salen de los mapas oficiales y se han visto una a una en el motor. La auditoría cuenta como fallo un portón de otra hechura |
 | Un portón va entre muros y los toca por los dos lados. Vale para todos, también los metálicos y los que dan a una calle. | Si le falta menos de un palmo se ensancha, hasta un 20 %. Si no llega, se retira y queda la entrada abierta |
 | Donde la reparación quita un paño que chocaba, los muros vecinos se prolongan hasta el obstáculo. Si vuelve a chocar, ahí no se pone nada más. | A menos de 3 m del centro o de los cabos del paño quitado |
 | Un muro empieza donde empieza su cuerpo, no el zócalo que vuela por la base. | Medido con rayos en el motor (`analysis/cercas.py`): en el muro alto afgano son 64 cm de diferencia |
@@ -513,11 +514,12 @@ El terreno se guarda en bloques de 64 m, y cada bloque lleva una lista corta de 
 | Regla | Cómo |
 |---|---|
 | Caben siete suelos por bloque, no cinco | El Workbench ofrece dos formatos: 8 bits por suelo (cinco) o 5 bits (siete). Se usa el segundo, como tres de los mapas de referencia. Con `--fijar suelos=5` se vuelve al primero, algo más ligero de pintar |
-| Los bloques eligen mirando a sus vecinos | Se queda fuera lo que menos se nota, contando lo que hay que deshacer en cada borde. Donde se juntan cuatro bloques, al menos un suelo es de los cuatro |
+| Los bloques eligen mirando a sus vecinos | Se queda fuera lo que menos se nota, contando lo que hay que deshacer en cada borde. Donde se juntan cuatro bloques, al menos un suelo es de los cuatro, también si se piden pocos suelos por bloque |
 | Lo que el vecino no lleva se deshace antes de llegar | Deja paso a su pariente más cercano en un frente irregular de 3 a 14 m |
 | El borde es de los dos | La última fila de téxeles de un bloque y la primera del siguiente son el mismo sitio y dicen lo mismo |
 | La frontera es dibujo, no degradado | Un suelo entra en otro a manchas de uno a varios metros: matas en la hierba, grano en la tierra, grietas en la piedra. En cuesta las manchas se estiran ladera abajo |
 | Lo pavimentado no se toca | Ni el asfalto, ni el hormigón, ni el adoquín, ni el firme de un camino: solo cambia su orilla |
+| Las matas que se juntan caben en lo que dibuja el motor | El juego dibuja a la vez 32 modelos de mata como mucho, contando los bloques que hay 160 m a la redonda, y los que pasan de ahí no salen. En los mapas oficiales nunca se juntan más de 33. Donde la hierba es de otoño o está agostada, la hojarasca toma las matas de esa hierba y no otras propias |
 
 La auditoría da por defecto cualquier corte recto de 8 m o más.
 

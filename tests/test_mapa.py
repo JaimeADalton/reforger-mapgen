@@ -37,6 +37,7 @@ def correcto(W, nombre):
     assert not f, (nombre, "puentes", f[:3])
     assert not a, (nombre, "aceras", a[:3])
     c = repetidos.cansinos(W); assert not c, (nombre, "trastos repetidos", c[:4])
+    assert W.log["matas_de_más_%"] < 5, (nombre, "más modelos de mata de los que dibuja el motor", W.log["matas_de_más_%"])
     P = np.array([[b["x"], b["z"]] for b in W.buildings]); assert len(P) > 40, (nombre, "casi sin edificios", len(P))
     moj = (bil(W.H, P) < .1) | (bil(W.river_d, P) < 4); assert moj.mean() < .02, (nombre, "edificios en el agua", int(moj.sum()))
     n = islands(W); n = len(n) if hasattr(n, "__len__") else int(n); print(f"{nombre}: {len(P)} edificios, {sum(map(len, W.items.values()))} piezas, {len(W.bridges)} piezas de puente, tramos sueltos {n}: correcto")

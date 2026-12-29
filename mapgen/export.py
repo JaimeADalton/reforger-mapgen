@@ -79,6 +79,7 @@ def terrain(W, d, name, say):
                 if len(use) > tope: use = np.sort(use[np.argsort(-tot[use])[:tope]])
                 q = q[use]; q = q / np.maximum(q.sum(0), 1e-6); q[(q < .055) & (q < q.max(0))] = 0; q = q / np.maximum(q.sum(0), 1e-6);          # un resto del 2 % ya hace brotar hierba en el asfalto
                 q[:, q.sum(0) < .5] = 0; v = np.rint(q * G).astype(int); k = q.argmax(0); np.put_along_axis(v, k[None], np.take_along_axis(v, k[None], 0) + G - v.sum(0), 0)          # lo que falta por redondeo, al que más pesa: así los dos bloques de un borde dicen lo mismo aunque no lleven los mismos suelos
+                viv = v.any((1, 2)); use, v = use[viv], v[viv]          # el que no llega a asomar en ningún téxel no se apunta: solo costaría dibujarlo
                 for c in range(1, len(use)): lay[w[0], w[1], c - 1] = v[c]
                 g_ = 0
                 for c, k in enumerate(use):                    # rejilla de hierba procedural: un bit por material del bloque en cada celda de 2,56 m

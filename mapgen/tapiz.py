@@ -16,6 +16,7 @@ TOPE = 7; B = 32          # suelos por bloque, si no se dice otra cosa; nodos de
 FAMILIA = (("Crop",), ("Forest",), ("Grass", "Mountain", "Heather", "Beach"), ("Dirt",), ("Pebbles", "Debris", "Rock", "SeaBed"), ("Asphalt", "Cobble", "Concrete"))
 CERCANO = {0: (0, 3, 2, 1, 4, 5), 1: (1, 2, 3, 4, 0, 5), 2: (2, 1, 3, 4, 0, 5), 3: (3, 4, 2, 1, 0, 5), 4: (4, 3, 2, 1, 0, 5), 5: (5, 4, 3, 2, 1, 0)}          # todas, por orden: en un cantil sin hierba propia hereda la roca, no la nieve
 VECINO = .09         # lo que cuesta que un vecino no lleve un suelo, frente a perderlo: lo que se deshace es una franja, no el bloque
+ESQUINA = 40.        # lo que cuesta una esquina sin suelo común: más que cualquier otra cosa
 HONDO = 14.          # hasta dónde entra en el bloque, como mucho, el frente en que un suelo deja paso a su pariente (m)
 
 
@@ -58,9 +59,19 @@ def _coste(Q, F, D, S, s, z, x):
     return c + .0012 * n
 
 
+@njit("i8(i8[:, ::1], i8, i8, i8)", cache=True)
+def _sueltas(S, s, z, x):
+    """Cuántas de las cuatro esquinas del bloque se quedarían, si llevara los suelos «s», sin ninguno común a los cuatro bloques que se juntan en ella."""
+    m = S.shape[0]; n = 0
+    for a in (-1, 1):
+        for b in (-1, 1):
+            if 0 <= z + a < m and 0 <= x + b < m and s & S[z + a, x] & S[z, x + b] & S[z + a, x + b] == 0: n += 1
+    return n
+
+
 @njit("i8[:, ::1](f4[:, :, ::1], f4[:, :, :, ::1], f4[:, ::1], i8[:, ::1], i8)", parallel=True, cache=True)
 def _afina(Q, F, D, S, tope):
-    """Mejora el reparto bloque a bloque: cambia, añade o quita un suelo mientras se note menos. Q: cuánto pesa cada suelo en el bloque; F: cuánto en la franja de cada lado (abajo, arriba, izquierda, derecha). Por turnos de cuatro colores: ningún bloque cambia a la vez que su vecino."""
+    """Mejora el reparto bloque a bloque: cambia, añade o quita un suelo mientras se note menos y no deje una esquina sin suelo común. Q: cuánto pesa cada suelo en el bloque; F: cuánto en la franja de cada lado (abajo, arriba, izquierda, derecha). Por turnos de cuatro colores: ningún bloque cambia a la vez que uno de los ocho que lo rodean."""
     K, m, _ = Q.shape
     for v in range(8):
         for t in range(4):
@@ -68,13 +79,15 @@ def _afina(Q, F, D, S, tope):
                 z = 2 * i + t // 2
                 if z >= m: continue
                 for x in range(t % 2, m, 2):
-                    s0 = S[z, x]; mejor = _coste(Q, F, D, S, s0, z, x) - 1e-7; s1 = s0; cab = 0
+                    s0 = S[z, x]; mejor = _coste(Q, F, D, S, s0, z, x) + ESQUINA * _sueltas(S, s0, z, x) - 1e-7; s1 = s0; cab = 0
                     for k in range(K): cab += s0 >> k & 1
                     for j in range(K):
                         if s0 >> j & 1:
                             if cab > 1:
-                                c = _coste(Q, F, D, S, s0 & ~(1 << j), z, x)
-                                if c < mejor: mejor = c; s1 = s0 & ~(1 << j)
+                                q = s0 & ~(1 << j); c = _coste(Q, F, D, S, q, z, x)
+                                if c < mejor:
+                                    c += ESQUINA * _sueltas(S, q, z, x)
+                                    if c < mejor: mejor = c; s1 = q
                             continue
                         w = Q[j, z, x]
                         for l in range(4):
@@ -82,12 +95,16 @@ def _afina(Q, F, D, S, tope):
                             if 0 <= zz < m and 0 <= xx < m: w = max(w, F[l ^ 1, j, zz, xx])
                         if w < .002: continue
                         if cab < tope:
-                            c = _coste(Q, F, D, S, s0 | 1 << j, z, x)
-                            if c < mejor: mejor = c; s1 = s0 | 1 << j
+                            q = s0 | 1 << j; c = _coste(Q, F, D, S, q, z, x)
+                            if c < mejor:
+                                c += ESQUINA * _sueltas(S, q, z, x)
+                                if c < mejor: mejor = c; s1 = q
                         for k in range(K):
                             if s0 >> k & 1:
-                                c = _coste(Q, F, D, S, s0 & ~(1 << k) | 1 << j, z, x)
-                                if c < mejor: mejor = c; s1 = s0 & ~(1 << k) | 1 << j
+                                q = s0 & ~(1 << k) | 1 << j; c = _coste(Q, F, D, S, q, z, x)
+                                if c < mejor:
+                                    c += ESQUINA * _sueltas(S, q, z, x)
+                                    if c < mejor: mejor = c; s1 = q
                     S[z, x] = s1
     return S
 
@@ -100,7 +117,21 @@ def franjas(V, m, ancho=6):
 def elige(Q, F, D, tope=TOPE):
     """Los suelos de cada bloque, como máscara de bits. Q: (suelo, bloque, bloque), ya con lo que importa cada uno; F: lo mismo por franjas."""
     K, m, _ = Q.shape; r = np.argsort(np.argsort(-Q, 0, kind="stable"), 0, kind="stable") < tope; r &= (Q > .0015) | (Q == Q.max(0)); S = (r * (np.int64(1) << np.arange(K))[:, None, None]).sum(0).astype(np.int64)
-    return _esquinas(_afina(np.ascontiguousarray(Q, np.float32), np.ascontiguousarray(F, np.float32), D, np.ascontiguousarray(S), tope), Q, tope)
+    q = np.ascontiguousarray(Q, np.float32), np.ascontiguousarray(F, np.float32), D; S = _afina(*q, np.ascontiguousarray(S), tope)
+    for _ in range(4):
+        if not solas(S).any(): return S
+        S = _afina(*q, _esquinas(S, Q, tope), tope)
+    g = int(Q.sum((1, 2)).argmax())                            # con tres o cuatro suelos por bloque alguna se resiste: allí entra el que más abunda en el mapa, que ya no vuelve a salir
+    while (M := np.argwhere(solas(S))).size:
+        for c in {(z + a, x + b) for z, x in M.tolist() for a in (0, 1) for b in (0, 1)}:
+            v = [k for k in range(K) if S[c] >> k & 1]
+            if g not in v: S[c] = S[c] & ~(1 << min(v, key=lambda k: Q[k][c]) if len(v) >= tope else 0) | 1 << g
+    return _afina(*q, S, tope)
+
+
+def solas(S):
+    """Las esquinas de cuatro bloques sin ningún suelo común."""
+    return (S[:-1, :-1] & S[:-1, 1:] & S[1:, :-1] & S[1:, 1:]) == 0
 
 
 def _esquinas(S, Q, tope):
@@ -180,10 +211,10 @@ def reparte(A, S, names, W):
 
 
 def recose(W, nuevos):
-    """Mete suelos en unos bloques cuando el mapa ya está pintado: {(bloque z, bloque x): {suelos}}. Si el bloque va lleno, los que menos se ven ceden su sitio y se deshacen también en los vecinos."""
+    """Mete suelos en unos bloques cuando el mapa ya está pintado: {(bloque z, bloque x): {suelos}}. Si el bloque va lleno, ceden su sitio los que menos se ven de los que no sostienen una esquina, y se deshacen también en los vecinos."""
     names = list(W.surf); K = len(names); tope = min(max(int(W.cfg.suelos), 1), 7); m = (W.n - 1) // B; V = sum(W.surf_keep[k].astype(np.int64) << i for i, k in enumerate(names)); fuera = {}
     for (z, x), ks in nuevos.items():
-        c = (slice(z * B, z * B + B + 1), slice(x * B, x * B + B + 1)); q = sorted((float(W.surf[n][c].sum()), i) for i, n in enumerate(names) if V[z, x] >> i & 1 and n not in ks); f = sum(1 << i for _, i in q[:max(len(q) + len(ks) - tope, 0)])
+        c = (slice(z * B, z * B + B + 1), slice(x * B, x * B + B + 1)); q = sorted((_sueltas(V, V[z, x] & ~(1 << i), z, x), float(W.surf[n][c].sum()), i) for i, n in enumerate(names) if V[z, x] >> i & 1 and n not in ks); f = sum(1 << i for *_, i in q[:max(len(q) + len(ks) - tope, 0)])
         for k in ks: V[z, x] |= 1 << names.index(k)
         if f: V[z, x] &= ~f; fuera[z, x] = f
     for i, k in enumerate(names): W.surf_keep[k] = bits(V, i)
@@ -193,6 +224,14 @@ def recose(W, nuevos):
         b = [max(z - 1, 0), min(z + 2, m), max(x - 1, 0), min(x + 2, m)]; w = (slice(b[0] * B, b[1] * B + 1), slice(b[2] * B, b[3] * B + 1)); s = (slice(b[0], b[1]), slice(b[2], b[3])); g = np.ascontiguousarray
         A = np.stack([W.surf[k][w] for k in names]).astype(np.float32); solo = np.full(V[s].shape, (np.int64(1) << K) - 1); solo[z - b[0], x - b[2]] &= ~fuera[z, x]; _reparte(A, solo, g(V[s]), a, g(F[w]), mar, g(H[w]), float(CELL), 0.)
         for i, k in enumerate(names): W.surf[k][w] = np.rint(A[i] * 255).astype(np.uint8)
+
+
+def matas(S, names):
+    """Cuántos modelos de mata distintos se juntan alrededor de cada bloque, dos bloques a cada lado: es lo que el motor carga a la vez, y pasado el tope de 32 deja especies sin dibujar."""
+    from . import suelos
+    J = [suelos.modelos(n) for n in names]; o = np.zeros(S.shape, int)
+    for t in set().union(*J): o += nd.maximum_filter(np.any([bits(S, i) for i, j in enumerate(J) if t in j], 0), 5)
+    return o
 
 
 def costuras(W):

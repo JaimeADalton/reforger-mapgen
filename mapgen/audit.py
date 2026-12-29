@@ -134,6 +134,9 @@ def vertice(a, b):
     A, B = (np.array([r[:2] - r[2:4] * r[4], r[:2] + r[2:4] * r[4]]) for r in (a, b)); return np.linalg.norm(A[:, None] - B[None], axis=2).min() < max(.75, .6 + (a[5] + b[5]) / 2)
 
 
+HOJA = re.compile("[Gg]ate|Door_Wooden")                # las hojas de un portón
+
+
 def familia(n):
     """Material de una pieza de cerca: su nombre sin largo ni variante."""
     return re.sub(r"\d+$", "", re.sub(r"_\d+(\.\d+)?m.*$", "", n))
@@ -202,8 +205,8 @@ def audit(W, tol=.02, veg=True):
         if SUELO in (ki, kj) and th > tol and (m_ := i if "RetainingWall_02" in N[i] else j if "RetainingWall_02" in N[j] else None) is not None:          # la zapata va dos metros y medio bajo tierra: la hierba crece encima y solo cuenta el alzado
             f_ = R[m_].copy(); f_[5] = min(f_[5], .35); ar, th = common(f_, R[j if m_ == i else i])
         if th <= (tol if ki != LOSA else .04) or ar < 4e-4: continue
-        if T[i] == T[j] != "" and "Gate" in N[i] + N[j] and th < .2: continue          # el muro llega hasta dentro del marco de su portón
-        if (ki == kj == CERCA or "Gate" in N[i] + N[j] and not {EDIFICIO, OBJETO} & {ki, kj}) and (th < .95 or "Carpinus" in N[i] and "Carpinus" in N[j]) and "Retaining" not in N[i] + N[j] and (esquina(R[i], R[j]) or T[i] != T[j] and vertice(R[i], R[j])): continue          # dos muros que se encuentran en esquina o en T se funden: el cabo de uno muere dentro del otro
+        if T[i] == T[j] != "" and HOJA.search(N[i] + N[j]) and th < .2: continue          # el muro llega hasta dentro del marco de su portón
+        if (ki == kj == CERCA or HOJA.search(N[i] + N[j]) and not {EDIFICIO, OBJETO} & {ki, kj}) and (th < .95 or "Carpinus" in N[i] and "Carpinus" in N[j]) and "Retaining" not in N[i] + N[j] and (esquina(R[i], R[j]) or T[i] != T[j] and vertice(R[i], R[j])): continue          # dos muros que se encuentran en esquina o en T se funden: el cabo de uno muere dentro del otro
         if ki == kj == CERCA and T[i] and T[i] == T[j]:        # piezas seguidas de un mismo cercado: solo el encaje medido en las referencias
             m = max(box(N[k])[3] - box(N[k])[0] - PASO.get(N[k], box(N[k])[3] - box(N[k])[0] - .05) for k in (i, j)) * 1.1 + .16; d = abs((R[i, :2] - R[j, :2]) @ R[i, 2:4]); o = R[i, 4] + R[j, 4] - d; lat = abs((R[i, :2] - R[j, :2]) @ np.array([-R[i, 3], R[i, 2]]))
             if abs(R[i, 2:4] @ R[j, 2:4]) > .999 and .02 < lat < .09 and o < 1.97 * min(R[i, 4], R[j, 4]): continue          # el paño de remate se monta sobre su vecino, unos centímetros por dentro
@@ -240,11 +243,11 @@ def audit(W, tol=.02, veg=True):
         for q in Q: b = box(q[0]); a = np.radians(q[3]); u = np.array([np.cos(a), -np.sin(a)]); p = np.array(q[1:3]); y = float(bil(W.H, p[None])[0]) + q[5]; m = np.tan(np.radians(-q[7])); E += [(*(p + u * s * q[4]), y + m * s * q[4]) for s in (0., b[3] - .1)]
         E = np.array(E); t = cKDTree(E[:, :2])
         for i, j in t.query_pairs(.35):
-            if i // 2 != j // 2 and abs(E[i, 2] - E[j, 2]) > (.5 if "Gate" in Q[i // 2][0] + Q[j // 2][0] or box(Q[i // 2][0])[1] <= -.62 else .3) + (1.9 if 10.5 < max(abs(Q[i // 2][7]), abs(Q[j // 2][7])) < 11.1 else 0.):          # la puerta se asienta a nivel
+            if i // 2 != j // 2 and abs(E[i, 2] - E[j, 2]) > (.5 if HOJA.search(Q[i // 2][0] + Q[j // 2][0]) or box(Q[i // 2][0])[1] <= -.62 else .3) + (1.9 if 10.5 < max(abs(Q[i // 2][7]), abs(Q[j // 2][7])) < 11.1 else 0.):          # la puerta se asienta a nivel
                 out["escalón en cercado"] = out.get("escalón en cercado", 0) + 1; F.append(("escalón en cercado", J_[i // 2], J_[j // 2])); ex.setdefault("escalón en cercado", []).append((Q[i // 2][0], round(E[i, 0], 1), round(E[i, 1], 1), round(abs(E[i, 2] - E[j, 2]), 2)))
         # un cercado es de un solo material y no deja rendijas: donde se interrumpe es por una puerta, un paso ancho o algo que ya cierra
         if not (g[:1] == "c" and g[1:].isdigit()): continue
-        V = [(q, i) for q, i in zip(Q, J_) if not re.search("Gate|Door|Pole|pole|pillar", q[0])]
+        V = [(q, i) for q, i in zip(Q, J_) if not re.search("[Gg]ate|Door|Pole|pole|pillar", q[0])]
         fa = [familia(q[0]) for q, _ in V]; de_ley = max(sorted(set(fa)), key=fa.count, default=None)
         for f_, (_, i) in zip(fa, V):
             if f_ != de_ley: note("muro de materiales mezclados", i, None)          # la culpa es del paño intruso, esté donde esté, no del extremo del muro
@@ -256,6 +259,13 @@ def audit(W, tol=.02, veg=True):
                 p = np.array(Q[0][1:3]) + u * (s_ + fin) / 2; cerca_ = [j for j in tb.query_ball_point(p, 9.) if hard[j] not in J_ and common(np.array([*p, 1., 0., .7, .7]), R[hard[j]])[1] > .05]
                 if not cerca_ and bil(W.site.edge, p[None])[0] > 1.4 and (mt is None or mt.query(p)[0] > 1.3): note("muro con rendija", i, de, s_ - fin)
             if e_ > fin: fin, de = e_, i
+    cercas = {}
+    for i, q in enumerate(W.items.get("Cercados", [])):
+        if q[8][:1] == "c" and q[8][1:].isdigit(): cercas.setdefault(q[8], []).append((q[0], i + fila.get("Cercados", 0)))
+    for Q in cercas.values():                                  # el portón es de la familia de su cercado, sea su hoja de obra, de madera o de hierro
+        muro = [n for n, _ in Q if not lots.PORTÓN.search(n)]
+        for n, i in Q:
+            if lots.ajeno(n, muro): note("portón de otra hechura", i)
     for i, x in lots.al_aire(W): note("portón suelto", i + fila.get("Cercados", 0), None, x)
     for *_, i in lots.cegados(W, (R, K, Y, N, T, L)): note("entrada cegada", i)
     for l, i in estacion.intrusos(W): note("fuera de estación", i + fila[l])

@@ -312,6 +312,10 @@ python tests/test_suelo.py
 ```
 
 ```powershell
+python tests/test_portones.py
+```
+
+```powershell
 python tests/test_semilla.py
 ```
 
@@ -320,7 +324,8 @@ python tests/test_semilla.py
 - `test_pasos`: un brazo de mar estrecho o una garganta entre dos bahías tienen sitio de puente, el estribo sigue la rasante de su vía, una horquilla se abre sin mover sus cabos y la pared que no se puede tender recibe su muro. También los estrechos del borde y de playas bajas, el puente a la salida de un lago, la isla fortificada, el ramal que se queda corto, el que sube a plomo, las salidas del mapa y los controles lejos del agua.
 - `test_primera`: ocho mapas enteros que antes obligaban a volver a empezar, ahora con un solo trazado y sin fallos. Tarda unos minutos.
 - `test_auditoria`: siembra defectos en un mapa correcto y exige que se detecte cada uno por separado y que se reparen.
-- `test_suelo`: ningún suelo se corta en línea recta entre bloques, los dos lados de cada borde guardan lo mismo en los dos formatos, el pavimento sale intacto y lo pintado se parece a lo pedido.
+- `test_suelo`: ningún suelo se corta en línea recta entre bloques, los dos lados de cada borde guardan lo mismo en los dos formatos, el pavimento sale intacto, lo pintado se parece a lo pedido, ninguna esquina se queda sin suelo común y las matas de un bosque de otoño caben en las 32 que dibuja el motor.
+- `test_portones`: en todos los paisajes, con paquetes y sin ellos, cada cercado tiene portón y puerta de su misma hechura, medidos con la hoja puesta; el muro llega hasta el marco sin dejar luz, y un portón que no pega se reconoce.
 - `test_semilla`: la misma semilla en dos procesos distintos da el mismo mapa, capa por capa, y otro trazado conserva el relieve.
 - `test_variedad`: los extremos salen y lo son de verdad, el embalse no pierde agua y los paisajes mezclados tienen lo que promete su nombre.
 - `test_mapa`: admite entorno y variante, por ejemplo `python tests/test_mapa.py costero "archipiélago"`. Misma semilla, mismo mapa; semillas distintas, mapas distintos; puentes, agua y aceras correctos, y ningún trasto repetido de más.

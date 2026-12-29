@@ -11,7 +11,7 @@ from . import lots, monte, suelos
 from .core import CELL, bil, catalog, has, near, noise, par, rng, slope_deg, smooth01, tangents
 from . import acento, aceras, costa, cultivos, encuentros, ferro, tapiz
 from .solid import convex, foot, pf, rot, vence
-from .lots import GATE, chain
+from .lots import chain, entrada
 from .network import SPEC
 
 BORDE_X = np.array([0, 2, 4, 6, 8, 12, 16, 24, 32, 60.])
@@ -125,7 +125,7 @@ def borders(W):
             k = kf if r.random() < (.88 if kf else .7) else r.choice(modo, p=pl)
             u = (b - a) / L; nn_ = np.array([-u[1], u[0]]); M_ = C.mean(0); nn_ = nn_ if (a - M_) @ nn_ > 0 else -nn_
             if k in ("muro", "mixto"):
-                g = [(float(s_), 4.4, GATE.get(str(stone))) for s_ in ((L * r.uniform(.3, .7),) if L > 45 else ())]
+                g = [(float(s_), 4.4, entrada(W, str(stone), a)[0]) for s_ in ((L * r.uniform(.3, .7),) if L > 45 else ())]
                 for p_, w_ in chain(S, a, b, str(stone), g, par=4.): W.wear.append((p_ - nn_ * 5, p_ + nn_ * 5, 2.4))
             if k in ("seto", "mixto"): row(W, a, b, 2.6 if k == "seto" else 5, FLORA["linde"], "Arbustos", .5 if k == "seto" else .35, r, .25, nn_ * (1.1 if k == "mixto" else 0))
             if k in ("seto", "hilera", "mixto"): row(W, a, b, 9 if k == "hilera" else 24, HEDGE[int(r.integers(len(HEDGE)))], "Árboles", .8, r, .12, nn_ * (1.6 if k == "mixto" else .4))
@@ -342,7 +342,7 @@ def surfaces(W):
         G = [np.array(b["f"], float) for b in W.buildings if 4 * b["f"][4] * b["f"][5] > 260]          # un bloque tiene balcones: junto a su huella aún falta para la pared
         def bloque(p): return any(abs((p - g[:2]) @ g[2:4]) < g[4] + 2 and abs((p - g[:2]) @ [-g[3], g[2]]) < g[5] + 2 for g in G)
         if len(m): fuera = {id(I[i]) for i, d in zip(m, cKDTree(M).query(P[m])[0] if len(M) else np.full(len(m), 9.)) if d > .8 and (occ[tuple(np.rint(P[i][::-1] / CELL).astype(int))] > 1.5 or bloque(P[i]))}; W.log["matas_en_adoquín"] = len(fuera); [W.items.__setitem__(l, [e for e in W.items[l] if id(e) not in fuera]) for l in ("Plantas", "Arbustos") if l in W.items]
-    sue = W.ent["suelos"]; lay = [((sue.get(k) or sue.get(k.removesuffix("_aut")) or k).lstrip("="), w) for k, w in lay]; mezcla([w for _, w in lay]); V = {}
+    sue = W.ent["suelos"]; lay = [((sue.get(k) or sue.get(k.removesuffix("_aut")) or k).lstrip("="), w) for k, w in lay]; hoja = suelos.hojarasca({k for k, _ in lay}); lay = [(hoja if k == "Forest_Hojarasca" else k, w) for k, w in lay]; mezcla([w for _, w in lay]); V = {}
     while lay: k, w = lay.pop(0); V[k] = V[k] + w if k in V else w
     motas(V)
     # tope de materiales por bloque
@@ -350,7 +350,7 @@ def surfaces(W):
     Q = np.stack([menor(V[k]) * p_ + 6 * menor(V[k] * rd_) + (9. * (menor(fijo[k]) > 5e-4) if k in fijo else 0.) for k, p_ in zip(names, peso)]); F = np.stack([tapiz.franjas(V[k], m) * p_ for k, p_ in zip(names, peso)], 1); D = tapiz.parentesco(names)[1]; S = tapiz.elige(Q, F, D, min(max(int(cfg.suelos), 1), 7)); A = np.empty((len(names), N, N), np.float32)
     for i, k in enumerate(names): A[i] = V.pop(k)
     lost, roto = tapiz.reparte(A, S, names, W); W.surf = {k: (A[i] * 255 + .5).astype(np.uint8) for i, k in enumerate(names)}; W.surf_keep = {k: tapiz.bits(S, i) for i, k in enumerate(names)}
-    dom = np.argmax(A, 0); W.log["superficies_%"] = {k: round(100 * float(((dom == i) & W.land).sum() / W.land.sum()), 1) for i, k in enumerate(names)}; W.log["superficie_recortada_%"] = round(100 * lost, 2); W.log["superficie_sin_paso_%"] = round(100 * roto, 4)
+    dom = np.argmax(A, 0); W.log["superficies_%"] = {k: round(100 * float(((dom == i) & W.land).sum() / W.land.sum()), 1) for i, k in enumerate(names)}; W.log["superficie_recortada_%"] = round(100 * lost, 2); W.log["superficie_sin_paso_%"] = round(100 * roto, 4); W.log["matas_de_más_%"] = round(100 * float((tapiz.matas(S, names) > 32).mean()), 1)
 
 
 def muros_vistos(W, h=.5):

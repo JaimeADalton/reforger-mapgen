@@ -208,7 +208,7 @@ def D():
 
 
 VALLAS = {"palos": [("PoleFence_01_3m", 3.)], "listones": [("WoodenFence_03_8m", 8.), ("WoodenFence_03_4m", 4.), ("WoodenFence_03_2m", 2.)], "estacas": [("WoodenFence_04_8m", 8.), ("WoodenFence_04_4m", 4.), ("WoodenFence_04_2m", 2.)], "estacas viejas": [("WoodenFenceOld_01_8m", 8.), ("WoodenFenceOld_01_4m", 4.), ("WoodenFenceOld_01_2m", 2.)], "tela": [("NetFence_05_short_6m_V1", 6.), ("NetFence_05_short_3m", 3.), ("NetFence_05_short_1m", 1.)], "tela verde": [("NetFence_05_short_6m_V1_green", 6.), ("NetFence_05_short_3m_green", 3.)]}
-PORTILLO = {"listones": "WoodenFence_04_Gate_Small", "estacas": "WoodenFence_04_Gate_Small", "estacas viejas": "WoodenFence_04_Gate_Small", "tela": "WoodenFence_04_Gate_Small", "tela verde": "WoodenFence_04_Gate_Small"}
+PORTILLO = {"listones": "DoorSet_WoodenFence_03_Gate", "estacas": "WoodenFence_04_Gate_Small", "estacas viejas": "WoodenFenceOld_01_gate", "tela": "DoorSet_NetFence_05_gate_short_narrow_EXT_B", "tela verde": "DoorSet_NetFence_05_gate_short_narrow_EXT_GREEN"}
 FLORES = [("begonia", ("FlowerpotFlowers_01_begonia_red", "FlowerpotFlowers_01_begonia_white", "FlowerpotFlowers_01_begonia_pink")), ("tagetes", ("FlowerpotFlowers_01_tagetes_orange", "FlowerpotFlowers_01_tagetes_yellow"))]
 PLANTEL = {"col": ("CabbageCrop_01", .55, (.85, 1.2)), "tomate": ("TomatoCrop_01", .5, (.8, 1.1)), "pimiento": ("CapsicumCrop_01", .46, (.8, 1.1))}
 SILVESTRE = [n for n in ("c_achillea_millefolium_01", "p_echium_vulgare_0s", "c_arrhenatherum_elatius_01", "p_verbascum_thapsus_0s", "p_artemisia_vulgaris_0s") if has(n)]

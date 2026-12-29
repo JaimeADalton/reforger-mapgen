@@ -118,10 +118,10 @@ def fronda(S):
 
 
 def mide(W):
-    """La vara de las referencias sobre el mapa terminado: vecino más próximo, casas y árboles por hectárea dentro de los pueblos y cuántas casas van sueltas."""
+    """La vara de las referencias sobre el mapa terminado: vecino más próximo, casas y árboles por hectárea dentro de los pueblos y cuántas casas van sueltas. Una pila de ladrillos o una caseta de obra no es una casa."""
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
-    H = np.array([b["f"][:2] for b in W.buildings if b["type"] != "anexo"]); T = np.array([q[1:3] for q in W.items.get("Árboles", [])] or [[-1e4, -1e4]], float)
+    H = np.array([b["f"][:2] for b in W.buildings if b["type"] != "anexo" and 4 * b["f"][4] * b["f"][5] > 24]); T = np.array([q[1:3] for q in W.items.get("Árboles", [])] or [[-1e4, -1e4]], float)
     if len(H) < 9: return {}
     k = cKDTree(H); l = connected_components(k.sparse_distance_matrix(k, 45.))[1]; n = np.bincount(l); P = H[n[l] >= 8]
     if not len(P): return {"núcleos": 0, "sueltas_%": 100}

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mapgen import export, tapiz
+from mapgen import export, suelos, tapiz
 from mapgen.core import CELL, Config, noise
 
 NOMBRES = ["Grass_01", "Grass_02", "Grass_03", "MountainGrass_01", "ForestConiferous_01_Base", "ForestDeciduous_01_Base", "Dirt_01", "Dirt_03", "Pebbles_01", "Debris_Rock_01", "Rock_01", "Crop_Field_01", "Asphalt_01"]
@@ -54,6 +54,21 @@ class Suelo(unittest.TestCase):
 
     def test_ningun_corte_recto(self):
         for n, (W, *_) in self.M.items(): self.assertEqual([], tapiz.costuras(W), n); self.assertLess(W.roto, .5, n)
+
+    def test_toda_esquina_tiene_un_suelo_comun(self):
+        """Donde se juntan cuatro bloques no hay por dónde deshacer nada: hace falta un suelo de los cuatro, también con pocos por bloque."""
+        for n in range(3, 8):
+            for semilla in (3, 4): S = sum(k.astype(np.int64) << i for i, k in enumerate(mundo(n, semilla)[0].surf_keep.values())); self.assertEqual(0, int((S[:-1, :-1] & S[:-1, 1:] & S[1:, :-1] & S[1:, 1:] == 0).sum()), (n, semilla)); self.assertLessEqual(max(int(v).bit_count() for v in S.ravel()), n)
+
+    def test_no_se_apunta_un_suelo_que_no_se_ve(self):
+        for n, (W, p, d, P, C) in self.M.items(): self.assertTrue(np.array_equal(C, (P.reshape(len(P), 8, 64, 8, 64).max((2, 4)) > 1e-6).sum(0)), n)
+
+    def test_las_matas_caben_en_lo_que_dibuja_el_motor(self):
+        """Los bosques mezclados con hierba de otoño juntaban hasta 38 modelos de mata; el motor dibuja 32 a la vez."""
+        otoño = ["Grass_01_aut", "Grass_02_aut", "ForestDeciduous_01_Base_aut", "ForestConiferous_01_Base_aut", "ForestPine_01_Base_aut", "ForestConiferous_02_aut", "Debris_Rock_01", "Dirt_01", "Pebbles_02"]
+        self.assertEqual("Forest_Hojarasca", suelos.hojarasca({"Grass_01", "Grass_03"})); self.assertEqual("Forest_Hojarasca_aut", suelos.hojarasca(set(otoño))); self.assertEqual("Forest_Hojarasca_aut", suelos.hojarasca({"Grass_Seca"}))
+        cuenta = lambda hoja: tapiz.matas(np.full((6, 6), (1 << len(otoño) + 1) - 1, np.int64), otoño + [hoja]); self.assertGreater(cuenta("Forest_Hojarasca").min(), 32); self.assertLessEqual(cuenta(suelos.hojarasca(set(otoño))).max(), 32)
+        S = np.zeros((9, 9), np.int64); S[4, 4] = 1; m = tapiz.matas(S, ["Grass_01"]); self.assertEqual(25, int((m == len(suelos.modelos("Grass_01"))).sum()))          # dos bloques a cada lado
 
     def test_la_auditoria_ve_un_corte(self):
         """Quitarle a un bloque el suelo que más lleva, sin deshacerlo en el vecino, es justo el defecto de antes."""

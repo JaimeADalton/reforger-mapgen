@@ -37,7 +37,7 @@ void main(){
  vec3 n=normalize(vec3(-g.x*ex,1.,g.y*ex));float luz=.40+.80*max(dot(n,L),0.);float r=ru(uv*lado/70.)*.5+ru(uv*lado/23.)*.5;float t=clamp(alt/alto,0.,1.);
  vec3 k=t<.45?mix(c0,c1,t/.45):mix(c1,c2,(t-.45)/.55);k=mix(k,c3,smoothstep(.52,.95,length(g)));k*=.93+.14*r;
  if(verNieve>0.)k=mix(k,vec3(.94,.96,.98),texture(nieve,uv).r*verNieve);
- float q=alt/paso,w=fwidth(q);if(alt>1.&&w<.5)k*=1.-.17*(1.-min(abs(fract(q-.5)-.5)/w,1.));
+ float q=alt/paso,w=max(.00001,fwidth(q));if(alt>1.&&w<.5)k*=1.-.17*(1.-min(abs(fract(q-.5)-.5)/w,1.));
  vec4 T=texture(tela,uv);k=k*(1.-T.a)+T.rgb;k*=luz;
  if(alt<0.){float p=clamp(-alt/26.,0.,1.);vec3 m=mix(vec3(.53,.74,.78),vec3(.15,.34,.48),pow(p,.6));float o2=ru(uv*lado/16.+vec2(ahora*.5,ahora*.3))*.5+ru(uv*lado/7.-vec2(ahora*.4,-ahora*.6))*.5;m*=.93+.14*o2;m+=.22*smoothstep(-1.1,-.1,alt)*(.5+.5*sin(ahora*1.2+alt*5.));k=m*(1.-T.a)+T.rgb;}
  if(verPlano>0.){vec3 P=texture(plano,uv).rgb*(.86+.12*min(luz,1.1));float sin1=max(smoothstep(.0,.012,uv.x-.275*2048./lado),smoothstep(0.,.012,uv.y-.056)),sin2=smoothstep(.0185,.026,distance(uv,vec2(.9775,.9717)));k=mix(k,P,verPlano*sin1*sin2);} // la escala y la aguja del plano no se tienden sobre el terreno
@@ -73,12 +73,20 @@ export class Maqueta {
     this.t0 = performance.now(); this.cam = { yaw: -.42, pitch: .62, d: 2.5, x: 0, z: 0 }; this.meta = null; this.gira = false; this.toca = 0; this.desv = [0, 0]; this.tapa = [0, 0]; this.mia = true; this.alVer = null;
     this.tela = new OffscreenCanvas(TELA, TELA); this.x = this.tela.getContext("2d"); this.limpia(4096, "templado", "verano");
     if (!g) return; this.monta(); this.mandos(); new ResizeObserver(() => { this.sucia = true; this.ajusta(0); }).observe(lienzo);
-    lienzo.addEventListener("webglcontextlost", e => { e.preventDefault(); this.vale = false; }); lienzo.addEventListener("webglcontextrestored", () => { this.vale = true; this.monta(); this.sube(); });
+    lienzo.addEventListener("webglcontextlost", e => { e.preventDefault(); this.vale = false; }); lienzo.addEventListener("webglcontextrestored", () => { this.vale = true; this.monta(); this.sube();
+      if (this.imagenPlano) this.textura(this.pl, this.imagenPlano, true);
+      if (this.imagenNieve) this.textura(this.nv, this.imagenNieve, false);
+      if (this.instancias) {
+        g.bindBuffer(g.ARRAY_BUFFER, this.bArb);
+        g.bufferData(g.ARRAY_BUFFER, this.instancias, g.DYNAMIC_DRAW);
+      }
+      this.sucia = this.telaSucia = true; });
     const pinta = () => { requestAnimationFrame(pinta); if (this.vale && lienzo.clientWidth && !document.hidden) this.cuadro(); }; pinta();
   }
   get ya() { return (performance.now() - this.t0) / 1000; }
 
   limpia(lado, clima, estacion, relief) {
+    this.imagenPlano = this.imagenNieve = this.instancias = null;
     Object.assign(this, { lado, clima: PALETA[clima] ? clima : "templado", estacion: COPA[estacion] ? estacion : "verano", relief: relief || 200, rios: [], lagos: [], vias: new Map(), viejas: [], campo: null, nieva: 0, tren: null, presa: null, pueblos: [], bases: [], aros: [], hayPlano: 0, planoDesde: 0, casas: [], nCasas: 0, nArb: 0, telaHasta: 0, telaSucia: true, sucia: true, hayRelieve: false });
     this.ex = Math.min(3, Math.max(1, .095 * lado / Math.max(this.relief, 1))); this.alto = this.relief; this.act = new Float32Array(N * N).fill(.5); this.des = this.act.slice(); this.mt = 0; this.md = 0; this.lab = []; if (this.r) this.r.replaceChildren(); if (this.vale && this.pt) this.sube();
   }
@@ -113,7 +121,7 @@ export class Maqueta {
         L.forEach(([, c], j) => this.casas.push([...c, t + j / L.length * r])); this.cargaCasas(); this.vivoHasta = t + r + .7; return Math.min(2.4, .3 + r * .7);
       }
       case "campos": { const { n, d } = await puntos(q.png), c = new OffscreenCanvas(n, n), x = c.getContext("2d"), I = x.createImageData(n, n), K = PALETA[this.clima][4].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))); for (let i = 0; i < n * n; i++) { const v = d[i * 4]; if (v) { const k = K[(v - 1) % 6]; I.data[i * 4] = k[0]; I.data[i * 4 + 1] = k[1]; I.data[i * 4 + 2] = k[2]; I.data[i * 4 + 3] = v === 6 ? 120 : 225; } } x.putImageData(I, 0, 0); this.campo = { c, t: this.ya }; anima(1.8); return 1.2; }
-      case "nieve": { const i = await imagen(q.png); this.textura(this.nv, i, false); this.nieva = this.ya; this.vivoHasta = this.ya + 1.6; return .8; }
+      case "nieve": { const i = await imagen(q.png); this.imagenNieve = i; this.textura(this.nv, i, false); this.nieva = this.ya; this.vivoHasta = this.ya + 1.6; return .8; }
       case "arboles": { await this.bosque(q.png, t); return .7; }
       case "bases": this.bases = q.p.map((p, i) => ({ p, b: q.l[i]?.bando, t: t + i * .1 })); this.rotula(q.l.map(b => ({ x: b.x, z: b.z, t: b.tipo, c: BANDO[b.bando] || "#555" }))); anima(1.2); return .5;
       case "reparo": q.p.forEach((p, i) => this.aros.push({ p, t: t + i * .05 * P })); anima(q.p.length * .05 + 1.6); return Math.min(1.6, .4 + q.p.length * .05);
@@ -124,12 +132,12 @@ export class Maqueta {
     const { n, d } = await puntos(png), P = [], k = this.lado / n, antes = this.verde || new Uint8Array(0), va = new Uint8Array(n * n); let s = 7; const az = () => (s = (s * 16807) % 2147483647) / 2147483647, tope = 90000; let hay = 0; for (let i = 0; i < n * n; i++) if (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) hay++;
     const cabe = Math.min(1, tope / Math.max(hay, 1)), viejo = antes.length === n * n && this.nArb > 0;
     for (let i = 0; i < n * n; i++) { const a = d[i * 4], b = d[i * 4 + 1], c = d[i * 4 + 2], q = az(), u = az(), v = az(); if (a + b + c && q < cabe) { va[i] = 1; const m = q / cabe * (a + b + c); P.push(((i % n) + u) * k, ((i / n | 0) + v) * k, m < a ? 0 : m < a + b ? 1 : 2, viejo && antes[i] ? -9 : t + (corto.matches ? 0 : 1.7) * v); } }
-    this.verde = va; const g = this.g; this.nArb = P.length / 4; g.bindBuffer(g.ARRAY_BUFFER, this.bArb); g.bufferData(g.ARRAY_BUFFER, new Float32Array(P), g.DYNAMIC_DRAW); this.vivoHasta = this.ya + 2.4;
+    this.verde = va; const g = this.g; this.nArb = P.length / 4; this.instancias = new Float32Array(P); g.bindBuffer(g.ARRAY_BUFFER, this.bArb); g.bufferData(g.ARRAY_BUFFER, this.instancias, g.DYNAMIC_DRAW); this.vivoHasta = this.ya + 2.4;
   }
   cargaCasas() { const g = this.g, A = new Float32Array(this.casas.length * 8); this.casas.forEach((c, i) => A.set([c[0], c[1], c[2], c[6], c[3], c[4], c[5], c[7]], i * 8)); this.nCasas = this.casas.length; g.bindBuffer(g.ARRAY_BUFFER, this.bCasa); g.bufferData(g.ARRAY_BUFFER, A, g.DYNAMIC_DRAW); this.sucia = true; }
   /** El plano terminado, tendido sobre el relieve. */
-  tiende(img, ya) { this.textura(this.pl, img, true); this.hayPlano = 1; this.planoDesde = ya || corto.matches ? -9 : this.ya; this.vivoHasta = this.ya + 2.2; this.sucia = true; }
-  rotula(L) { if (!this.r) return; this.r.replaceChildren(...L.map(q => { const s = document.createElement("span"); s.textContent = q.t; s.style.setProperty("--b", q.c); return s; })); this.lab = L; }
+  tiende(img, ya) { this.imagenPlano = img; this.textura(this.pl, img, true); this.hayPlano = 1; this.planoDesde = ya || corto.matches ? -9 : this.ya; this.vivoHasta = this.ya + 2.2; this.sucia = true; }
+  rotula(L) { if (!this.r) return; this.r.replaceChildren(...L.map(q => { const s = document.createElement("span"); s.textContent = window.MapgenLocale.tr(q.t); s.style.setProperty("--b", q.c); return s; })); this.lab = L; }
 
   /* ── la hoja que se tiende sobre el terreno: agua, caminos, campos y recintos ── */
   pintaTela() {

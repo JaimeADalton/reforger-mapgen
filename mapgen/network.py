@@ -637,7 +637,13 @@ def _red(W):
 
 def gemelo(W):
     """El mismo mapa sin una sola base. De él salen el trazo de la red principal, las granjas y los caminos de labor, y el mapa de verdad los repite. Sin él, cada camino depende de los que se abrieron antes, y un puesto en una esquina acababa barajando el campo entero."""
-    V = copy.deepcopy(W); V.cfg = replace(W.cfg, militar=0.); vivo.mira(V, True); return V, *firme(V)
+    V = copy.deepcopy(W)
+    V.cfg = replace(W.cfg, militar=0.)
+    # El ensayo conserva los destinos explícitos del encargo, sin añadir guarnición aleatoria.
+    # Quitarlos aquí alteraría el trazado civil de las recetas que piden observatorios.
+    V.ensayo_red = True
+    vivo.mira(V, True)
+    return V, *firme(V)
 
 
 def firme(W, veto=(), molde=None):
@@ -791,6 +797,80 @@ def firmes(W, net, vueltas=3):
         W.H = H0.copy(); rodadura(W, net)
         if not mejor: break
     W.log["tramos_de_más"] = n; W.log["ramales_corridos"] = m
+
+
+def arcenes_de_monte(W):
+    """Recupera el paso en pistas encajadas entre dos taludes, sin desplazar su eje.
+
+    Un tramo corto o con suelo llano a un lado no necesita más explanación.
+    El corredor se mide en metros, una vez terminados los movimientos de tierra.
+    """
+    for L in W.roads:
+        if L.kind != "pista forestal" or len(L.p) < 3 or getattr(L, "interior", False):
+            continue
+        t = tangents(L.p)
+        normal = np.c_[-t[:, 1], t[:, 0]]
+        lados = [np.clip(L.p + normal * d, 0, W.cfg.size - CELL) for d in (-6., 6.)]
+        a, b = [bil(W.H, p) - L.h for p in lados]
+        cerrado = (a * b < 0) & (np.minimum(abs(a), abs(b)) > 1.1) & (abs(a - b) > 4.5)
+        # Reservar el ensanche a los cuellos que superen 1 en 2 entre márgenes.
+        if not np.any(cerrado & (abs(a - b) > 6.)):
+            continue
+        s = np.r_[0., np.linalg.norm(np.diff(L.p, axis=0), axis=1).cumsum()]
+        libre = ((bil(W.keep_d, L.p) > 22.) & (bil(W.agua_d, L.p) > 22.) &
+                 (bil(W.rail_d, L.p) > 22.) & (bil(W.mil_d, L.p) > 22.) &
+                 (L.p.min(1) > 18.) & (L.p.max(1) < W.cfg.size - 18.))
+        if len(getattr(L, "bridge", ())) == len(s):
+            libre &= ~np.asarray(L.bridge, bool)
+        otros = [q.p for q in W.roads if q is not L and len(q.p)]
+        if otros:
+            libre &= cKDTree(np.vstack(otros)).query(L.p)[0] > 20.
+        libre[[0, -1]] = False
+        margen = cKDTree(s[~libre, None]).query(s[:, None])[0]
+        tramos, total = nd.label(cerrado & libre)
+        peso = np.zeros_like(s)
+        for k in range(1, total + 1):
+            i = np.flatnonzero(tramos == k)
+            if s[i[-1]] - s[i[0]] < 30 or abs(a[i] - b[i]).max() <= 6.:
+                continue
+            fuera = np.maximum(s[i[0]] - s, s - s[i[-1]])
+            peso = np.maximum(peso, smooth01((48. - fuera) / 24.))
+        peso *= smooth01((margen - 8.) / 14.)
+        if peso.any():
+            _abre_arcen(W, L, s, peso)
+
+
+def _abre_arcen(W, L, s, peso):
+    """Solo ensancha el apoyo de los márgenes. Mantiene el firme y difumina la unión con la ladera."""
+    puntos = L.p[peso > 0]
+    lo = np.maximum(np.floor((puntos.min(0) - 26.) / CELL).astype(int), 0)
+    hi = np.minimum(np.ceil((puntos.max(0) + 26.) / CELL).astype(int) + 1, W.n)
+    w = np.s_[lo[1]:hi[1], lo[0]:hi[0]]
+    # Una pista puede cruzar el mapa en diagonal. Consultar solo las celdas
+    # próximas a una vía evita crear varias matrices del tamaño del mundo.
+    z, x = np.nonzero((W.road_d[w] > 2.5) & (W.road_d[w] < 16.5))
+    if not len(z):
+        return
+    pasos = np.linspace(0., s[-1], int(np.ceil(s[-1] * 4)) + 1)
+    eje = np.column_stack([np.interp(pasos, s, v) for v in L.p.T])
+    d, j = cKDTree(eje).query((np.column_stack((x, z)) + lo) * CELL)
+    cerca = d < 16.
+    if not cerca.any():
+        return
+    z, x, d, j = z[cerca], x[cerca], d[cerca], j[cerca]
+    celdas = z + lo[1], x + lo[0]
+    altura = np.interp(pasos, s, L.h)[j]
+    f = np.interp(pasos, s, peso)[j] * smooth01((d - 2.5) / .9) * smooth01((16. - d) / 10.)
+    f *= smooth01((W.road_d[celdas] - 2.5) / .9)
+    f *= smooth01((W.keep_d[celdas] - 6.) / 6.) * smooth01((W.agua_d[celdas] - 6.) / 6.)
+    f *= (W.fields[celdas] == 0) & (W.rail_d[celdas] > 6.) & (W.mil_d[celdas] > 6.)
+    separacion = np.maximum(d - 5.25, 0)
+    tolerancia = .08 + .45 * (separacion - 1.6 * (1. - np.exp(-separacion / 1.6)))
+    diferencia = altura - W.H[celdas]
+    cambio = diferencia - np.clip(diferencia, -tolerancia, tolerancia)
+    resultado = W.H[w].copy()
+    resultado[z, x] += f * np.clip(cambio, -2.4, 2.4)
+    pega(W, w, resultado, "arcén de monte")
 
 
 def rodadura(W, net):

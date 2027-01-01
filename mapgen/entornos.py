@@ -73,12 +73,43 @@ MARGEN = {"relief": (22, 640), "forest": (.02, .82), "crops": (0., .5), "river":
 
 
 def aplica(cfg):
-    """Prepara el generador y completa cfg. Devuelve la ficha del entorno para el registro del mapa."""
-    restaura(); clave = cfg.entorno
+    """Recalcula desde la petición original, conservando cambios explícitos entre llamadas."""
+    from dataclasses import fields
+    actual = {f.name: getattr(cfg, f.name) for f in fields(cfg)}
+    previa = getattr(cfg, "_resuelta", {})
+    peticion = {k: (cfg._peticion[k] if k in previa and v == previa[k] else v) for k,v in actual.items()}
+    cfg._peticion = copy.deepcopy(peticion)
+    vars(cfg).update(copy.deepcopy(peticion))
+    try:
+        ficha = _aplica(cfg)
+        cfg._resuelta = {k: copy.deepcopy(getattr(cfg, k)) for k in actual}
+        return ficha
+    except BaseException:
+        vars(cfg).update(copy.deepcopy(peticion))
+        cfg._resuelta = {}
+        restaura()
+        raise
+
+
+def elige_variante(cfg):
+    """También permite comprobar una petición antes de lanzar el proceso de generación."""
+    clave = cfg.entorno
     if clave not in ENTORNOS: raise ValueError(f"entorno desconocido: {clave}. Hay {', '.join(ENTORNOS)}")
-    E = ENTORNOS[clave]; V = E["variantes"]; nombres = [v["nombre"] for v in V]
-    if cfg.variante and cfg.variante not in nombres: raise ValueError(f"variante desconocida: {cfg.variante}. En «{clave}» hay {', '.join(nombres)}")
-    v = V[nombres.index(cfg.variante)] if cfg.variante else V[int(rng(cfg, "variante").choice(len(V), p=[q.get("peso", 1.) / sum(w.get("peso", 1.) for w in V) for q in V]))]
+    V = ENTORNOS[clave]["variantes"]
+    nombres = [v["nombre"] for v in V]
+    if cfg.variante:
+        if cfg.variante not in nombres: raise ValueError(f"variante desconocida: {cfg.variante}. En «{clave}» hay {', '.join(nombres)}")
+        return V[nombres.index(cfg.variante)]
+    pesos = [w.get("peso", 1.) for w in V]
+    return V[int(rng(cfg, "variante").choice(len(V), p=[p / sum(pesos) for p in pesos]))]
+
+
+def _aplica(cfg):
+    """Prepara el generador y completa cfg. Devuelve la ficha del entorno para el registro del mapa."""
+    restaura()
+    clave = cfg.entorno
+    v = elige_variante(cfg)
+    E = ENTORNOS[clave]
     cfg.variante = v["nombre"]; r = rng(cfg, "entorno"); rf = rng(cfg, "forma")          # con la variante ya fijada: pedirla por su nombre da el mismo mapa
     core.SOLO_BASE[0] = bool(cfg.solo_base); core.MAPA[0] = cfg
     if not cfg.solo_base: core.ACTIVOS.update(PAQUETE[k] for k in (*E.get("paquetes", ()), *v.get("paquetes", ())))

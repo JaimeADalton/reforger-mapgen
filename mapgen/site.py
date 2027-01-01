@@ -206,6 +206,13 @@ class Site:
                 if "/" in fl: L_ = W.items[layer]; L_[-1] = L_[-1][:6] + (float(fl["/"]),) + L_[-1][7:]          # apoyado en la pared
                 done.append(i); e = W.items[layer][-1]; last = (n, x, z, yaw, e[6], e[7], sc_, e[5])
         if tot and len(done) < need * tot: self._undo(done, n0); return 0
+        # Guardar sólo escenas aceptadas. El repaso de estilo cambia los modelos y
+        # el asiento cambia las cotas, pero se conserva la posición de cada pieza.
+        if done and layer in ("Calle", "Parque", "Muelle", "Detalle"):
+            piezas = W.items[layer][n0.get(layer, 0):]
+            if any(q[0].startswith(("Bench", "BinStreet", "TrashBin", "FlowerpotStreet", "GarbageContainer")) for q in piezas):
+                W.__dict__.setdefault("escenas_urbanas", []).append(
+                    (layer, name, float(beta), tuple(q[1:3] for q in piezas)))
         return len(done)
 
     def _undo(self, done, n0):

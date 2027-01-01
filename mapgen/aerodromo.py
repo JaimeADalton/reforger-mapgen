@@ -530,6 +530,7 @@ def nivela(W, F, a, g, x, y, talud=.52, R_=70.):
 
 def decide(W, r):
     """Qué aeródromo pide este mapa: el que se haya pedido o el que dé su entorno y su tamaño. En las referencias, 16 de 18 mapas tienen pista."""
+    if W.cfg.militar <= 0 and not getattr(W, "ensayo_red", False): return []
     q = str(getattr(W.cfg, "aeropuerto", "auto") or "auto"); km2 = float((W.H > 1).mean()) * (W.cfg.size / 1000) ** 2
     if q in ("no", "0"): return []
     if q != "auto": q = {"si": "aeródromo", "sí": "aeródromo", "base aérea": "base", "aerodromo": "aeródromo"}.get(q, q); i = CLASES.index(q) if q in CLASES else 1; return [CLASES[i], *CLASES[:i][::-1]]

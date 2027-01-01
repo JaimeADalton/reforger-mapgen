@@ -31,8 +31,11 @@ ENCIMA = {"Calle"}                                             # tapas y parches
 def table(W):
     """Todas las piezas con huella: rectángulo, clase, intervalo de alturas y etiqueta."""
     R, K, Y, N, T, L = [], [], [], [], [], []
+    catalogo = {}
     def add(n, x, z, y, s, dy, tag, lay, ro=0., pi=0.):
-        k = kind(n); b = box(n); R.append(ladera.pie(n, x, z, y, s, pi, ro) if tag == "ladera" else foot(n, x, z, y, s * float(np.cos(np.radians(ro))) if k == CERCA else s)); K.append(k); Y.append((dy + max(b[1], -.2 if k != LOSA else b[1]) * s, dy + b[4] * s)); N.append(n); T.append(tag); L.append(lay)
+        if n not in catalogo: catalogo[n] = kind(n), box(n)
+        k, b = catalogo[n]
+        R.append(ladera.pie(n, x, z, y, s, pi, ro) if tag == "ladera" else foot(n, x, z, y, s * float(np.cos(np.radians(ro))) if k == CERCA else s)); K.append(k); Y.append((dy + max(b[1], -.2 if k != LOSA else b[1]) * s, dy + b[4] * s)); N.append(n); T.append(tag); L.append(lay)
     for b in W.buildings: add(b["pf"], b["x"], b["z"], b["yaw"], 1., baja(W, b) if "cota" in b else 0., "", "Edificios")
     for n, x, z, y, h in W.bridges: add(n, x, z, y, 1., 0., "puente", "Puentes")
     for lay, Q in W.items.items():
@@ -174,20 +177,63 @@ def pintura(W, tope=120.):
     return out
 
 
-def audit(W, tol=.02, veg=True):
+def _candidatos(R, K, T, rad, veg, cache):
+    """Solo se reutilizan consultas espaciales. Las reglas se vuelven a comprobar en cada pasada."""
+    hard = np.flatnonzero((K != SUELO) & (T != "sobre"))
+    big = hard[rad[hard] > 6]
+    small = hard[rad[hard] <= 6]
+    centros = R[small, :2]
+    previo = cache.get("cercanos")
+    if previo is not None and np.array_equal(previo[0], centros) and np.array_equal(previo[1], rad[small]):
+        q = previo[2]
+    else:
+        q = cKDTree(centros).query_pairs(12., output_type="ndarray")
+        i, j = q.T
+        q = q[np.linalg.norm(centros[i] - centros[j], axis=1) < rad[small[i]] + rad[small[j]]]
+        cache["cercanos"] = centros, rad[small], q
+    pares = [small[q]]
+    tb = cKDTree(R[hard, :2])
+    if len(big):
+        maximo = rad.max()
+        for i in big:
+            j = hard[np.asarray(tb.query_ball_point(R[i, :2], rad[i] + maximo), int)]
+            j = j[(np.linalg.norm(R[j, :2] - R[i, :2], axis=1) < rad[i] + rad[j]) & (j != i)]
+            j = j[(rad[j] <= 6) | (j > i)]
+            pares.append(np.column_stack((np.full(len(j), i), j)))
+    soft = np.flatnonzero((K == SUELO) & (T != "sobre"))
+    if veg and len(soft):
+        # Si las plantas no se mueven, solo cambian las consultas de las piezas movidas o nuevas.
+        plantas = R[soft, :2]
+        w = np.flatnonzero(np.isin(K, [EDIFICIO, CERCA, OBJETO]) & (T != "sobre"))
+        anterior = cache.get("plantas")
+        if anterior is not None and np.array_equal(anterior[0], plantas):
+            _, arbol, vecinos = anterior
+        else:
+            arbol, vecinos = cKDTree(plantas), {}
+        claves = list(zip(R[w, 0], R[w, 1], rad[w]))
+        faltan = np.array([i for i, clave in enumerate(claves) if clave not in vecinos], dtype=int)
+        if len(faltan):
+            buscar = w[faltan]
+            nuevos = arbol.query_ball_point(R[buscar, :2], rad[buscar] + 1., return_sorted=True)
+            vecinos.update((claves[i], v) for i, v in zip(faltan, nuevos))
+        cache["plantas"] = plantas, arbol, {clave: vecinos[clave] for clave in claves}
+        listas = [vecinos[clave] for clave in claves]
+        cuenta = np.fromiter(map(len, listas), dtype=int)
+        if cuenta.sum():
+            indices = np.fromiter((i for lista in listas for i in lista), dtype=int)
+            pares.append(np.column_stack((np.repeat(w, cuenta), soft[indices])))
+    return hard, tb, np.vstack(pares)
+
+
+def audit(W, tol=.02, veg=True, *, cache=None):
     R, K, Y, N, T, L = table(W); rad = np.hypot(R[:, 4], R[:, 5]); out = {}; ex = {}; F = []; fila = {}
     def note(k, i, j=None, v=0.):
         out[k] = out.get(k, 0) + 1; ex.setdefault(k, []); F.append((k, int(i), None if j is None else int(j)))
         if len(ex[k]) < 6: ex[k].append((N[i], N[j] if j is not None else "", round(float(R[i, 0]), 1), round(float(R[i, 1]), 1), round(v, 3)))
-    hard = np.nonzero(~np.isin(K, [SUELO]) & (T != "sobre"))[0]; big = hard[rad[hard] > 6]; small = hard[rad[hard] <= 6]; P = set()
-    t = cKDTree(R[small, :2]); q = t.query_pairs(12., output_type="ndarray") if len(small) else np.zeros((0, 2), int); q = q[(np.linalg.norm(R[small[q[:, 0]], :2] - R[small[q[:, 1]], :2], axis=1) < rad[small[q[:, 0]]] + rad[small[q[:, 1]]])]; pr = [np.c_[small[q[:, 0]], small[q[:, 1]]]]; tb = cKDTree(R[hard, :2])
-    for i in big: j = hard[np.array(tb.query_ball_point(R[i, :2], rad[i] + rad.max()), int)]; j = j[(np.linalg.norm(R[j, :2] - R[i, :2], axis=1) < rad[i] + rad[j]) & (j != i)]; j = j[(rad[j] <= 6) | (j > i)]; pr.append(np.c_[np.full(len(j), i), j])
-    soft = np.nonzero((K == SUELO) & (T != "sobre"))[0]          # lo plantado dentro de un bancal o de un tiesto está donde debe
-    if veg and len(soft):                                      # hierba y restos se contrastan con muros, edificios y objetos; no entre sí
-        w = np.nonzero(np.isin(K, [EDIFICIO, CERCA, OBJETO]) & (T != "sobre"))[0]; near_ = cKDTree(R[soft, :2]).query_ball_point(R[w, :2], rad[w] + 1.); pr += [np.c_[np.full(len(j), i), soft[np.array(j, int)]] for i, j in zip(w, near_) if len(j)]
+    hard, tb, parejas = _candidatos(R, K, T, rad, veg, {} if cache is None else cache)
     n = 0
     obra = L == "Militar"; obra[:len(W.buildings)] |= np.array([bool(b.get("tropa")) for b in W.buildings], bool)
-    for i, j in np.vstack(pr):
+    for i, j in parejas:
         ki, kj = sorted((K[i], K[j])); n += 1
         if obra[i] and obra[j]: continue                       # la obra militar, con sus naves, se comprueba en el plano (obra.choca) y con militar.revisa
         if {L[i], L[j]} == {"Militar", "Ferrocarril"} and (ki, kj) == (CERCA, LOSA) and common(R[i], R[j])[1] < 2.: continue          # la cerca deja libre la vía, pero pisa la falda de balasto, que mide nueve metros y medio
@@ -354,6 +400,8 @@ def audit(W, tol=.02, veg=True):
     for i in np.nonzero((h < -.6) & np.isin(K, [EDIFICIO, CERCA, OBJETO, POSTE]) & (T != "puente") & ~seco & ~np.isin(L, ["Muelle", "Orilla"]))[0]: note("bajo el agua", i, v=float(h[i]))
     for i in np.nonzero((rv < 4.) & np.isin(K, [EDIFICIO, CERCA, OBJETO, POSTE]) & (T != "puente") & ~np.isin(L, ["Muelle", "Orilla"]))[0]: note("en el cauce", i, v=float(rv[i]))
     for i in np.nonzero((R[:, :2] < 0).any(1) | (R[:, :2] > W.cfg.size).any(1))[0]: note("fuera del mapa", i)
+    if not out and cache is not None and cache.get("guardar_urbanismo"):
+        cache["tabla_urbana"] = R, K, Y, N, T, L
     return {"piezas": len(R), "parejas": n, "por_clase": {NOMBRE[k]: int(v) for k, v in Counter(K.tolist()).items()}, "fallos": sum(out.values()), "detalle": dict(sorted(out.items(), key=lambda t: -t[1])), "ejemplos": ex, "faltas": F, "clase": K, "área": R[:, 4] * R[:, 5]}
 
 

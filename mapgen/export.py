@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 from scipy import ndimage as nd
 
-from . import dds, encuentros, militar, rocas, suelos, tapiz
+from . import dds, encuentros, militar, rocas, suelos, tactico, tapiz
 from .core import CELL, NATURALES, bil, catalog, near, pf, resample, rng, tangents
 from .site import REAL
 from .solid import baja
@@ -62,13 +62,53 @@ def berr(h):
     d = max(np.abs(np.diff(h, axis=0)).max(), np.abs(np.diff(h, axis=1)).max()); f = [max(np.abs(np.diff(h[::s, ::s], 2, axis=a)).max() / 2 for a in (0, 1)) for s in (1, 2, 4, 8, 16)] + [h.std()]; e = np.exp(_LOD @ np.r_[1, np.log(np.array(f) + .5)]); return struct.pack("<9f", h.min(), h.max(), d, *e, h.mean() / 32)
 
 
-def terrain(W, d, name, say):
+def vegetacion(W, A, w, put, ids):
+    """Emite variantes solo para los bloques que dejarían al motor sin margen."""
+    names = list(W.surf)
+    mascara = sum(W.surf_keep[n].astype(np.int64) << i for i, n in enumerate(names))
+    ajustes, antes, despues = tapiz.limita_matas(mascara, names)
+    alternos, cambios = {}, []
+    for i, nombre in enumerate(names):
+        bloques = np.argwhere(tapiz.bits(ajustes, i))
+        if not len(bloques):
+            continue
+        ruta = f"{w}/Suelos/{nombre}_SinMatas.emat"
+        if nombre in suelos.PROPIOS:
+            material = suelos.emat(nombre)
+        else:
+            base = suelos.oficiales()["suelos"][nombre]
+            material = "TerrainMaterial {\n" + "".join(f" {k} {v}\n" for k,v in base.items() if k != "clase") + "}\n"
+        put(A / ruta, re.sub(r"(?m)^[ \t]*ClutterConfig .*\n", "", material))
+        put(A / (ruta + ".meta"), meta(ids.of(ruta), ruta, "EMATResourceClass"))
+        alternos[i] = f"{{{ids.of(ruta)}}}{ruta}"
+        cambios.append({"material": nombre, "bloques_xz": bloques[:, ::-1].tolist()})
+    W.log["vegetacion"] = {"maximo_previo": int(antes.max()), "maximo": int(despues.max()),
+                           "bloques_al_limite": int((antes >= 32).sum()), "ajustes": cambios}
+    return ajustes, alternos
+
+
+def codifica_alturas(H):
+    """Cotas de la malla de terreno tal como se escriben en el bloque HGHT."""
+    return np.rint((H.astype(np.float64) - H0) / HS).clip(0, 65535).astype(np.uint16)
+
+
+def terrain(W, d, name, say, variantes=None):
     """Escribe .terr y, por tesela de 256 m, alturas, materiales, capas, normales y superTextura."""
+    bajo = {}
+    if W.cfg.limpiar_tableros:
+        from . import tableros
+        bajo = tableros.hierba(W)
     n = W.n - 1; T = n // 128; mats = ["{E755137CEA663544}system/terrain/default.emat"] + [W.mats[k] if k in W.mats else catalog()["superficies"][k] for k in W.surf]; names = list(W.surf); D = d / ".Data"; E = d / ".EditorData"; D.mkdir(parents=True, exist_ok=True); E.mkdir(exist_ok=True)
+    alternos = {}
+    if variantes:
+        ajustes, materiales = variantes
+        for k, ruta in materiales.items():
+            alternos[k] = len(mats)
+            mats.append(ruta)
     tope = min(max(int(W.cfg.suelos), 1), 7); fino = tope > 5; G = 31 if fino else 255; m = struct.pack("<H", 5 if fino else 8) + b"".join(struct.pack("<I", len(q.encode()) + 1) + q.encode() + b"\0" for q in mats)
     (d / f"{name}.terr").write_bytes(form(b"TERR", [(b"VERS", struct.pack("<I", 9)), (b"HEAD", struct.pack("<4I3fI", n + 1, n + 1, 33, 4, CELL, HS, H0, 9)), (b"TEXS", struct.pack("<3H", 256, 256, 256)), (b"MATS", m), (b"GRAS", struct.pack("<fH", 2.56, 25))]))
     (E / f"{name}.bterr").write_bytes(b"FORM" + struct.pack(">I", 52) + b"EDTR" + b"VERS" + struct.pack(">I", 4) + struct.pack("<I", 8) + b"HEAD" + struct.pack(">I", 28) + struct.pack("<4If2I", n + 1, n + 1, 0, 0, CELL, 0, 0))
-    raw = np.rint((W.H.astype(np.float64) - H0) / HS).clip(0, 65535).astype(np.uint16); Hq = raw * HS + H0; gz, gx = np.gradient(Hq, CELL); ny = 1 / np.sqrt(1 + gx ** 2 + gz ** 2); NX, NZ = -gx * ny, -gz * ny; A = np.stack([W.surf[k] for k in names]).astype(np.float32); C = np.array([suelos.color(k) or COLOR.get(k.replace("_aut", ""), (66, 68, 48)) for k in names], np.float32); V = np.array([VELLO.get(k.replace("_aut", ""), 0.) for k in names]); PS = np.array([suelos.manda(k) for k in names], np.float32); mott = cv2.resize(nd.gaussian_filter(rng(W.cfg, "tinte").normal(size=(1025, 1025)), 3.), (W.n, W.n)); mott = 1 + .09 * mott / mott.std()
+    raw = codifica_alturas(W.H); Hq = raw * HS + H0; gz, gx = np.gradient(Hq, CELL); ny = 1 / np.sqrt(1 + gx ** 2 + gz ** 2); NX, NZ = -gx * ny, -gz * ny; A = [W.surf[k] for k in names]; C = np.array([suelos.color(k) or COLOR.get(k.replace("_aut", ""), (66, 68, 48)) for k in names], np.float32); V = np.array([VELLO.get(k.replace("_aut", ""), 0.) for k in names]); PS = np.array([suelos.manda(k) for k in names], np.float32); mott = cv2.resize(nd.gaussian_filter(rng(W.cfg, "tinte").normal(size=(1025, 1025)), 3.), (W.n, W.n)); mott = 1 + .09 * mott / mott.std()
     en = lambda u: (lambda X, Z: lambda a: cv2.remap(np.ascontiguousarray(a, np.float32), X, Z, cv2.INTER_LINEAR))(*np.meshgrid(np.float32(u), np.float32(u))); up, seg, tes = en(tapiz.PUNTOS), en(tapiz.SEGUIDO), en(tapiz.A_SEGUIDO); bad = 0; labra = tapiz.detalle(names, W.cfg); paz = np.clip((W.road_d - W.road_w - .4) / 1.4, 0, 1)          # bajo la calzada el firme sigue entero: lo irregular es la orilla
     for tz in range(T):
         for tx in range(T):
@@ -84,8 +124,14 @@ def terrain(W, d, name, say):
                 g_ = 0
                 for c, k in enumerate(use):                    # rejilla de hierba procedural: un bit por material del bloque en cada celda de 2,56 m
                     if (names[k].startswith(PROCEDURAL) if names[k] not in suelos.PROPIOS else suelos.hierba(names[k])): t = nd.maximum_filter(v[c] * (255 // G), 3); t = np.maximum.reduceat(np.maximum.reduceat(t, _G25, 0), _G25, 1); g_ = g_ | ((t > 13).astype(np.uint8) << c)
+                if gb in bajo and np.any(g_):
+                    g_[bajo[gb]] = 0
                 if np.any(g_): GR += struct.pack("<2HB", gb[1], gb[0], int(np.bitwise_or.reduce(g_.ravel()))) + g_.astype(np.uint8).tobytes()
-                ids = (use + 1).astype("<u2"); L += struct.pack("<IH", gb[1] + gb[0] * T * 4, len(use)) + ids.tobytes(); dom = v.argmax(0); vp = np.stack([nd.maximum_filter(x_, 3) if PS[k_] > 1 else x_ for x_, k_ in zip(v, use)]) * PS[use][:, None, None]; col[w] = np.einsum("czx,ck->zxk", vp / np.maximum(vp.sum(0), 1e-6), C[use]); fz[w] = np.einsum("czx,c->zx", v / G, V[use]); hd = struct.pack("<3H", gb[1], gb[0], len(use)) + ids.tobytes()
+                ids = (use + 1).astype("<u2")
+                if alternos and ajustes[gb]:
+                    for j, k in enumerate(use):
+                        if (ajustes[gb] >> k) & 1: ids[j] = alternos[k]
+                L += struct.pack("<IH", gb[1] + gb[0] * T * 4, len(use)) + ids.tobytes(); dom = v.argmax(0); vp = np.stack([nd.maximum_filter(x_, 3) if PS[k_] > 1 else x_ for x_, k_ in zip(v, use)]) * PS[use][:, None, None]; col[w] = np.einsum("czx,ck->zxk", vp / np.maximum(vp.sum(0), 1e-6), C[use]); fz[w] = np.einsum("czx,c->zx", v / G, V[use]); hd = struct.pack("<3H", gb[1], gb[0], len(use)) + ids.tobytes()
                 if len(use) > 1: nb = max(1, int(np.ceil(np.log2(len(use))))); bits = ((dom.ravel()[:, None] >> np.arange(nb)) & 1).astype(np.uint8).ravel(); hd += struct.pack("<3HI", 0, 0x4000, 1, 4096) + np.packbits(bits, bitorder="little").tobytes()
                 TM += b"BMAT" + struct.pack(">I", len(hd)) + hd
             B = b"".join(berr(h[(b // 4) * 32:(b // 4) * 32 + 33, (b % 4) * 32:(b % 4) * 32 + 33].astype(np.float64)) for b in range(16)); (D / f"{name}_{i}.ttile").write_bytes(form(b"TERR", [(b"VERS", struct.pack("<I", 9)), (b"HGHT", h.astype("<u2").tobytes()), (b"BERR", B), *([(b"GCTD", struct.pack("<H", 626) + GR)] if GR else []), (b"LRS2", L), (b"TMAT", TM)]))
@@ -383,7 +429,7 @@ SCR_MPDestructionManager : "{9BB369F2803C6F71}Prefabs/MP/MPDestructionManager.et
 """
 
 
-def bsp(size, P, top=900, m=100, block=100., many=650):
+def bsp(size, P, top=900, m=100, block=100., many=370):
     """Árbol espacial del mundo: planos (eje, cota, lado mayor, lado menor) en preorden. Sin él, el motor amontona todas las
     entidades en cuatro hojas. Fuera del mapa se parte a grandes trazos; dentro, por la mediana de piezas hasta manzanas de unos 100 m."""
     T = []
@@ -394,7 +440,7 @@ def bsp(size, P, top=900, m=100, block=100., many=650):
         a = 0 if hi[0] - lo[0] >= hi[1] - lo[1] else 1; c = int((lo[a] + hi[a]) / 2); l, h = list(lo), list(hi); l[a] = c; h[a] = c; return lambda: add(2 * a, c, far(l, hi, d - 1), far(lo, h, d - 1))
     def near_(lo, hi, I):
         w = hi - lo; a = int(np.argmax(w))
-        if (w[a] < block * 1.35 and len(I) < many) or w[a] < block * .55: return lambda: -1
+        if (w[a] < block * 1.35 and len(I) < many) or w[a] < block * .55 and (len(I) < many or w[a] < 20.): return lambda: -1
         c = np.median(P[I, a]) if len(I) else lo[a] + w[a] / 2; c = int(np.clip(c, lo[a] + .36 * w[a], hi[a] - .36 * w[a])); up = P[I, a] >= c; l, h = lo.copy(), hi.copy(); l[a] = c; h[a] = c; return lambda: add(2 * a, c, near_(l, hi, I[up]), near_(lo, h, I[~up]))
     G = 34000; a, b = -m, size + m; body = near_(np.array([a, a], float), np.array([b, b], float), np.arange(len(P)))
     inner = lambda: add(2, b, far((-G, b), (G, G), 5), lambda: add(0, b, far((b, -G), (G, b), 5), lambda: add(2, a, lambda: add(0, a, body, far((-G, a), (a, b), 5)), far((-G, -G), (b, a), 5))))
@@ -402,8 +448,21 @@ def bsp(size, P, top=900, m=100, block=100., many=650):
 
 
 def export(W, out, name=None, say=print):
-    """Crea <out>/<nombre> con el addon completo y devuelve su carpeta."""
-    name = re.sub(r"\W+", "_", name or W.cfg.name).strip("_"); ids = Ids(f"{name}{W.cfg.seed}"); A = Path(out) / name; w = f"Worlds/{name}"; B = A / w; Lz = B / f"{name}_Layers"; Lz.mkdir(parents=True, exist_ok=True); T = "Terreno"; t = rng(W.cfg, "exportar")
+    """También las llamadas directas al exportador publican un proyecto nuevo."""
+    from .entrega import proyecto
+    with proyecto(out, W.cfg.name if name is None else name) as (carpeta, destino):
+        escribe(W, carpeta, say)
+    return destino
+
+
+def escribe(W, A, say=print):
+    from .entrega import comprueba
+    name = A.name
+    A.mkdir()
+    # Conserva las identidades históricas de nombres automáticos. Desambigua los personalizados.
+    base = f"{name}{W.cfg.seed}" if name.endswith("_" + str(W.cfg.seed)) else f"{name}/{W.cfg.seed}"
+    ids = Ids(base)
+    w = f"Worlds/{name}"; B = A / w; Lz = B / f"{name}_Layers"; Lz.mkdir(parents=True); T = "Terreno"; t = rng(W.cfg, "exportar")
     put = lambda p, s: (p.parent.mkdir(parents=True, exist_ok=True), p.write_text(s, "utf8", newline="\n"))
     pk = sorted({pf(q[0])["paquete"] for Q in (*W.items.values(), [(b["pf"],) for b in W.buildings]) for q in Q if "paquete" in pf(q[0])}); deps = "".join(f'  "{catalog()["paquetes"][k]["guid"]}"\n' for k in pk); W.log["paquetes"] = pk          # solo se declara lo que de verdad se usa
     put(A / "addon.gproj", f'GameProject {{\n ID "{name}"\n GUID "{ids.of("proyecto")}"\n TITLE "{name}"\n Dependencies {{\n  "{BASE}"\n{deps} }}\n Configurations {{\n' + "".join(f"  GameProjectConfig {c} {{\n  }}\n" for c in ("PC", "XBOX_ONE", "XBOX_SERIES", "PS4", "PS5", "HEADLESS")) + " }\n}\n")
@@ -411,7 +470,7 @@ def export(W, out, name=None, say=print):
     for k in W.surf:                                           # materiales propios: texturas del juego base con otro tinte
         if k in suelos.PROPIOS: f_ = f"{w}/Suelos/{k}.emat"; W.mats[k] = f"{{{ids.of(f_)}}}{f_}"; put(A / f_, suelos.emat(k)); put(A / f"{f_}.meta", meta(ids.of(f_), f_, "EMATResourceClass"))
     W.rocas_ = rocas.escribe(W, {q[0] for Q in W.items.values() for q in Q if "ranite" in q[0]}, w, put, A, ids, meta)
-    n = terrain(W, B / T, T, say); g = ids.of(f"{w}/{T}.terr"); put(B / T / f"{T}.terr.meta", terr_meta(g, f"{w}/{T}/{T}.terr", n))
+    n = terrain(W, B / T, T, say, vegetacion(W, A, w, put, ids)); g = ids.of(f"{w}/{T}.terr"); put(B / T / f"{T}.terr.meta", terr_meta(g, f"{w}/{T}/{T}.terr", n))
     gw = ids.of(f"{w}.ent"); put(B / f"{name}.ent", ""); put(B / f"{name}.ent.meta", meta(gw, f"{w}/{name}.ent", "ENTResourceClass")); put(B / f"{name}_SMD.conf", "ShoreMapConfig {\n}\n"); sm = f"{w}/{name}_SMD.conf"; put(B / f"{name}_SMD.conf.meta", meta(ids.of(sm), sm, "CONFResourceClass"))
     L = {"Edificios": [(b["pf"], b["x"], b["z"], b["yaw"], 1., baja(W, b), 0., 0.) for b in W.buildings]}; tot = 0
     if W.bridges: L["Puentes"] = [(a, x, z, y, 1., h - float(bil(W.H, np.array([[x, z]]))[0]), 0., 0.) for a, x, z, y, h in W.bridges]
@@ -422,8 +481,10 @@ def export(W, out, name=None, say=print):
         for i in range(0, len(Q), 60000): put(Lz / f"{f}{'' if len(Q) <= 60000 else '_' + str(i // 60000 + 1)}.layer", layer(W, Q[i:i + 60000], t if veg else None))
     tree, leaves = bsp(W.cfg.size, np.array([(q[1], q[2]) for Q in L.values() for q in Q])); put(Lz / "default.layer", SISTEMAS % {**cielo(W), "oceano": (OCEANO if float(W.H.min()) < -.3 else "") + AGUA, "m": W.cfg.size + 100, "t": T, "bsp": tree})
     r, nr, miss = roads(W, ids); put(Lz / "Vias.layer", r); v, nv = rivers(W, ids); v and put(Lz / "Rios.layer", v); k, nk = lakes(W, ids); k and put(Lz / "Lagos.layer", k); c = cables(W, ids); c and put(Lz / "Hilos.layer", c)
+    tactico.escribe(W, A, w, Lz, put, ids, meta, say)
     gm = f"Worlds/GameMaster/GM_{name}"; gg = ids.of(gm); put(A / f"{gm}.ent", f'SubScene {{\n Parent "{{{gw}}}{w}/{name}.ent"\n}}\n'); put(A / f"{gm}.ent.meta", meta(gg, f"{gm}.ent", "ENTResourceClass")); put(A / f"{gm}_Layers/default.layer", 'PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {\n}\nSCR_AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {\n}\nSCR_GameModeEditor GameMode_Editor_Full : "{DA3986AF1B5032B7}Prefabs/MP/Modes/Editor/GameMode_Editor_Full.et" {\n}\n')
     mp = f"Missions/GM_{name}.conf"; put(A / mp, f'SCR_MissionHeader {{\n World "{{{gg}}}{gm}.ent"\n SystemsConfig "{{8DDC2A311929D52F}}Configs/Systems/GameMasterSystems.conf"\n m_sName "Game Master - {name}"\n m_sAuthor "reforger-mapgen"\n m_sDescription "Mapa original generado por procedimientos."\n m_sGameMode "#AR-Scenario_GameMode_GameMaster"\n m_iPlayerCount 64\n}}\n'); put(A / f"{mp}.meta", meta(ids.of(mp), mp, "CONFResourceClass"))
+    comprueba(A)
     say(f"entidades: {tot}; hojas del árbol {leaves}; tramos de vía {nr}; de río {nv}; láminas {nk}; prefabs de vía sin catalogar {sorted(miss)}"); return A
 
 

@@ -1,6 +1,6 @@
 """Plano general del mapa: relieve sombreado, suelos, agua, arbolado, edificios, vías y ferrocarril, con norte y escala."""
 import csv
-import json
+import hashlib
 import re
 from pathlib import Path
 
@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 from scipy import ndimage as nd
 
-from . import militar, suelos
+from . import cli, i18n, militar, suelos
 from .core import CELL
 from .solid import quad
 
@@ -25,18 +25,18 @@ def tinte(s):
     c = suelos.color(s) if s in suelos.PROPIOS else None; return c if c is not None else next(c for a, c in OFICIAL if re.search(a, s, re.I))
 
 
-def rotula(I, Q, k, n):
+def rotula(I, Q, k, n, idioma="es"):
     """Un rótulo por instalación militar, del color de su bando, sin que uno tape a otro."""
     f = cv2.FONT_HERSHEY_SIMPLEX; R = [(0, n - 90, 330, n), (n - 100, 0, n, 110)]
     for q in Q:
-        s = q["tipo"].upper(); (w, h), _ = cv2.getTextSize(s, f, .5, 1); x, y = q["x"] * k, n - q["z"] * k; sitio = [(x - w / 2 - 6 + a, y + b) for b in (-44, 24, -68, 48, -92) for a in (0, -50, 50)]
+        s = i18n.tr(q["tipo"], idioma).upper(); (w, h), _ = cv2.getTextSize(s, f, .5, 1); x, y = q["x"] * k, n - q["z"] * k; sitio = [(x - w / 2 - 6 + a, y + b) for b in (-44, 24, -68, 48, -92) for a in (0, -50, 50)]
         L = [(float(np.clip(a, 2, n - w - 14)), float(np.clip(b, 2, n - h - 12))) for a, b in sitio]; a, b = next((p for p in L if not any(p[0] < c[2] and p[0] + w + 12 > c[0] and p[1] < c[3] and p[1] + h + 10 > c[1] for c in R)), L[0]); R.append((a, b, a + w + 12, b + h + 10))
         cv2.rectangle(I, (int(a), int(b)), (int(a + w + 12), int(b + h + 10)), BANDO[q["bando"]], -1); cv2.rectangle(I, (int(a), int(b)), (int(a + w + 12), int(b + h + 10)), (250, 248, 240), 1); cv2.putText(I, s, (int(a + 6), int(b + h + 5)), f, .5, (255, 255, 255), 1, cv2.LINE_AA)
     B = list(dict.fromkeys(q["bando"] for q in Q)); x = 14
-    for b in B: (w, _), _ = cv2.getTextSize(b, f, .56, 2); cv2.rectangle(I, (x, n - 108), (x + w + 16, n - 80), BANDO[b], -1); cv2.putText(I, b, (x + 8, n - 88), f, .56, (255, 255, 255), 2, cv2.LINE_AA); x += w + 24
+    for b in B: (w, _), _ = cv2.getTextSize(i18n.tr(b, idioma), f, .56, 2); cv2.rectangle(I, (x, n - 108), (x + w + 16, n - 80), BANDO[b], -1); cv2.putText(I, i18n.tr(b, idioma), (x + 8, n - 88), f, .56, (255, 255, 255), 2, cv2.LINE_AA); x += w + 24
 
 
-def dibuja(W, n=2048):
+def _fondo(W, n):
     m = W.cfg.size; k = n / m; g = lambda A, o=cv2.INTER_LINEAR: cv2.warpAffine(np.asarray(A, np.float32), np.float32([[1 / (k * CELL), 0, 0], [0, 1 / (k * CELL), 0]]), (n, n), flags=o | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE); I = np.zeros((n, n, 3), np.float32); P = lambda p: np.rint(np.asarray(p, float) * k * 16).astype(np.int32); H = g(W.H)
     for s, A in W.surf.items():
         a = g(A)
@@ -56,27 +56,82 @@ def dibuja(W, n=2048):
     for b in W.buildings: cv2.fillPoly(I, [P(quad(b["f"], .4))], CASA.get(b["type"], (130, 80, 60)), cv2.LINE_AA, 4)
     for q in W.pois:
         if q["kind"] in militar.PROPIOS and "F" in q: cv2.polylines(I, [P(q["F"]["mundo"])], True, (250, 248, 240), 5, cv2.LINE_AA, 4); cv2.polylines(I, [P(q["F"]["mundo"])], True, BANDO[q["F"]["bando"]], 3, cv2.LINE_AA, 4)
-    I = np.ascontiguousarray(I[::-1]); f = cv2.FONT_HERSHEY_SIMPLEX; rotula(I, militar.inventario(W), k, n); u = 500 if m <= 4096 else 1000; x, y = 28, n - 34
+    return np.ascontiguousarray(I[::-1])
+
+
+def _leyenda(I, inventario, m, idioma):
+    n = len(I)
+    k = n / m
+    f = cv2.FONT_HERSHEY_SIMPLEX
+    rotula(I, inventario, k, n, idioma)
+    u = 500 if m <= 4096 else 1000
+    x, y = 28, n - 34
     cv2.rectangle(I, (14, n - 74), (int(44 + u * k), n - 14), (246, 243, 236), -1); cv2.line(I, (x, y), (int(x + u * k), y), (30, 30, 30), 3); [cv2.line(I, (int(x + v * k), y - 7), (int(x + v * k), y + 7), (30, 30, 30), 2) for v in (0, u / 2, u)]; cv2.putText(I, f"{u} m", (x, y - 14), f, .62, (30, 30, 30), 2, cv2.LINE_AA)
     c = (n - 46, 58); cv2.circle(I, c, 34, (246, 243, 236), -1, cv2.LINE_AA); cv2.fillPoly(I, [np.array([(c[0], c[1] - 27), (c[0] - 9, c[1] + 8), (c[0], c[1] + 1), (c[0] + 9, c[1] + 8)])], (30, 30, 30), cv2.LINE_AA); cv2.putText(I, "N", (c[0] - 8, c[1] + 27), f, .6, (30, 30, 30), 2, cv2.LINE_AA)
     return I
 
 
-def guarda(W, ruta, n=2048):
-    cv2.imencode(".jpg", dibuja(W, n)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tofile(str(ruta))
+def dibuja(W, n=2048, idioma="es"):
+    return _leyenda(_fondo(W, n), militar.inventario(W), W.cfg.size, idioma)
 
 
-def registro(salida):
+def guarda(W, ruta, n=2048, idioma="es"):
+    """Render the terrain once and keep the original benchmark labelling comparable."""
+    fondo = _fondo(W, n)
+    inventario = militar.inventario(W)
+
+    def jpeg(imagen, lengua):
+        plano = _leyenda(imagen, inventario, W.cfg.size, lengua)
+        return cv2.imencode(".jpg", plano[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 92])[1]
+
+    # Only the translated export needs an extra legend. No duplicate on disk.
+    referencia = None
+    if idioma == "en":
+        referencia = hashlib.sha256(jpeg(fondo.copy(), "es")).hexdigest()
+    jpeg(fondo, idioma).tofile(str(ruta))
+    return referencia
+
+
+def registro(salida, lamina=True, idioma="es"):
+    """Un escritor por directorio. La última actualización recorre todos los informes ya publicados."""
+    from .entrega import atomico, bloqueo, lee_informe
+    try:
+        with bloqueo(Path(salida) / ".mapgen-registro.lock", segundos=15):
+            fichas = []
+            for p in sorted(i18n.reports(salida)):
+                if p.parent.name.startswith("."): continue
+                try: fichas.append((p.parent, lee_informe(p)))
+                except (OSError, ValueError, RecursionError): continue
+            if not fichas: return
+            with atomico(Path(salida) / i18n.filename("registro.csv", idioma)) as csv_destino:
+                _registro(fichas, csv_destino, salida, lamina, idioma)
+    except BlockingIOError as exc:
+        raise OSError("Registro ocupado. Puede actualizarse después con mapgen registro") from exc
+
+
+def _registro(I, csv_destino, salida, lamina, idioma="es"):
     """registro.csv (qué datos dan cada mapa) y lamina.jpg (vista aérea de todos) de una carpeta de salida. Se rehacen leyendo los informes."""
     from PIL import Image, ImageDraw, ImageFont
-    I = sorted(((p.parent, json.loads(p.read_text("utf8"))) for p in Path(salida).glob("*/informe.json")), key=lambda t: t[0].name)
-    if not I: return
-    with open(Path(salida) / "registro.csv", "w", newline="", encoding="utf-8-sig") as f:
-        w = csv.writer(f, delimiter=";"); w.writerow(["mapa", "entorno", "variante", "semilla", "variacion", "lado_m", "fijado", "edificios", "km_de_via", "puentes", "piezas", "fallos", "orden"])
+    with open(csv_destino, "w", newline="", encoding="utf-8-sig") as f:
+        english = idioma == "en"
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["map", "region", "landscape", "seed", "layout", "side_m", "overrides",
+                    "buildings", "roads_km", "bridges", "objects", "issues", "command"] if english else ["mapa", "entorno", "variante", "semilla", "variacion", "lado_m", "fijado", "edificios", "km_de_via", "puentes", "piezas", "fallos", "orden"])
         for d, i in I:
-            fj = " ".join(f"{k}={v}" for k, v in (i.get("fijado") or {}).items()); w.writerow([d.name, i["entorno"], i["variante"], i["semilla"], i.get("variacion", 0), i["lado_m"], fj, i.get("edificios"), i.get("km_de_via"), i.get("puentes"), i.get("auditoria", {}).get("piezas"), i.get("auditoria", {}).get("fallos"), i.get("orden", "")])
-    P = [(d, i) for d, i in I if (d / "plano.jpg").exists()]; n = max(1, int(np.ceil(np.sqrt(len(P) * 1.2)))); L = 560; g = 16; t = 34; A = Image.new("RGB", (n * (L + g) + g, -(-len(P) // n) * (L + t + g) + g), (246, 243, 235)); q = ImageDraw.Draw(A)
+            args = (f"{k}={v}" for k, v in (i.get("fijado") or {}).items())
+            fj = " ".join(cli.setting(arg, "en") for arg in args) if english else " ".join(args)
+            w.writerow([d.name, i18n.tr(i["entorno"], idioma), i18n.tr(i["variante"], idioma), i["semilla"], i.get("variacion", 0), i["lado_m"], fj, i.get("edificios"), i.get("km_de_via"), i.get("puentes"), i.get("auditoria", {}).get("piezas"), i.get("auditoria", {}).get("fallos"), i.get("orden", "")])
+    if not lamina: return
+    from .entrega import atomico
+    P = [(d, i) for d, i in I if i18n.find(d, "plano.jpg").exists()]; n = max(1, int(np.ceil(np.sqrt(len(P) * 1.2)))); L = 560; g = 16; t = 34; A = Image.new("RGB", (n * (L + g) + g, -(-len(P) // n) * (L + t + g) + g), (246, 243, 235)); q = ImageDraw.Draw(A)
     try: fu = ImageFont.truetype("segoeui.ttf", 21)
     except OSError: fu = ImageFont.load_default()
-    for k, (d, i) in enumerate(P): x, y = g + k % n * (L + g), g + k // n * (L + t + g); q.text((x, y), f"{i['entorno']} · {i['variante']} · semilla {i['semilla']}", (40, 40, 40), fu); A.paste(Image.open(d / "plano.jpg").resize((L, L), Image.LANCZOS), (x, y + t))
-    A.save(Path(salida) / "lamina.jpg", quality=90)
+    for k, (d, i) in enumerate(P):
+        x, y = g + k % n * (L + g), g + k // n * (L + t + g)
+        q.text((x, y), f"{i18n.tr(i['entorno'], idioma)} · {i18n.tr(i['variante'], idioma)} · {'seed' if english else 'semilla'} {i['semilla']}", (40, 40, 40), fu)
+        try:
+            with Image.open(i18n.find(d, "plano.jpg")) as plano:
+                plano.draft("RGB", (L, L))
+                A.paste(plano.resize((L, L), Image.LANCZOS), (x, y + t))
+        except (OSError, ValueError, Image.DecompressionBombError): continue
+    with atomico(Path(salida) / i18n.filename("lamina.jpg", idioma)) as destino: A.save(destino, quality=90)

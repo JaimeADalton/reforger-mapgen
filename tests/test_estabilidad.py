@@ -45,7 +45,8 @@ def iguales(A, B, lejos=250., pueblo=150.):
             if not len(P) or not len(Q): continue
             if T is None: f = np.ones(len(P), bool)
             elif n in ("calles", "casas de pueblo"): N = A[5]; f = (T.query(N[:, :2])[0] - N[:, 2] > pueblo)[np.argmin(np.linalg.norm(P[:, None] - N[:, :2], axis=2) / N[:, 2], axis=1)]
-            else: f = T.query(P)[0] > lejos
+            else: f = T.query(P)[0] > lejos
+
             if n == "casas de pueblo" and C is not None: N = A[5]; f = f & (C.query(N[:, :2])[0] > N[:, 2])[np.argmin(np.linalg.norm(P[:, None] - N[:, :2], axis=2) / N[:, 2], axis=1)]
             d, j = cKDTree(Q).query(P); ok = d < 2.
             if n == "casas de pueblo": ok &= np.array([a == q[i] for a, i in zip(p, j)])
@@ -76,7 +77,7 @@ def main(semilla, MAPAS=MAPAS, otras=2):
         if A[4]: mal.append(f"{v}: {A[4]} instalaciones sin camino")
         if len(A[2]) <= len(T["sin tropa"][2]): mal.append(f"{v}: no hay tropa con la que comparar")
         for c, m in PIDE.items():
-            o = iguales(A, T[c]); print(f"   {c}: " + ", ".join(f"{n} {100 * x:.0f} % de {t}" for n, (x, t) in o.items())); falta = [f"{v}, {c}: no hay {n} que comparar" for n in m if o[n][1] < 30]; corto += [(e, v)] * (bool(falta) and otras > 0 and (e, v) not in corto); mal += falta if not otras else []; mal += [f"{v}, {c}: solo queda en su sitio el {100 * o[n][0]:.0f} % de {n}" for n, x in m.items() if o[n][1] > 30 and o[n][0] < x]
+            o = iguales(A, T[c]); print(f"   {c}: " + ", ".join(f"{n} {100 * x:.0f} % de {t}" for n, (x, t) in o.items())); falta = [f"{v}, {c}: no hay {n} que comparar" for n in m if o[n][1] < 30]; corto += [(e, v)] * (bool(falta) and otras > 0 and (e, v) not in corto); mal += falta if not otras else []; mal += [f"{v}, {c}: solo queda en su sitio el {100 * o[n][0]:.0f} % de {n}" for n, x in m.items() if o[n][1] >= 30 and o[n][0] < x]
     print(f"{len(mal)} fallos"); [print("  ", m) for m in mal]
     if corto: print("poca muestra: se repite con otra semilla", corto)
     return (not corto or main(semilla + 1, corto, otras - 1)) and not mal

@@ -56,13 +56,44 @@ def _quitar(W, fuera):
     if c: W.buildings = [b for i, b in enumerate(W.buildings) if i not in c]
 
 
+def _reubica(W, originales, fuera, porque):
+    """Traduce las filas de la auditoría después de asentar y filtrar las capas.
+
+    Al desaparecer una roca o un muro cambian los índices de sus vecinos. El
+    asiento puede ajustar la cota y los ángulos. Si la identidad en planta es
+    ambigua se vuelve a auditar la pieza en la siguiente vuelta.
+    """
+    faltan = {}
+    motivos = {}
+    for capa, i in fuera:
+        j = i
+        if capa not in ("casa", "puente") and len(W.items[capa]) != len(originales[capa]):
+            if capa not in faltan:
+                from collections import Counter
+
+                def clave(q):
+                    return q[0], q[1], q[2], q[8]
+
+                antes = [clave(q) for q in originales[capa]]
+                ahora = [clave(q) for q in W.items[capa]]
+                a, b = Counter(antes), Counter(ahora)
+                posiciones = {k: v for v, k in enumerate(ahora) if a[k] == b[k] == 1}
+                faltan[capa] = {u: posiciones[k] for u, k in enumerate(antes) if k in posiciones}
+            j = faltan[capa].get(i)
+            if j is None:
+                continue
+        motivos[capa, j] = porque.get((capa, i), "")
+    return set(motivos), motivos
+
+
 def repara(W, say=lambda *a: None, vueltas=8):
     """Audita y corrige hasta que no quede ningún fallo. Devuelve la última auditoría; lo retirado queda en W.log."""
     from . import paquetes
     W.log["reparado"] = []; paquetes.aligera(W); W.log["zócalos_al_final"] = aceras.sin_moverse(W, lambda: relieve._al_zocalo(W.site)) if getattr(W, "site", None) is not None else 0; W.log["losas_destapadas"] = aceras.destapa(W); militar.endereza(W); aceras.sin_moverse(W, lambda: (network.nivela_quiebros(W), network.nivela_ladeos(W), relieve.remata_taludes(W), relieve.sujeta(W))); aceras.sin_moverse(W, lambda: ribera.rellena_fosos(W)); W.log["losas_apoyadas"] = aceras.apoya(W)
     if not hasattr(W, "aceras_ok"): W.aceras_ok = list(W.items.get("Aceras", []))
+    cache = {"guardar_urbanismo": not getattr(W, "_mobiliario_terminado", False)}
     for v in range(vueltas):
-        A = audit(W); F = A.pop("faltas")
+        A = audit(W, cache=cache); F = A.pop("faltas")
         if not A["fallos"]: break
         I = _indice(W); fuera = set(); porque = {}; base = "muro con rendija" in A["detalle"] and v < 3
         for k, i, j in F:
@@ -78,8 +109,13 @@ def repara(W, say=lambda *a: None, vueltas=8):
         if any(q[0] == "Aceras" and porque.get(q) == "acera en vilo" for q in fuera) and aceras.apoya(W): V_ = {i for i, _ in aceras.en_vilo(W)}; fuera = {q for q in fuera if not (q[0] == "Aceras" and porque.get(q) == "acera en vilo" and q[1] not in V_)}; base = True          # se le devuelve el suelo antes que quitarla
         if vuelve: fuera = {q for q in fuera if q[0] != "Aceras"}; base = True          # su vecina se juzga cuando la movida ya está en su sitio
         if base and v < vueltas - 1:
+            if v:
+                s_ = {I[i]: k for k, i, j in F if k in ASIENTO and i is not None}
+                porque.update(s_)
+                fuera.update(s_)
+            originales = {l: list(W.items[l]) for l in {q[0] for q in fuera} - {"casa", "puente"}}
             reasienta(W, .16 if v else .22); recimenta(W); ladera.repasa(W); ferro.calza(W); militar.posa(W); castillo.posa(W); asienta(W)
-            if v: s_ = {I[i]: k for k, i, j in F if k in ASIENTO and i is not None}; porque.update(s_); fuera |= set(s_)
+            fuera, porque = _reubica(W, originales, fuera, porque)
         fuera = sorted(fuera); n = len(fuera); W.log["reparado"].append({"fallos": dict(A["detalle"]), "retiradas": n, "piezas": [_ficha(W, q, porque.get(q, "")) for q in fuera[:60]]}); say(f"reparación {v + 1}: {A['detalle']}, {n} piezas retiradas")
         if "acera que no llega al cruce" in A["detalle"] and aceras.continua(W): base = True
         if "hilo sin apoyo" in A["detalle"] and electrica.recoge(W): base = True
@@ -93,5 +129,9 @@ def repara(W, say=lambda *a: None, vueltas=8):
             W.vetos = [*V, *(f[:2] + f[2:4] * f[4] * k for k in (-1, 0, 1))]
         if n: _quitar(W, fuera)
         cose(W); restos(W)
-    else: A = audit(W); A.pop("faltas")
+    else: A = audit(W, cache=cache); A.pop("faltas")
+    if not A["fallos"] and "tabla_urbana" in cache:
+        from .mobiliario import finaliza
+        A = finaliza(W, A, cache, audit)
+        W._mobiliario_terminado = True
     A.pop("clase", None); A.pop("área", None); return A

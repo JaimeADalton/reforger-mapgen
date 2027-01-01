@@ -234,6 +234,35 @@ def matas(S, names):
     return o
 
 
+def limita_matas(S, names, limite=31):
+    """Un modelo de margen en los vecindarios saturados. Mantiene el material y sus pesos.
+
+    El bit de un material solo se apaga para el cálculo de matas. El exportador usa una
+    variante con las mismas texturas, sin ClutterConfig, en esos bloques concretos.
+    """
+    from . import suelos
+    antes = matas(S, names)
+    usados = S.copy()
+    grupos = {}
+    for i, n in enumerate(names):
+        modelos = suelos.modelos(n)
+        if modelos:
+            grupos[modelos] = grupos.get(modelos, 0) | 1 << i
+    for z, x in np.argwhere(antes > limite):
+        area = usados[max(0, z-2):z+3, max(0, x-2):x+3]
+        activos = {grupo: mask for grupo, mask in grupos.items() if (area & mask).any()}
+        while len(set().union(*activos)) > limite:
+            # La menor superficie afectada por cada modelo que se logra liberar.
+            def coste(g):
+                resto = set().union(*(otro for otro in activos if otro != g))
+                ganancia = len(g - resto)
+                return (np.count_nonzero(area & activos[g]) / ganancia if ganancia else float("inf"),
+                        len(g), activos[g])
+            elegido = min(activos, key=coste)
+            area &= ~activos.pop(elegido)
+    return S ^ usados, antes, matas(usados, names) if (antes > limite).any() else antes
+
+
 def costuras(W):
     """Tramos de borde de bloque donde el suelo se corta en línea recta: lo que hay en la línea no lo llevan los dos lados. [(clase, x, z, m)]"""
     if not getattr(W, "surf_keep", None): return []

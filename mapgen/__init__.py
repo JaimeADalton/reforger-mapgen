@@ -2,6 +2,15 @@
 
 
 def generate(cfg, say=lambda *a: None, traza=0, exige=False):
+    from . import entornos
+    try:
+        return _generate(cfg, say, traza, exige)
+    except BaseException:
+        entornos.restaura()
+        raise
+
+
+def _generate(cfg, say, traza, exige):
     """Del relieve a la última piedra. Cada fase parte de lo que dejó la anterior. Otra traza es el mismo relieve con otros caminos y otros pueblos. Si se exige, los pueblos se reparten de otra manera hasta que lo pedido encuentre sitio."""
     cfg.traza = 0
     from . import acento, atalaya, castillo, costa, cover, cultivos, encuentros, entornos, estacion, lots, militar, network, relieve, ribera, terrain, towns, umbral, vivo

@@ -227,14 +227,15 @@ def fase(t):
     if O: O.vuelta(); O.di("fase", n=t)
 
 
-def acaba(d=None):
+def acaba(d=None, idioma="es"):
     """Último repaso. La obra entera se guarda con el mapa, para volver a verla."""
     O = _O
     if not O: return
     O.vuelta(True); O.di("fin")
     if d:
         with O.c: O.f.flush(); t = guardada(open(O.f.name, "rb").read())
-        with gzip.open(os.path.join(d, "obra.json.gz"), "wb", 6) as f: f.write(t)
+        from .i18n import filename
+        with gzip.open(os.path.join(d, filename("obra.json.gz", idioma)), "wb", 6) as f: f.write(t)
 
 
 def guardada(t):

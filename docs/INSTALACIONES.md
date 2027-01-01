@@ -1,3 +1,5 @@
+[English](FACILITIES.md) · **Español**　 | 　[Portada](../README.es.md) · [Galería](GALERIA.md) · [Guía](GUIA.md)
+
 # Instalaciones militares, aeropuertos y puertos: patrones y reglas
 
 **[M]** = medido en los mapas de referencia. **[I]** = visto en sus láminas y fotos. **[D]** = decisión de diseño, sin medida que la respalde.
@@ -112,7 +114,7 @@ El vivaque se orienta con el rumbo que trae la pista en sus últimos 25 m, no co
 - **Claros**: los que quedan grandes entre calles se vuelven manzanas, con un tabique y servicios a ambas caras.
 - **Frentes** [D]: tiendas, mando, cocina, depósitos y servicios se cierran por delante con un murete que nace en el tabique del lado y muere en la entrada. Hay una sola entrada, de 2 m, o del ancho de la cisterna en el depósito de combustible. Los tabiques se prolongan hasta el murete. Un trozo de menos de 8 m que no toque otro muro, una tienda o un búnker se retira.
 
-Doce bases dibujadas por el programa: `bases_generadas.jpg` (gris, muro exterior; azul, tabiques; rojo, muretes de los frentes; verde, embudo de la puerta; morado, pantalla que tapa el patio).
+[Ver fotografías de instalaciones militares](../fotos/instalaciones_militares.jpg).
 - **Torres** [M]: en esquinas, dentro del muro, una por cada 85 m.
 - **Puerta** [M][I]: 7–9 m libres, freno, guardia y pantalla.
 - **Cinturón exterior** [D]: acaba donde la ladera pasa de 17°, porque una celda de tierra no se tiene en pie en ella. Queda el tramo seguido más largo; si no llega a 16 m, ninguno.
@@ -142,7 +144,7 @@ Medido en 20 campos [M]:
 | Aeródromo | las mismas y ramal |
 | Pista | central, cabeza, apartada, paseo |
 
-Doce ejemplos dibujados por el programa: `aeropuertos_generados.jpg` (azul, hangares y refugios; gris oscuro, calles; marrón, caminos; rojo, torres).
+[Ver ejemplos de aeropuertos](../fotos/aeropuertos.jpg).
 
 - **Carreteras de dentro**: la de acceso sigue hasta la plataforma, una calle une los servicios por detrás de los hangares y un camino de ronda bordea la cerca. Llevan bordillo y farolas en las bases permanentes. Ninguna muere pegada a un muro: si llega demasiado cerca, se acorta.
 - **Empalmes**: la ronda y los caminos de tierra entran de frente en la calle y acaban en el primer contacto. El acceso, la calle y sus enlaces no se recortan nunca. En la pista de tierra son también de tierra.
@@ -308,4 +310,4 @@ Otras 67 piezas se usan con su zona de servicio apagada, aunque la lleven en una
 - Los sectores de tiro no se pueden medir desde las piezas: siguen siendo [D].
 - La anchura libre se mide con la caja de cada pieza y puede quedarse algo corta en formas irregulares.
 - Entre las piezas disponibles solo hay barcos hundidos: los muelles quedan sin buques atracados.
-- La malla de navegación de la IA no se genera.
+- La [malla de navegación](GUIA.md#malla-de-navegación-de-la-ia) se calcula con Workbench. El acceso geométrico y los resultados de la inspección deben contrastarse en una partida.

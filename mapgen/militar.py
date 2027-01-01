@@ -33,7 +33,14 @@ def reparto(W):
     b = cfg.bando if cfg.bando in ("US", "URSS", "FIA") else str(r.choice(k, p=p / p.sum())); o = {"US": ["FIA", "URSS"], "URSS": ["FIA", "US"], "FIA": ["URSS", "US"]}[b]; o = str(r.choice([q for q in o if q in B] or o)); m = max(float(cfg.militar), 0.); f = m * km2 / 14.; D = CIFRAS["densidad"]
     n = {q: int(np.floor(v * f + r.random())) if m > 0 else 0 for q, v in D.items()}; bases.MIL["atc"] = "ArmaTerrainCore" in permitidos(cfg)
     if m >= .5 and km2 > 5: n["cop"] = max(n["cop"], 1); n["control"] = max(n["control"], 1); n["op"] = max(n["op"], 2)
-    q = str(getattr(cfg, "atalayas", "auto") or "auto"); n["atalaya"] = int(q) if q.isdigit() else 0 if q == "no" or m <= 0 or km2 < 2.5 else min(1 + int(km2 > 9 and r.random() < .6 * m) + int(km2 > 26 and r.random() < .7 * m), 4); n["fob"] = min(n["fob"], 2)
+    q = str(getattr(cfg, "atalayas", "auto") or "auto")
+    if q.isdigit() and (m > 0 or getattr(W, "ensayo_red", False)):
+        n["atalaya"] = int(q)
+    elif m <= 0 or q == "no" or km2 < 2.5:
+        n["atalaya"] = 0
+    else:
+        n["atalaya"] = min(1 + int(km2 > 9 and r.random() < .6 * m) + int(km2 > 26 and r.random() < .7 * m), 4)
+    n["fob"] = min(n["fob"], 2)
     for k, a in (("fob", "fob"), ("cop", "cop"), ("op", "op"), ("control", "controles"), ("campamento", "campamentos")):
         q = str(getattr(cfg, a, "auto") or "auto"); n[k] = min(int(q), 12) if q.isdigit() and m > 0 else n[k]
     W.mil = {"bando": b, "otro": o, "n": n, "r": r, "bases": [], "km2": km2, "puestos": {"OP": [], "control": [], "campamento": []}}; return W.mil
@@ -558,7 +565,9 @@ def inventario(W):
     for P in W.pois:
         if P["kind"] not in PROPIOS or "F" not in P: continue
         F = P["F"]; t = T.get(P["kind"], P["kind"]); t = ("cuartel" if F.get("programa") == "cuartel" else F["clase"].upper()) if P["kind"] == "base militar" else t; c = np.asarray(F["mundo"], float).mean(0)
-        out.append({"tipo": t, "bando": F["bando"], "planta": str(F.get("partido") or ""), "x": round(float(c[0])), "z": round(float(c[1]))})
+        modalidad = F.get("tipo_aero") if t == "aeropuerto" else None
+        if t == "subestación" and "talla" in F: modalidad = ("pequeña", "mediana", "grande")[F["talla"]]
+        out.append({"tipo": t, "bando": F["bando"], "modalidad": modalidad, "planta": str(F.get("partido") or ""), "x": round(float(c[0])), "z": round(float(c[1]))})
     return sorted(out, key=lambda q: (orden.index(q["tipo"]) if q["tipo"] in orden else 99, q["x"]))
 
 

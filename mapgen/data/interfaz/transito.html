@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es" data-language="%LANG%">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n>Transitabilidad · Reforger</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ec;color:#1b332f;font:15px/1.45 system-ui,sans-serif}
+main{width:min(1480px,96%);margin:0 auto;padding:24px 12px}header,.acciones,.fila,nav,.leyenda{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.fila{justify-content:space-between}b,button,select{font-weight:620}small,.texto{color:#526862;font-size:13px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,40px);letter-spacing:-.04em}h2{font-size:19px}
+button,select{font:inherit;cursor:pointer;border:1px solid #b1bdb5;border-radius:6px;padding:8px 12px;background:#fffefa;color:inherit}
+button[aria-pressed=true],button:hover{background:#1b463f;color:white;border-color:#1b463f}
+:focus-visible{outline:3px solid #bb6626;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}#datos{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0;border:1px solid #ced5ca;border-radius:10px;background:#fffefa}
+#datos div{padding:10px 16px}#datos strong{display:block;font-size:23px;letter-spacing:-.03em}
+#panel{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(340px,1fr);gap:20px;align-items:start}
+#plano{position:relative;background:#253c38;border-radius:10px;overflow:hidden}
+svg{display:block;width:100%;height:min(68vh,880px);touch-action:none;cursor:crosshair}
+#plano .acciones{position:absolute;top:10px;right:10px;gap:4px}#plano button{min-width:37px;padding:6px}
+#coord{position:absolute;bottom:10px;left:12px;color:white;background:#152b27dc;padding:5px 10px;border-radius:6px;font:13px monospace}
+.leyenda{font-size:13px;gap:8px 16px;margin:9px 0}.leyenda i{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:50%;border:1px solid #26403b45}
+aside{background:white;border:1px solid #cdd7cf;border-radius:10px;overflow:hidden}aside>.fila,aside>p{padding:12px 14px}aside>p{border-top:1px solid #dee4de}
+#lista{max-height:calc(68vh - 132px);overflow:auto;border-top:1px solid #dee4de;min-height:110px}
+#lista button{display:block;width:100%;border:none;border-bottom:1px solid #e6e9e3;border-radius:0;text-align:left;background:white;color:#243b35;padding:10px 14px}
+#lista button:hover,#lista button[aria-pressed=true]{background:#e8f0ea;box-shadow:inset 4px 0 #30634b}
+#lista small{display:block;margin-top:3px}details{margin-top:16px;border-top:1px solid #c4cfc5;padding:12px 0}
+summary{cursor:pointer;font-weight:650}details p{max-width:95ch;margin:10px 0}#nota{background:#f8eaca;padding:12px;border-radius:6px;margin-top:10px}
+@media(max-width:850px){#panel{grid-template-columns:1fr}#datos{grid-template-columns:1fr 1fr}svg{height:min(87vw,65vh)}#lista{max-height:40vh}main{padding:14px 5px}}
+</style>
+<main>
+<header><div><small>REFORGER &nbsp; / &nbsp; <span data-i18n>TRANSITABILIDAD</span></small><h1 id="titulo"></h1><p class="texto" id="meta"></p></div><div class="acciones"><select id="language" aria-label="Idioma de la interfaz" title="Español / English"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select><nav id="nav" aria-label="Perfil de navegación"></nav></div></header>
+<p id="nota" hidden></p>
+<div id="datos"></div>
+<div id="panel">
+<section>
+<div id="plano">
+<svg id="mapa" role="img" aria-label="Relieve con la red vial y los puntos de inspección. Norte arriba"></svg>
+<div class="acciones"><button id="menos" aria-label="Alejar">−</button><button id="mas" aria-label="Acercar">+</button><button id="todo" data-i18n>Vista general</button></div>
+<span id="coord">N ↑ &nbsp; X · Z &nbsp; / &nbsp; metros</span>
+</div>
+<div class="leyenda" id="leyenda"></div>
+<p class="texto" data-i18n>Selecciona un punto de la lista para acercarte. Arrastra para recorrer el mapa. El sombreado representa el relieve.</p>
+</section>
+<aside>
+<div class="fila"><h2 id="recuento"></h2><select id="grupo" aria-label="Qué mostrar"></select></div>
+<p id="explica" class="texto"></p>
+<div id="lista"></div>
+</aside>
+</div>
+<details><summary data-i18n>Cómo interpretar esta inspección</summary>
+<p data-i18n>Se toman nueve muestras transversales cada 25 cm como máximo. Un hueco indica que ninguna de las nueve toca la superficie navegable a la cota esperada durante al menos 4 m, o 1 m sobre un puente. Un estrechamiento deja solo una o dos durante al menos 6 m. La tolerancia vertical es de 1,25 m. La malla ya descuenta el radio del agente.</p>
+<p data-i18n>Las líneas indican el trazado exportado. Los cuadrados tenues sitúan los edificios. Los marcadores señalan indicios que conviene comprobar en el juego. La cobertura incluye los extremos de las rutas. Los márgenes exteriores a la última tesela completa de 24 m se excluyen de la lista de huecos y estrechamientos. Una isla, una valla o una ladera también pueden explicar un sector separado. El sector principal es el de mayor superficie.</p>
+<p data-i18n>Se busca suelo conectado en un radio de 20 m de los pueblos, 30 m de las instalaciones y en dos perímetros a 1 y 3 m de las cajas de los edificios. Los puntos representan aproximaciones exteriores. Las puertas, los saltos y la maniobra de vehículos requieren comprobación en el juego.</p>
+<p data-i18n>El análisis de puentes busca un paso local y vuelve a comprobar la conexión al retirar una sección central del tablero en el grafo. El desvío puede atravesar campo abierto. Un resultado indeterminado requiere inspección. Se excluyen senderos y pasarelas del perfil de vehículos.</p>
+</details></main>
+<script type="application/json" id="informe">%DATOS%</script>
+%CODIGO%
+</html>

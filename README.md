@@ -1,140 +1,153 @@
-# Generador de mapas para Arma Reforger
+**English** · [Español](README.es.md)　 | 　[Guide](docs/GUIDE.md) · [Gallery](docs/GALLERY.md) · [Download](https://github.com/JaimeADalton/reforger-mapgen/releases/latest)
 
-**Elige un paisaje, pulsa un botón y recorre una comarca que hace unos minutos no existía.** Relieve, ríos, carreteras, pueblos con sus calles y patios, cultivos, bosques y bases militares, listos para abrir en el World Editor.
+# Map Generator for Arma Reforger
 
-![Pueblo nevado junto a un río, generado entero por el programa](fotos/portada.jpg)
+Choose a landscape, set a seed and generate a playable region for the World Editor. Watch rivers carve valleys, roads wind around hills and towns grow around their squares. Each export includes a Game Master scenario and an in-game tactical map.
 
-Todo sale de reglas y de un número, la semilla: no hay que colocar ni retocar nada a mano. Cambia la semilla y tendrás otra comarca. Repítela con los mismos ajustes y volverá la misma.
+![A generated snow-covered village on a river](fotos/portada.jpg)
 
-## Míralo crecer
+## Your first map
 
-![La aplicación levantando un mapa: relieve, agua, caminos, pueblos, campo y repaso](fotos/en_directo.gif)
+1. Install [Python 3.12](https://www.python.org/downloads/) on Windows. Select **Add python.exe to PATH**.
+2. [Download the bilingual release](https://github.com/JaimeADalton/reforger-mapgen/releases/latest) or [get the source ZIP](https://github.com/JaimeADalton/reforger-mapgen/archive/refs/heads/main.zip). Extract it to a writable folder.
+3. Double-click **Install.bat**. It sets up a local Python environment in `.venv`.
+4. Double-click **Map Generator.bat**. Keep the console open while you work in the browser.
+5. For a first run, choose **2 km**, select **Atmosphere → Base game only** and clear **Build AI navmesh**. Click **Generate map**. Your project will appear in **My maps**.
 
-La lluvia talla el relieve, corren los ríos, los caminos buscan paso y brotan las casas. Aquí va a cámara rápida: en directo dura lo que tarda el mapa, y cada uno guarda su película para volver a verla.
+Switch between **English** and **Español** in the header. The folder button next to it sets the language for new filenames independently. Existing maps and names you type are preserved. No translation service or account is required.
 
-## 9 regiones, 33 paisajes
+![English landscape editor with the Archipelago terrain preview](fotos/gallery/coast-en.jpg)
 
-<table>
-<tr>
-<td align="center" width="33%"><img src="fotos/paisaje_templado.jpg" alt="Campo templado"><br><b>Campo templado</b></td>
-<td align="center" width="33%"><img src="fotos/paisaje_arido.jpg" alt="Mesas y cañones"><br><b>Desierto y mesas</b></td>
-<td align="center" width="33%"><img src="fotos/paisaje_montana.jpg" alt="Pueblo de montaña entre dos valles"><br><b>Montaña</b></td>
-</tr>
-<tr>
-<td align="center" width="33%"><img src="fotos/paisaje_tropical.jpg" alt="Delta tropical"><br><b>Trópico</b></td>
-<td align="center" width="33%"><img src="fotos/paisaje_sabana.jpg" alt="Sabana"><br><b>Sabana</b></td>
-<td align="center" width="33%"><img src="fotos/paisaje_mediterraneo.jpg" alt="Isla mediterránea"><br><b>Mediterráneo</b></td>
-</tr>
-<tr>
-<td align="center" width="33%"><img src="fotos/paisaje_artico.jpg" alt="Fiordo"><br><b>Ártico</b></td>
-<td align="center" width="33%"><img src="fotos/paisaje_costero.jpg" alt="Rías y acantilados"><br><b>Costa e islas</b></td>
-<td align="center" width="33%"><img src="fotos/paisaje_urbano.jpg" alt="Cuenca industrial"><br><b>Ciudad e industria</b></td>
-</tr>
-</table>
+### Open it in Arma Reforger Tools
 
-Cada región tiene su arquitectura, sus cultivos y su vegetación. Además, cada semilla saca un carácter: comarcas de grandes ciudades, valles silenciosos, caseríos dispersos o un frente de guerra con las casas hundidas.
+Install Arma Reforger Tools through Steam. Open the map folder from **My maps**, add `addon.gproj` in the Workbench launcher and load `Worlds/<name>/<name>.ent` in World Editor. Download any Workshop dependencies listed on the map’s details panel.
 
-## Detalle a pie de calle
+For AI movement, close the game and Workbench and select **Build AI navmesh** in the map details. It is also enabled by default for new maps when the tools are available. The [navigation guide](docs/GUIDE.md#ai-navigation) explains how to inspect crossings, access and warnings.
+
+## Watch a map take shape
+
+![Towns and roads appearing during a live build](fotos/gallery/generation-en.jpg)
+
+The 3D preview updates as you change the terrain. During generation you can follow erosion, roads, houses, vegetation and final checks. Open a saved map and select **Replay generation** to watch it again.
+
+## Nine regions, 33 landscapes
 
 <table>
 <tr>
-<td align="center" width="50%"><img src="fotos/calle_ribera.jpg" alt="Paseo junto al río con bancos y flores"></td>
-<td align="center" width="50%"><img src="fotos/calle_plaza.jpg" alt="Calle adoquinada que lleva a una plaza"></td>
+<td align="center" width="33%"><img src="fotos/paisaje_templado.jpg" alt="Temperate Europe"><br><b>Temperate Europe</b></td>
+<td align="center" width="33%"><img src="fotos/paisaje_arido.jpg" alt="Deserts and canyons"><br><b>Deserts and canyons</b></td>
+<td align="center" width="33%"><img src="fotos/paisaje_montana.jpg" alt="High mountains"><br><b>High mountains</b></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="fotos/calle_barcas.jpg" alt="Barcas varadas en la orilla"></td>
-<td align="center" width="50%"><img src="fotos/calle_patio.jpg" alt="Patio con portal de obra"></td>
+<td align="center" width="33%"><img src="fotos/paisaje_tropical.jpg" alt="Tropical deltas"><br><b>Tropical deltas</b></td>
+<td align="center" width="33%"><img src="fotos/paisaje_sabana.jpg" alt="African savanna"><br><b>African savanna</b></td>
+<td align="center" width="33%"><img src="fotos/paisaje_mediterraneo.jpg" alt="Mediterranean"><br><b>Mediterranean</b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="fotos/paisaje_artico.jpg" alt="Arctic fjords"><br><b>Arctic fjords</b></td>
+<td align="center" width="33%"><img src="fotos/paisaje_costero.jpg" alt="Coasts and islands"><br><b>Coasts and islands</b></td>
+<td align="center" width="33%"><img src="fotos/paisaje_urbano.jpg" alt="City and industry"><br><b>City and industry</b></td>
 </tr>
 </table>
 
-Plazas, mercados, parques, embarcaderos, huertos y patios con vida. Antes de entregar cada mapa, el programa lo revisa pieza a pieza: que nada flote, que ningún muro corte una calle, que todos los ríos desemboquen bien. Lo que falla se arregla solo y, si algo no tiene arreglo, la ficha del mapa lo dice.
+Each region has its own architecture, crops and vegetation. The same landscape can produce a dense industrial city, scattered farmsteads, a quiet valley or a war-damaged front line. Keep the seed, layout, generator version and settings to reproduce a result.
 
-## Dibuja tu geografía
+## Design the terrain
 
-![Acantilados, bifurcaciones, ríos que convergen, valles y lagos](fotos/relieve_y_agua.jpg)
+![Three valleys and six rivers converging in the Water panel](fotos/gallery/water-en.jpg)
 
-Pide hasta 8 ríos, 5 bifurcaciones, 8 lagos, 5 valles y 8 montañas, con acantilados o sin ellos. Decide si los ríos van cada uno por su lado o se juntan en uno solo. La maqueta en 3D se rehace a cada cambio, antes de generar nada.
+Request up to eight rivers, five branches, eight lakes, five valleys and eight peaks. Choose whether rivers merge or stay separate. The generator checks what can fit. Map details show what was placed and any outstanding issues.
 
-![El apartado Relieve de la aplicación](fotos/aplicacion_relieve.jpg)
-
-## Un sitio donde combatir
+## At street level
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="fotos/militar_base_desierto.jpg" alt="Base avanzada en el desierto"><br><b>Bases avanzadas</b></td>
-<td align="center" width="33%"><img src="fotos/militar_isla_fortificada.jpg" alt="Isla fortificada"><br><b>Islas fortificadas</b></td>
-<td align="center" width="33%"><img src="fotos/militar_base_nieve.jpg" alt="Base en la nieve"><br><b>Puestos en la nieve</b></td>
+<td align="center" width="50%"><img src="fotos/calle_ribera.jpg" alt="Riverside promenade"><br><b>Riverside promenade</b></td>
+<td align="center" width="50%"><img src="fotos/calle_plaza.jpg" alt="Village square"><br><b>Village square</b></td>
 </tr>
 <tr>
-<td align="center" width="33%"><img src="fotos/militar_base_selva.jpg" alt="Base en la selva con torre de vigilancia"><br><b>Bases en la selva</b></td>
-<td align="center" width="33%"><img src="fotos/obra_industria.jpg" alt="Zona industrial con silos"><br><b>Zonas industriales</b></td>
-<td align="center" width="33%"><img src="fotos/obra_embalse.jpg" alt="Embalse con su dique"><br><b>Embalses</b></td>
+<td align="center" width="50%"><img src="fotos/calle_barcas.jpg" alt="Fishing boats"><br><b>Fishing boats</b></td>
+<td align="center" width="50%"><img src="fotos/calle_patio.jpg" alt="Walled courtyard"><br><b>Walled courtyard</b></td>
 </tr>
 </table>
 
-Observatorios que de verdad dominan el valle, controles de carretera, cuarteles, 19 plantas de aeropuerto y bases navales. Tú decides cuántos y de qué bando: Estados Unidos, URSS o FIA. Cada mapa trae ya un escenario de Game Master para probarlo.
+Street furniture is planned across layers. Benches follow the local kerb, path or façade. The planner checks space to stand up and tries moving a group before giving up a placement.
 
-## Empezar
+<table>
+<tr>
+<td align="center" width="50%"><img src="fotos/gallery/promenade-before.jpg" alt="Before · obstructed seats"><br><b>Before · obstructed seats</b></td>
+<td align="center" width="50%"><img src="fotos/gallery/promenade-after.jpg" alt="After · aligned with the kerb"><br><b>After · aligned with the kerb</b></td>
+</tr>
+</table>
 
-1. Instala [Python 3.12](https://www.python.org/downloads/) y marca «Add python.exe to PATH».
-2. Descarga este repositorio con **Code → Download ZIP** y descomprímelo.
-3. Haz doble clic en `Instalar.bat`. Solo hace falta la primera vez.
-4. Haz doble clic en `Generador de mapas.bat`. La aplicación se abre en tu navegador.
+In this reconstruction of a saved scene, the front bench moves six metres along the promenade. [See both seats and more comparisons](docs/GALLERY.md#street-furniture).
 
-Elige un paisaje y pulsa **Generar mapa**. Nada más es obligatorio: lo que no toques lo decide la semilla. El programa trabaja en tu propio equipo y no necesita que el juego esté abierto.
+## Civilian and military sites
 
-![Mis mapas, con buscador y ficha de cada uno](fotos/mis_mapas.jpg)
+<table>
+<tr>
+<td align="center" width="33%"><img src="fotos/militar_base_desierto.jpg" alt="Forward base"><br><b>Forward base</b></td>
+<td align="center" width="33%"><img src="fotos/militar_isla_fortificada.jpg" alt="Fortified island"><br><b>Fortified island</b></td>
+<td align="center" width="33%"><img src="fotos/militar_base_nieve.jpg" alt="Winter outpost"><br><b>Winter outpost</b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="fotos/militar_base_selva.jpg" alt="Jungle watchtower"><br><b>Jungle watchtower</b></td>
+<td align="center" width="33%"><img src="fotos/obra_industria.jpg" alt="Industrial estate"><br><b>Industrial estate</b></td>
+<td align="center" width="33%"><img src="fotos/obra_embalse.jpg" alt="Dam and reservoir"><br><b>Dam and reservoir</b></td>
+</tr>
+</table>
 
-### Tamaños
+Choose US, Soviet or FIA forces, set their presence and request checkpoints, observation posts, camps, airfields or naval bases. The generator includes 19 airfield layouts. [Explore the siting and layout rules](docs/FACILITIES.md).
 
-Medido en un i9-13900KF con 64 GB de memoria y otros programas en marcha:
+## Compare and inspect
 
-| Lado | Tiempo | Memoria | Disco | Malla de la IA |
+![Two saved maps at the same scale with differences highlighted](fotos/gallery/compare-en.jpg)
+
+Search by landscape or season in either language. **Check files** compares the export with its manifest. **What would change on a rerun** compares the saved settings with the current generator. New projects get a unique folder, such as `Sierra_2`, if a name is taken.
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="fotos/plano_10km.jpg" alt="Coastal bocage · 10 km"><br><b>Coastal bocage · 10 km</b></td>
+<td align="center" width="50%"><img src="fotos/plano_rios_convergen.jpg" alt="Three valleys, six rivers · 4 km"><br><b>Three valleys, six rivers · 4 km</b></td>
+</tr>
+</table>
+
+## Command line
+
+From the project directory, after running the installer, try the following in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -m mapgen regions
+.\.venv\Scripts\python.exe -m mapgen new --region mountain --landscape "great valley" --seed 43 --size 4096 --base-only --no-navmesh --set valleys=3 rivers=6 confluence=merge
+```
+
+English commands use English file names by default. For example, `--file-language es` writes Spanish filenames while the console stays in English. See the [full option reference](docs/GUIDE.md).
+
+## Size and time
+
+These example timings were measured on an i9-13900KF with 64 GB RAM while other programs were running. Actual requirements vary with the seed and settings.
+
+| Side | Generation | RAM | Disk | Additional navmesh time |
 |---|---|---|---|---|
-| 2 km | 1 a 4 min | menos de 4 GB | 50 MB | 1 min |
-| 3 km | 3 a 7 min | menos de 4 GB | 100 MB | 2 min |
-| 4 km | 2 a 5 min | 4 GB | 200 MB | 3 a 4 min |
-| 6 km | 8 a 19 min | 6 GB | 400 MB | 7 min |
+| 2 km | 1–4 min | under 4 GB | 50 MB | 1 min |
+| 3 km | 3–7 min | under 4 GB | 100 MB | 2 min |
+| 4 km | 2–5 min | 4 GB | 200 MB | 3–4 min |
+| 6 km | 8–19 min | 6 GB | 400 MB | 7 min |
 | 8 km | 35 min | 12 GB | 760 MB | 11 min |
-| 10 km | 43 min | 16 GB | 1,1 GB | 17 min |
+| 10 km | 43 min | 16 GB | 1.1 GB | 17 min |
 
-### Abrir el mapa en el juego
+Tested on Windows 11. Small maps may not fit every request. Automated geometry and navigation checks do not replace playtesting with AI.
 
-Necesitas Arma Reforger Tools, que se instala desde Steam.
+## Documentation
 
-1. En su lanzador, añade el `addon.gproj` de la carpeta del mapa y ábrelo.
-2. En el World Editor, abre `Worlds/<mapa>/<mapa>.ent`.
+- [User guide and troubleshooting](docs/GUIDE.md)
+- [Gallery and before/after comparisons](docs/GALLERY.md)
+- [Design research and placement rules](docs/DESIGN.md)
+- [Airfields, military facilities and civilian ports](docs/FACILITIES.md)
+- [Spanish documentation](README.es.md)
 
-Algunos paisajes usan piezas de paquetes de Workshop. La ficha del mapa dice cuáles, y tienes que tenerlos descargados. Si prefieres no depender de ninguno, marca «Solo piezas del juego base».
+## Licence
 
-La casilla de la malla de la IA hace que los soldados sepan por dónde andar. La calcula el propio Workbench, sin que tengas que tocar nada.
+The [MIT licence](LICENSE) covers the code. Review the terms of each Workshop dependency before publishing a map. The game and Workshop assets belong to their respective owners. This repository references resources by name and ID and contains no third-party maps or models.
 
-## Así se ven desde arriba
-
-<table>
-<tr>
-<td align="center" width="50%"><img src="fotos/plano_10km.jpg" alt="Plano de un mapa de 10 km"><br><b>Bocage costero, 10 km de lado</b></td>
-<td align="center" width="50%"><img src="fotos/plano_rios_convergen.jpg" alt="Plano de un mapa con seis ríos que convergen"><br><b>Tres valles y seis ríos que acaban en uno, 4 km</b></td>
-</tr>
-</table>
-
-## Lo que conviene saber
-
-- En un mapa de 2 km no cabe todo lo que se puede pedir. La ficha dice cuánto se ha hecho de lo pedido.
-- La malla de la IA se calcula en todos los tamaños, pero todavía no se ha probado con soldados en una partida.
-- Está probado en Windows 11. La aplicación está en español.
-- Si vas a publicar un mapa, lee antes la licencia de cada paquete de Workshop que use.
-
-## Más información
-
-- [Guía completa](docs/GUIA.md): todas las opciones, las órdenes de consola, cómo trabaja por dentro y las pruebas.
-- [Reglas de diseño](docs/REGLAS.md) e [instalaciones militares, aeropuertos y puertos](docs/INSTALACIONES.md).
-- Más fotos: [bases](fotos/instalaciones_militares.jpg), [plantas de aeropuerto](fotos/aeropuertos.jpg), [puertos e industria](fotos/grandes_obras_civiles.jpg), [plazas y mercados](fotos/sitios_publicos.jpg), [estaciones del año](fotos/estaciones.jpg), [castillos](fotos/castillos.jpg), [horas del día](fotos/horas_del_dia.jpg) y [planos de 27 paisajes](fotos/planos_27_variantes.jpg).
-
-## Licencia
-
-El código es libre, con [licencia MIT](LICENSE): puedes usarlo, modificarlo y compartirlo si conservas el aviso de autoría. La licencia no alcanza a las piezas del juego ni a las de los paquetes de Workshop, que siguen las condiciones de sus autores.
-
----
-
-Proyecto de aficionado, sin relación con Bohemia Interactive. Arma Reforger y sus piezas son de Bohemia Interactive, y las de los paquetes de Workshop, de sus autores. Este repositorio no incluye modelos ni mapas de nadie: solo cita las piezas por su nombre e identificador.
+This is an independent fan project unaffiliated with Bohemia Interactive.

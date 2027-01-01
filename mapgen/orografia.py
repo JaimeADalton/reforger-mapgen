@@ -252,7 +252,7 @@ def recuento(W):
     c = W.cfg; o = {}
     if cuantos(c.rios) is not None: o["rios"] = len(_propios(W)) if (W.geo.get("f") or {}).get("tipo") != "delta" else len(W.rivers)
     if cuantos(c.brazos) is not None: o["brazos"] = W.log.get("brazos", 0) if (W.geo.get("f") or {}).get("tipo") != "delta" else sum(not getattr(L, "canal", False) for L in W.rivers) - 1
-    if cuantos(c.lagos) is not None: o["lagos"] = sum(l.get("clase") == "lago" for l in W.lakes) - bool(getattr(W, "presa", None))
+    o["lagos"] = max(0, sum(l.get("clase") == "lago" for l in W.lakes) - bool(getattr(W, "presa", None)))
     if cuantos(c.montanas) is not None: o["montanas"] = sum(_cumbre(W, np.array(p)) for p in W.geo.get("montañas", ()))
     if cuantos(c.valles) is not None: o["valles"] = sum(_hondo(W, np.array(q)) for q in W.geo.get("ejes", ()))
     if c.encuentro in ("juntos", "sueltos"): o["encuentro"] = encuentros(W)

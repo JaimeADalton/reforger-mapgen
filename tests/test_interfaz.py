@@ -1,8 +1,13 @@
 """La interfaz: lo que ofrece existe en el programa, lo que no vale se rechaza, nadie de fuera puede usarla y una orden suya es la misma que se escribiría a mano."""
 import http.client
 import json
+import os
 import re
+import shutil
+import socket
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -16,6 +21,9 @@ from mapgen.entornos import ENTORNOS, aplica
 
 DATOS = Path(F.__file__).parent / "data"
 PAG = (DATOS / "interfaz" / "app.js").read_text("utf8")
+# Remove only the string lookup around labels. Validate keys, ranges and recipes
+# in both languages against the same schema as before.
+PAG = re.sub(r'\btr\(("[^"\\]*")\)', r"\1", PAG)
 BASE = {"entorno": "montana", "variante": "gran valle", "semilla": 5, "tamano": 4096, "solo_base": True, "nombre": "Mi mapa ñ/..\\x", "fijar": {"caracter": "frente", "presa": "si", "militar": 1.5, "castillo": "auto", "bando": ""}}
 
 
@@ -29,7 +37,8 @@ def orden():
     p = F.pide(BASE); assert p["nombre"] == "Mi_mapa_n_x" and p["fijar"] == {"caracter": "frente", "presa": "si", "militar": 1.5}, p
     o = opciones().parse_args(["nuevo", *F.orden(p)]); assert (o.entorno, o.variante, o.semilla, o.tamano, o.solo_base) == ("montana", "gran valle", 5, 4096, True); assert fijar(o.fijar) == p["fijar"]
     for k, x in (("entorno", "luna"), ("variante", "oasis"), ("semilla", "--salida"), ("semilla", -1), ("tamano", 100000), ("fijar", {"seed": "3"}), ("fijar", {"presa": "tal vez"}), ("fijar", {"militar": "nan"}), ("fijar", {"militar": 9}), ("fijar", {"caracter": "x"}), ("fijar", [1])): assert mal({**BASE, k: x}), (k, x)
-    assert mal([]) and mal({})
+    assert mal([]) and mal({}); assert p["malla"] and not F.pide({**BASE, "malla": False})["malla"], "la malla de la IA va de serie y se puede quitar"
+    assert "con_malla: true" in PAG and '"--sin-malla", "--nombre"' in Path(F.__file__).read_text("utf8"), "la malla la pone la cola, no el proceso que dibuja el mapa"
 
 
 def objeto(s):
@@ -62,7 +71,7 @@ def opciones_reales():
 
 def ideas():
     """Cada idea de la página se puede pedir tal cual: nada de lo que propone está vedado en su paisaje."""
-    L = re.findall(r'^  \["([^"]+)", "[^"]+", (\{.*?\}), (\{.*?\})\],?$', PAG, re.M); assert len(L) >= 8, len(L)
+    L = re.findall(r'^ +\["([^"]+)", "[^"]+", (\{.*?\}), (\{.*?\})\],?$', PAG, re.M); assert len(L) >= 8, len(L)
     for n, q, f in L: f = objeto(f); p = F.pide({**BASE, **objeto(q), "fijar": f}); assert p["fijar"] == f, (n, f, p["fijar"])
 
 
@@ -93,8 +102,11 @@ def reloj():
     for e in CIELO: H = [h(e, x) for x in ("noche", "amanecer", "mañana", "mediodía", "tarde", "ocaso")]; assert H == sorted(H) and 8 <= h(e, "auto") <= 12, (e, H)
 
 def resumen():
-    r = F.resumen({"fijado": {"castillo": "si", "presa": "si", "industria": "si", "puertos": "no"}, "castillo": None, "presa": {"ha": 5.}, "instalaciones": [{"tipo": "industria"}]}); assert [q["hecho"] for q in r["pedido"]] == [False, True, True, None], r
-    r = F.resumen({"fijado": {"fob": "2", "op": "1", "atalayas": "1", "cop": "0"}, "instalaciones": [{"tipo": "FOB"}, {"tipo": "OP", "planta": "atalaya"}]}); assert [(q["hecho"], q.get("van")) for q in r["pedido"]] == [(False, 1), (False, 0), (True, 1), (None, None)], r
+    assert F.resumen({})["mobiliario"] is None
+    m = {"reubicadas": 4, "ajustadas": 7, "revisar": [{"motivo": "alineación", "desvio": 4.2}]}
+    assert F.resumen({"mobiliario": m})["mobiliario"] == m
+    r = F.resumen({"fijado": {"castillo": "si", "presa": "si", "industria": "si", "puertos": "no"}, "castillo": None, "presa": {"ha": 5.}, "instalaciones": [{"tipo": "industria"}]}); assert [q["hecho"] for q in r["pedido"]] == [False, True, True, True], r
+    r = F.resumen({"fijado": {"fob": "2", "op": "1", "atalayas": "1", "cop": "0"}, "instalaciones": [{"tipo": "FOB"}, {"tipo": "OP", "planta": "atalaya"}]}); assert [(q["hecho"], q.get("van")) for q in r["pedido"]] == [(False, 1), (False, 0), (True, 1), (True, 0)], r
     r = F.resumen({"fijado": {"rios": "5", "lagos": "3", "encuentro": "juntos", "acantilados": "muchos", "valles": "2"}, "orografia": {"rios": 4, "lagos": 3, "encuentro": [4, 4], "acantilados": [2, 0], "valles": 2}}); assert {q["que"]: (q["hecho"], q.get("van")) for q in r["pedido"]} == {"rios": (False, 4), "lagos": (True, 3), "encuentro": (True, None), "acantilados": (False, None), "valles": (True, 2)}, r
 
 
@@ -131,7 +143,10 @@ def cola():
     """Dos mapas con el mismo nombre no se pisan, y lo que se cancela no llega a empezar."""
     F.libre, antes = (lambda: 0.), F.libre; Q = F.Cola(F.Archivo()); p = F.pide({**BASE, "nombre": "Prueba_de_cola"}); a, b = Q.pon(p), Q.pon(p); J = Q.ve(); assert [j["mapa"] for j in J] == ["Prueba_de_cola", "Prueba_de_cola_2"], J
     Q.quita(b); time.sleep(.2); J = Q.ve(); assert [j["estado"] for j in J] == ["espera", "cancelado"], J; Q.cierra(); F.libre = antes
-    assert F.TAMANOS == (2048, 3072, 4096, 6144, 8192, 10240) and set(F.TAMANOS) == set(F.MEMORIA); antes = F.shutil.disk_usage; F.shutil.disk_usage = lambda _: type("D", (), {"free": 4.2e9})(); Q = F.Cola(F.Archivo()); F.libre, L = (lambda: 0.), F.libre; g = F.pide({**BASE, "tamano": 10240}); Q.pon(g)
+    assert F.TAMANOS == (2048, 3072, 4096, 6144, 8192, 10240) and set(F.TAMANOS) == set(F.MEMORIA); antes = F.shutil.disk_usage; F.shutil.disk_usage = lambda _: type("D", (), {"free": 4.2e9})(); Q = F.Cola(F.Archivo()); F.libre, L = (lambda: 0.), F.libre; g = F.pide({**BASE, "tamano": 10240, "malla": False})
+    try: Q.pon({**g, "malla": True}); raise AssertionError("la malla no cabe en el disco")
+    except F.Mal as e: assert "quita su casilla" in str(e), "si lo que no cabe es la malla, se dice"
+    Q.pon(g)
     try: Q.pon(g); raise AssertionError("un mapa que no cabe en el disco entró en la cola")
     except F.Mal as e: assert "disco" in str(e)
     Q.cierra(); F.shutil.disk_usage = antes; F.libre = L
@@ -139,7 +154,25 @@ def cola():
     for t, v in (("[   22 s] terreno", .12), ("[  316 s] reparación 1: {}", .6), ("[  626 s] queda un fallo de trazado: se prueba otra variación", .02), ("[ 884 s] listo: x", 1.)): Q.oye(j, t); assert abs(j["parte"] - v) < 1e-9, (t, j)
     assert j["variacion"] == 2
 
+def actualiza():
+    """Al cambiar el programa con la aplicación abierta, arranca de nuevo con lo nuevo, en el mismo sitio, y quien la abre otra vez no se queda con la vieja."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as T:
+        R = Path(F.__file__).parents[1]; shutil.copytree(R / "mapgen", Path(T) / "mapgen", ignore=shutil.ignore_patterns("__pycache__")); s = socket.socket(); s.bind(("127.0.0.1", 0)); n = s.getsockname()[1]; s.close(); u = f"http://127.0.0.1:{n}/"
+        env = {**os.environ, "PYTHONPATH": T, "PYTHONIOENCODING": "utf8"}; c = [sys.executable, "-W", "ignore", "-m", "mapgen", "interfaz", "--puerto", str(n), "--sin-navegador"]; p = subprocess.Popen(c, cwd=T, env=env, stdout=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
+
+        def hasta(f):
+            t0 = time.time()
+            while time.time() - t0 < 60:
+                if v := f(): return v
+                time.sleep(.3)
+            raise AssertionError("la aplicación no contesta")
+        try:
+            a = hasta(lambda: F.abierta(u)); f = Path(T) / "mapgen/surtido.py"; f.write_text(f.read_text("utf8") + "\n# cambio\n", "utf8")
+            r = subprocess.run(c, cwd=T, env=env, capture_output=True, text=True, encoding="utf8"); assert r.returncode == 1 and "versión anterior" in r.stdout, r
+            b = hasta(lambda: (v := F.abierta(u)) != a and v); assert p.poll() is None; r = subprocess.run(c, cwd=T, env=env, capture_output=True, text=True, encoding="utf8"); assert r.returncode == 0 and "ya está abierta" in r.stdout, r; assert F.abierta(u) == b
+        finally: subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True) if os.name == "nt" else p.terminate(); p.wait(20)
+
 
 if __name__ == "__main__":
-    for f in (orden, opciones_reales, ideas, prevision, repetir, reloj, resumen, orografia, web, cola): f(); print(f.__name__, "correcto")
+    for f in (orden, opciones_reales, ideas, prevision, repetir, reloj, resumen, orografia, web, cola, actualiza): f(); print(f.__name__, "correcto")
     print("interfaz: correcta")

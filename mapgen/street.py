@@ -86,7 +86,7 @@ SEPARA = {"marquesina": 120., "servicios públicos": 170., "quiosco de prensa": 
 
 
 def airy(W):
-    """Repaso del vecindario, para lo que no pasa por el tablero: papeleras, buzones, hidrantes o cabinas que han caído juntos por venir de escenas distintas se quedan en uno."""
+    """Aparta las coincidencias hasta que se puedan buscar otros huecos con el terreno definitivo."""
     from scipy.spatial import cKDTree
     drop = {}; n = 0
     for fam, d in AIRE:
@@ -97,7 +97,9 @@ def airy(W):
             if a in out or b in out: continue
             if fam == "TrashBin_02" and Q[a][0] == Q[b][0] == "Detalle": continue      # los cubos de cada casa son suyos
             out.add(b); drop.setdefault(Q[b][0], set()).add(Q[b][1]); n += 1
-    for l, K in drop.items(): W.items[l] = [q for k, q in enumerate(W.items[l]) if k not in K]
+    for l, K in drop.items():
+        W.__dict__.setdefault("pendientes_urbanos", []).extend((l, W.items[l][k]) for k in sorted(K))
+        W.items[l] = [q for k, q in enumerate(W.items[l]) if k not in K]
     W.log["mobiliario_aclarado"] = n
 
 

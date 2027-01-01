@@ -1,3 +1,5 @@
+[English](DESIGN.md) · **Español**　 | 　[Portada](../README.es.md) · [Galería](GALERIA.md) · [Guía](GUIA.md)
+
 # Reglas de diseño extraídas de los mapas de referencia
 
 Evidencia de 18 mapas (Vinh Thanh aún no se había descargado) y los terrenos oficiales de Everon y Kolguyev. Se contrastaron 87 hipótesis; quedan 48 reglas.
@@ -158,6 +160,17 @@ El ángulo de reposo se ajustó con la parte de la tierra que supera cada pendie
 | Dos papeleras no están una al lado de otra, aunque las pongan escenas distintas. Una casa saca un cubo, no tres. | 14 m entre papeleras; 4 m entre un cubo y cualquier otro |
 | Lo que va encima de una mesa, un palé o una caja descansa en ella, no a la altura del terreno. La auditoría señala lo «apilado sin apoyo» y la reparación lo quita. | 12 cm de holgura |
 | En un país seco, la huerta verde está pegada al agua; lejos quedan secano, barbecho y rastrojo. | El verde pierde fuerza en unos 85 m desde la orilla (`huertas.REGADÍO`) |
+
+### Mobiliario urbano
+
+El planificador lee juntas las capas de calle, parque, detalle y muelle una vez asentado el terreno. Conserva la identidad de cada composición para distinguir, por ejemplo, un corro alrededor de una hoguera de dos bancos puestos por separado. Toma la dirección local del bordillo, paseo, fachada o arcén. En una curva, cada grupo se ajusta al tramo donde descansa.
+
+- Una pieza con referencia de alineación se revisa si se desvía más de 3°. Un banco puede estar torcido aunque no tenga otro cerca.
+- Se comprueban las huellas orientadas y una franja de 75 cm de fondo ante el 79 % central del asiento para las piernas y la maniobra de levantarse.
+- Antes de renunciar a una colocación se intenta ajustar o desplazar el conjunto por el frente útil. En destino se vuelven a comprobar apoyos, suelo, puertas, paso, orientación y relación con los demás objetos.
+- El plan no consume números aleatorios ni altera el relieve. Una segunda auditoría geométrica permite revertir las propuestas relacionadas si un cambio introduce un defecto. Si no queda una solución válida, se recupera la disposición anterior y se anotan los puntos por revisar en `mobiliario`.
+
+[Seis comparaciones y dos conjuntos intencionados](GALERIA.md#mobiliario-urbano).
 
 ### Vías
 
@@ -553,6 +566,22 @@ La auditoría da por defecto cualquier corte recto de 8 m o más.
 | Comprobado en el motor, mapa de 2 km | 90 de 90 puntos de calle cargados y alcanzables, a pie y en vehículo |
 
 El Workbench la calcula sin nadie delante con `-wbModule=NavmeshGeneratorMain -run -autogenerate`. Solo cambia la capa de la IA del escenario de Game Master y añade los archivos. No se ha comprobado con soldados de la IA andando en una partida.
+
+### Mapa táctico
+
+El fichero `.topo` se descifró con Everon, Arland y catorce mapas de Workshop, leídos hasta el último byte: vías y agua con seis niveles de detalle, edificios, árboles, tendidos y cimas. El eje norte va invertido, salvo en los iconos de edificio.
+
+| Dato | De serie | Aquí |
+|---|---|---|
+| Edificios visibles hasta | 4 m por píxel | siempre |
+| Carreteras secundarias hasta | 8 m por píxel | siempre |
+| Nombres de pueblo hasta | 8 m por píxel | siempre |
+| Ancho de una carretera lejana | el real, se pierde | crece por capas, nunca más de 1,6 veces de una a otra |
+| Fondo de Everon | 3,1 m por píxel | de 0,5 a 1,25 m por píxel |
+
+Cada nivel de reducción del fondo se dibuja para su escala, no se obtiene encogiendo el anterior: así, a lo lejos, un caserío sigue siendo un grupo de casas y no una mancha gris.
+
+Comprobado leyendo los ficheros escritos y dibujándolos como hace el juego. No se ha visto todavía dentro del motor.
 
 ## Límites
 

@@ -270,6 +270,7 @@ def _baja(F, R, g):
 
 def decide(W, r):
     """Hay puerto si se pide, o si el mapa tiene costa de verdad y guarnición que la guarde."""
+    if W.cfg.militar <= 0 and not getattr(W, "ensayo_red", False): return []
     q = str(getattr(W.cfg, "puerto_naval", "auto") or "auto"); agua = float((W.H < -1).mean()); km2 = float((W.H > 1).mean()) * (W.cfg.size / 1000) ** 2
     if q in ("no", "0") or agua < .01: return []
     if q != "auto": return ["base naval", "apostadero"] if q in ("base", "base naval", "si", "sí") else ["apostadero"]

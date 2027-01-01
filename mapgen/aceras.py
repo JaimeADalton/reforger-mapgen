@@ -429,7 +429,10 @@ def destapa(W):
         q = _recta(W.items["Aceras"][i]); f = foot(q[0], *q[1:5]); c = f[:2]; y = float(bil(W.H, np.array([q[1:3]]))[0]) + q[5]; a = np.maximum(((c - 14.) / CELL).astype(int), 0); w = (slice(a[1], min(a[1] + 15, W.n)), slice(a[0], min(a[0] + 15, W.n))); z, x = np.mgrid[w]; X = np.stack([x * CELL - c[0], z * CELL - c[1]], -1); u = np.asarray(f[2:4]); s = X @ u; t = X @ np.array([-u[1], u[0]])
         D = np.hypot(np.maximum(np.abs(s) - f[4], 0.), np.maximum(np.abs(t) - f[5], 0.)); e = np.array([np.cos(np.radians(q[3])), -np.sin(np.radians(q[3]))]); T = y - np.tan(np.radians(q[7])) * np.clip(X @ e, -f[4], 2 * f[4]) + .02 + np.maximum(D - 1.6, 0.) * .75; M = (W.H[w] > T) & (D < 9.)
         for b in W.buildings:
-            if np.hypot(b["x"] - c[0], b["z"] - c[1]) < 45.: M &= cv2.distanceTransform(1 - cv2.fillPoly(np.zeros(M.shape, np.uint8), [np.rint(quad(b["f"]) / CELL - a).astype(np.int32)], 1), cv2.DIST_L2, 5) * CELL > 1.5
+            if np.hypot(b["x"] - c[0], b["z"] - c[1]) >= 45.: continue
+            huella = cv2.fillPoly(np.zeros(M.shape, np.uint8), [np.rint(quad(b["f"]) / CELL - a).astype(np.int32)], 1)
+            if huella.any():
+                M &= cv2.distanceTransform(1 - huella, cv2.DIST_L2, 5) > 1.5 / CELL
         if M.any(): H = W.H[w].copy(); H[M] = T[M]; sin_moverse(W, lambda: pega(W, w, H, "remate de acera")); n += 1
     for i, g in en_vilo(W):
         q = W.items["Aceras"][i]

@@ -349,7 +349,11 @@ def surfaces(W):
     names = list(V); m = (N - 1) // 32; menor = lambda a: cv2.resize(a[:-1, :-1], (m, m), interpolation=cv2.INTER_AREA); peso = [4. if k.startswith(("Cobble", "Concrete", "Pebbles_02")) else 1. for k in names]; rd_ = (sh < .2).astype(np.float32)
     Q = np.stack([menor(V[k]) * p_ + 6 * menor(V[k] * rd_) + (9. * (menor(fijo[k]) > 5e-4) if k in fijo else 0.) for k, p_ in zip(names, peso)]); F = np.stack([tapiz.franjas(V[k], m) * p_ for k, p_ in zip(names, peso)], 1); D = tapiz.parentesco(names)[1]; S = tapiz.elige(Q, F, D, min(max(int(cfg.suelos), 1), 7)); A = np.empty((len(names), N, N), np.float32)
     for i, k in enumerate(names): A[i] = V.pop(k)
-    lost, roto = tapiz.reparte(A, S, names, W); W.surf = {k: (A[i] * 255 + .5).astype(np.uint8) for i, k in enumerate(names)}; W.surf_keep = {k: tapiz.bits(S, i) for i, k in enumerate(names)}
+    lost, roto = tapiz.reparte(A, S, names, W)
+    if W.cfg.limpiar_tableros:
+        from . import tableros
+        W.log["nodos_de_tablero"] = tableros.firme(W, A, S, names)
+    W.surf = {k: (A[i] * 255 + .5).astype(np.uint8) for i, k in enumerate(names)}; W.surf_keep = {k: tapiz.bits(S, i) for i, k in enumerate(names)}
     dom = np.argmax(A, 0); W.log["superficies_%"] = {k: round(100 * float(((dom == i) & W.land).sum() / W.land.sum()), 1) for i, k in enumerate(names)}; W.log["superficie_recortada_%"] = round(100 * lost, 2); W.log["superficie_sin_paso_%"] = round(100 * roto, 4); W.log["matas_de_más_%"] = round(100 * float((tapiz.matas(S, names) > 32).mean()), 1)
 
 
@@ -437,8 +441,8 @@ def clear(W):
 def steps():
     """Fases del campo, en orden."""
     from . import calcas, cauce, detail, huertas, invierno, ladera as piedra, relieve, ribera, street
-    from . import guerra
-    return (guerra.embudos, cultivos.nieve, cultivos.bancales, huertas.build, fields, cultivos.arrozales, cultivos.parcelas, borders, ribera.banks, relieve.outcrops, invierno.paravientos, forest, open_land, cauce.viste, costa.bajas, costa.brezal, detail.barriers, lots.sueltos, palmeras, ladera, clear, cultivos.manto, detail.wayleave, detail.rocks, ribera.despeja, street.airy, invierno.balizas, invierno.pelados, ferro.asentar, lots.reasienta, lots.recimenta, piedra.repasa, lots.asienta, lots.cose, lots.restos, surfaces, calcas.build)          # los asientos, con el terreno ya definitivo
+    from . import guerra, network
+    return (guerra.embudos, cultivos.nieve, cultivos.bancales, huertas.build, fields, cultivos.arrozales, cultivos.parcelas, borders, ribera.banks, relieve.outcrops, invierno.paravientos, forest, open_land, cauce.viste, costa.bajas, costa.brezal, detail.barriers, lots.sueltos, palmeras, ladera, clear, cultivos.manto, detail.wayleave, detail.rocks, ribera.despeja, street.airy, invierno.balizas, invierno.pelados, ferro.asentar, lots.reasienta, lots.recimenta, network.arcenes_de_monte, piedra.repasa, detail.pedreras, lots.asienta, lots.cose, lots.restos, surfaces, calcas.build)          # los asientos, con el terreno ya definitivo
 
 
 def build(W):

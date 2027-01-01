@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 import time
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -43,7 +44,14 @@ def deshace():
     with tempfile.TemporaryDirectory() as T:
         T = Path(T); M = mapa(T); a = huella(M); W, A = malla.workbench, malla.abiertos; juego = T / "juego"; (juego / "data").mkdir(parents=True); S = Path(os.environ["SystemRoot"]) / "System32"; restos = lambda: set(Path(tempfile.gettempdir()).glob("mapgen_malla_*")); r = restos()
         try:
-            malla.abiertos = lambda: False; malla.workbench = lambda: (S / "where.exe", juego); assert "sin terminar" in falla(malla.genera, M, lambda s: None); assert huella(M) == a and not malla.tiene(M)
+            malla.abiertos = lambda: False
+            malla.workbench = lambda: (Path(sys.executable), juego)
+            with patch.object(malla.subprocess, "Popen") as iniciar:
+                proceso = iniciar.return_value
+                proceso.poll.return_value = proceso.returncode = 1
+                assert "sin terminar" in falla(malla.genera, M, lambda s: None)
+                iniciar.assert_called_once()
+            assert huella(M) == a and not malla.tiene(M)
             malla.workbench = lambda: (S / "cmd.exe", juego); P = malla.subprocess.Popen; malla.subprocess.Popen = lambda c, **k: P([str(S / "ping.exe"), "-n", "30", "127.0.0.1"], **{**k, "cwd": S, "stdout": malla.subprocess.DEVNULL}); t0 = time.time()
             try: assert "Cancelada" in falla(malla.genera, M, lambda s: None, lambda: False) and time.time() - t0 < 20
             finally: malla.subprocess.Popen = P
@@ -54,6 +62,20 @@ def deshace():
         assert restos() <= r, "quedan carpetas de trabajo"
 
 
+def de_serie():
+    """Sale sola tras cada mapa; si no puede, el mapa vale igual, salvo que se pidiera expresamente. Con la aplicación o un lote delante, la hacen ellos."""
+    from mapgen import __main__ as P
+    g, e = malla.genera, {k: os.environ.pop(k, None) for k in ("MAPGEN_VIVO", "MAPGEN_LOTE")}; O = lambda *a: P.opciones().parse_args([*a]); H = []; D = []
+    try:
+        malla.genera = lambda d, *a: H.append(d); assert [P.con_malla(O(q, *a), ["m"], D.append) for q in ("nuevo", "lote") for a in ((), ("--malla",), ("--sin-malla",))] == [0] * 6 and H == ["m"] * 4 and not D
+        for k in e: os.environ[k] = "1"; P.con_malla(O("nuevo"), ["m"], D.append); del os.environ[k]
+        assert len(H) == 4
+
+        def no(*a): raise malla.SinMalla("El Workbench está abierto.")
+        malla.genera = no; assert P.con_malla(O("nuevo"), ["m"], D.append) == 0 and "python -m mapgen malla" in D[-1]; assert P.con_malla(O("nuevo", "--malla"), ["m"], D.append) == 1
+    finally: malla.genera = g; os.environ.update({k: v for k, v in e.items() if v is not None})
+
+
 def de_verdad(d):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as T:
         M = Path(T) / Path(d).name; shutil.copytree(d, M, ignore=shutil.ignore_patterns("Navmeshes", "*.rdb")); a = huella(M); malla.genera(M); b = huella(M); assert malla.tiene(M)
@@ -61,6 +83,6 @@ def de_verdad(d):
 
 
 if __name__ == "__main__":
-    enlace(); deshace()
+    enlace(); deshace(); de_serie()
     if "--de-verdad" in sys.argv: de_verdad(sys.argv[-1])
     print("malla: correcta")

@@ -1,7 +1,12 @@
 # Mapas generados
 /mapas*/
 /mis_mapas/
+/my_maps/
+/output/
+/diagnostics/
+/overview.jpg
 /salida/
+/diagnosticos/
 /*.lamina.jpg
 
 # Material de trabajo que no hace falta para usar el programa
@@ -19,3 +24,5 @@ __pycache__/
 *.nbc
 *.nbi
 *.pyc
+/.venv/
+/dist/

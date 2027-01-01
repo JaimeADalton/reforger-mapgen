@@ -92,6 +92,7 @@ class Config:
     hora: str = "auto"               # auto, amanecer, mañana, mediodía, tarde, ocaso o noche
     factores: dict = None            # «forest=x1.5»: parte de lo que el paisaje traiga y lo multiplica (ver ajuste())
     bando: str = ""                  # quién guarnece el mapa: US, URSS o FIA; vacío = lo decide el entorno
+    limpiar_tableros: bool = False   # despeja la vegetación bajo el pavimento de hormigón
 
 
 @lru_cache(None)

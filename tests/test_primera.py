@@ -21,10 +21,10 @@ def main(m=4):
     env = {**os.environ, "PYTHONIOENCODING": "utf8", "NUMBA_NUM_THREADS": str(max(2, (os.cpu_count() or 8) // (m + 1)))}; q = list(CASOS); V = []; mal = []; t0 = time.time()
     with tempfile.TemporaryDirectory() as d:
         while q or V:
-            while q and len(V) < m: e, v, s, f = c = q.pop(0); n = f"m{s}"; V.append((c, n, subprocess.Popen([sys.executable, "-m", "mapgen", "nuevo", "--entorno", e, "--variante", v, "--semilla", str(s), "--tamano", "2048", "--salida", d, "--nombre", n, *(["--fijar", *f.split()] if f else [])], cwd=RAIZ, env=env, stdout=open(Path(d) / f"{n}.log", "w", encoding="utf8"), stderr=subprocess.STDOUT)))
+            while q and len(V) < m: e, v, s, f = c = q.pop(0); n = f"m{s}"; V.append((c, n, subprocess.Popen([sys.executable, "-m", "mapgen", "nuevo", "--entorno", e, "--variante", v, "--semilla", str(s), "--tamano", "2048", "--sin-malla", "--salida", str(Path(d) / n), "--nombre", n, *(["--fijar", *f.split()] if f else [])], cwd=RAIZ, env=env, stdout=open(Path(d) / f"{n}.log", "w", encoding="utf8"), stderr=subprocess.STDOUT)))
             time.sleep(.5)
             for x in [x for x in V if x[2].poll() is not None]:
-                V.remove(x); c, n, p = x; t = (Path(d) / f"{n}.log").read_text("utf8", "replace"); I = json.loads(next(Path(d).glob(f"{n}*/informe.json")).read_text("utf8")) if not p.returncode else None; k = len(re.findall(r"\] terreno$", t, re.M)); A = I["auditoria"] if I else {"fallos": -1, "detalle": t[-500:]}
+                V.remove(x); c, n, p = x; t = (Path(d) / f"{n}.log").read_text("utf8", "replace"); I = json.loads((Path(d) / n / n / "informe.json").read_text("utf8")) if not p.returncode else None; k = len(re.findall(r"\] terreno$", t, re.M)); A = I["auditoria"] if I else {"fallos": -1, "detalle": t[-500:]}
                 print(f"[{time.time() - t0:4.0f} s] {c[1]} {c[2]}: {k} trazado, {A['fallos']} fallos {A['detalle'] or ''}", flush=True); mal += [f"{c[:3]}: {k} trazados"] * (k != 1) + [f"{c[:3]}: {A['detalle']} {A.get('ejemplos', '')}"] * bool(A["fallos"])
     assert not mal, "\n".join(mal); print("todos a la primera")
 

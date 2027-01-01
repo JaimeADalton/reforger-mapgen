@@ -718,7 +718,21 @@ def s_paseo(S, B, g, r, nxt):
         m = s + step / 2
         if m < b - 2 and abs(m - c) > half:
             tb = back + .5 if plan != "malecón" else dep - .8
-            if k % 2 == 0: seat(S, B, m, min(tb, dep - .7), bn, r, jit=1.5); r.random() < .5 and S.spot("Muelle", "BinStreet_01", *B.P(m + 1.7, min(tb, dep - .7)), y, tilt=False)
+            if k % 2 == 0:
+                # La tangente cambia entre el centro de la plaza y cada tramo del paseo.
+                # Conservar la petición original hasta comprobar el giro con todos los vecinos.
+                t = min(tb, dep - .7)
+                inicio = len(W.items.get("Muelle", ()))
+                seat(S, B, m, t, bn, r, jit=1.5)
+                if r.random() < .5:
+                    S.spot("Muelle", "BinStreet_01", *B.P(m + 1.7, t), y, tilt=False)
+                piezas = W.items.get("Muelle", ())[inicio:]
+                if piezas:
+                    W.__dict__.setdefault("escenas_urbanas", []).append(
+                        ("Muelle", "paseo", bear(-B.dir(m)), tuple(q[1:3] for q in piezas)))
+                    for q in piezas:
+                        s_local = m + 1.7 if q[0] == "BinStreet_01" else m
+                        W.__dict__.setdefault("ejes_paseo", {})[q[1:3]] = bear(-B.dir(s_local))
             elif k % 4 == 1: S.spot("Muelle", lamp, *B.P(m, min(back + .45, dep - .5) if plan != "alameda" else tw + 2.98), bear(-B.dir(m)) if plan != "alameda" else bear(B.dir(m)), tilt=False)
             elif plan in ("jardín", "malecón"): S.spot("Muelle", pot, *B.P(m, min(tb, dep - .7)), y, tilt=False)
         k += 1

@@ -378,6 +378,7 @@ def puntas(S, M, F, V, via, dt, L, tierra, r):
 
 # ---------------------------------------------------------------- decidir
 def decide(W, r):
+    if W.cfg.militar <= 0 and not getattr(W, "ensayo_red", False): return False
     q = str(getattr(W.cfg, "isla_fortificada", "auto") or "auto"); agua = float((W.H < -1).mean())
     if q in ("no", "0") or agua < .03: return False
     if q != "auto": return True

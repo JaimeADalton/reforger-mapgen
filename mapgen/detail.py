@@ -14,6 +14,67 @@ from .solid import ROCA, box, foot, quad, rot
 ang = lambda v: float(np.degrees(np.arctan2(v[0], v[1])))
 
 
+def _laderas_desnudas(H):
+    """Centros de teselas de 24 m sin un solo triángulo tendido en el entorno de 36 m.
+
+    Se examinan las dos diagonales y 6 m de margen por lado. Basta un rellano
+    para dejar la zona en paz. Las bandas evitan otra copia del mapa completo.
+    """
+    from .export import H0, HS, codifica_alturas
+    lado, margen = int(24 / CELL), int(6 / CELL)
+    n = H.shape[0] - 1
+    minimo = (CELL * np.tan(np.deg2rad(24.))) ** 2
+    for z in range(0, n - lado + 1, lado):
+        banda = H[max(z - margen, 0):z + lado + margen + 1]
+        # El motor decide con las cotas guardadas, redondeadas a 1/32 m.
+        banda = codifica_alturas(banda) * HS + H0
+        dx = np.abs(np.diff(banda, axis=1))
+        dz = np.abs(np.diff(banda, axis=0))
+        pendiente = np.minimum(dx[:-1], dx[1:]) ** 2 + np.minimum(dz[:, :-1], dz[:, 1:]) ** 2
+        fila = pendiente.min(axis=0)
+        bajos = nd.minimum_filter1d(fila, lado + 2 * margen, mode="nearest")
+        for x in np.flatnonzero(bajos[lado // 2:n // lado * lado:lado] > minimo):
+            yield (x * lado + lado // 2) * CELL, (z + lado // 2) * CELL
+
+
+def pedreras(W):
+    """Pequeños afloramientos en laderas continuas donde BTRlike puede quedarse sin geometría para la erosión."""
+    centros = np.asarray(list(_laderas_desnudas(W.H)))
+    if not len(centros):
+        return
+    rocas = W.items.get("Rocas", [])
+    if rocas:
+        cerca = cKDTree([q[1:3] for q in rocas])
+        centros = centros[cerca.query(centros)[0] > 18.]
+    if not len(centros):
+        return
+    arboles = W.items.get("Árboles", [])
+    troncos = cKDTree([q[1:3] for q in arboles]) if arboles else None
+    n = len(rocas)
+    for centro in centros:
+        # La posición de cada roca no depende de la aceptación de los anteriores.
+        r = rng(W.cfg, f"pedrera/{centro[0]:.0f}/{centro[1]:.0f}")
+        for p in centro + r.uniform(-6., 6., (10, 2)):
+            x, z = np.rint(p / CELL).astype(int)
+            if (min(p) < 5 or max(p) > W.cfg.size - 5 or W.fields[z, x] or
+                    W.H[z, x] < 4 or W.keep_d[z, x] < 10 or W.road_d[z, x] < 16 or
+                    W.agua_d[z, x] < 12 or W.rail_d[z, x] < 12 or
+                    (troncos is not None and troncos.query(p)[0] < 3.5)):
+                continue
+            nombre = "Granite_Boulder_02"
+            yaw, escala = r.uniform(0, 360), r.uniform(.65, 1.05)
+            f = foot(nombre, *p, yaw, escala, .35)
+            if len(W.site.sol.hits(f)) or bil(W.site.edge, quad(f)).min() < .5:
+                continue
+            previas = len(W.items.get("Rocas", []))
+            W.add("Rocas", nombre, *p, yaw, escala, dy=-.48 * escala,
+                  pitch=r.uniform(-9, 9), roll=r.uniform(-8, 8))
+            if len(W.items.get("Rocas", [])) > previas:
+                W.site.sol.add(f, ROCA)
+            break
+    W.log["pedreras"] = len(W.items.get("Rocas", [])) - n
+
+
 def rocks(W):
     from .relieve import ROCAS
     cfg = W.cfg; r = rng(cfg, "rocas"); c = 4.; H = W.H; s = slope_deg(nd.gaussian_filter(H, 2)); n = (W.n // 2 + 1,) * 2; import cv2; up = lambda a: cv2.resize(a, (W.n, W.n)); m = np.exp(.8 * up(noise(n, c, 260, r, 2.2, 20)))

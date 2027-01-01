@@ -48,7 +48,7 @@ def main():
         for n, vivo in (("a", None), ("b", str(T / "obra.jsonl"))):
             e = {**os.environ, "PYTHONPATH": str(RAIZ), "PYTHONIOENCODING": "utf8", "NUMBA_NUM_THREADS": "8"}; e.pop("MAPGEN_VIVO", None)
             if vivo: e["MAPGEN_VIVO"] = vivo
-            P.append(subprocess.Popen([sys.executable, "-m", "mapgen", "nuevo", "--entorno", "costero", "--variante", "archipiélago", "--semilla", "4", "--tamano", "2048", "--nombre", "M", "--salida", str(T / n)], cwd=RAIZ, env=e, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf8"))
+            P.append(subprocess.Popen([sys.executable, "-m", "mapgen", "nuevo", "--entorno", "costero", "--variante", "archipiélago", "--semilla", "4", "--tamano", "2048", "--sin-malla", "--nombre", "M", "--salida", str(T / n)], cwd=RAIZ, env=e, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf8"))
         S = [p.communicate()[0] for p in P]; assert all((T / n / "M" / "informe.json").exists() for n in "ab"), S[0][-600:] + S[1][-600:]
         assert huella(T / "a" / "M") == huella(T / "b" / "M"), "mirar la obra ha cambiado el mapa"; assert not (T / "a" / "M" / "obra.json.gz").exists()
         L = [json.loads(x) for x in gzip.open(T / "b" / "M" / "obra.json.gz", "rt", encoding="utf8")]; K = [q["k"] for q in L]; I = json.loads((T / "b" / "M" / "informe.json").read_text("utf8"))
